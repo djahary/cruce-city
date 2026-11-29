@@ -1,0 +1,95 @@
+/* Reset, tipografía base y accesibilidad global (spec 007). Sin colores literales: todo viene de tokens.css */
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--cruce-font);
+  font-size: var(--cruce-text-body);
+  line-height: 1.5;
+  background-color: var(--cruce-background);
+  color: var(--cruce-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { line-height: 1.25; font-weight: 800; color: var(--cruce-text-primary); }
+a { text-decoration: none; color: inherit; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+img { max-width: 100%; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+
+/* Foco visible en todo control (WCAG 2.4.7) */
+:focus-visible {
+  outline: 2px solid var(--cruce-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Solo lectores de pantalla */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- Estructura de la aplicación ---------- */
+.admin-layout { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+.main-content { flex: 1; overflow-y: auto; padding: var(--cruce-page-margin); }
+
+/* ---------- Tablas ---------- */
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th {
+  background-color: var(--cruce-surface-variant);
+  padding: var(--cruce-space-lg);
+  font-size: var(--cruce-text-label);
+  font-weight: 700;
+  color: var(--cruce-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--cruce-outline);
+}
+td {
+  padding: var(--cruce-space-lg);
+  border-bottom: 1px solid var(--cruce-outline);
+  color: var(--cruce-text-primary);
+  font-size: var(--cruce-text-small);
+}
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background-color: var(--cruce-surface-variant); }
+
+/* ---------- Formularios ---------- */
+.form-group { margin-bottom: var(--cruce-space-lg); }
+.form-group label {
+  display: block;
+  font-size: var(--cruce-text-small);
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--cruce-text-primary);
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  min-height: var(--cruce-touch-min);
+  padding: 10px 14px;
+  background-color: var(--cruce-surface);
+  color: var(--cruce-text-primary);
+  border: 1px solid var(--cruce-outline-strong);
+  border-radius: var(--cruce-radius-field);
+  font-size: var(--cruce-text-small);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-group input::placeholder,
+.form-group textarea::placeholder { color: var(--cruce-text-hint); }
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--cruce-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cruce-primary) 28%, transparent);
+}

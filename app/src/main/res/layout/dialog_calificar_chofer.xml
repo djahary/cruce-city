@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center_horizontal"
+    android:background="@color/cruce_background">
+
+    <!-- Icono de Estrella Grande -->
+    <ImageView
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:src="@drawable/ic_star"
+        app:tint="@color/naranja_500"
+        android:layout_marginBottom="16dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="⭐ Califica al Chofer"
+        android:fontFamily="@font/nunito_regular"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="8dp"/>
+
+    <TextView
+        android:id="@+id/tvNombreChoferDialog"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="¿Cómo calificarías tu viaje con el chofer?"
+        android:textColor="@color/text_secondary"
+        android:textSize="14sp"
+        android:gravity="center"
+        android:layout_marginBottom="16dp"/>
+
+    <!-- Rating Bar de Estrellas -->
+    <RatingBar
+        android:id="@+id/ratingBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:numStars="5"
+        android:stepSize="1.0"
+        android:rating="5.0"
+        android:progressTint="@color/naranja_500"
+        android:secondaryProgressTint="@color/cruce_warning"
+        android:progressBackgroundTint="@color/gris_200"
+        android:layout_marginBottom="16dp"/>
+
+    <!-- Campo de comentario opcional -->
+    <EditText
+        android:id="@+id/etComentario"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Deja un comentario opcional..."
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="14sp"
+        android:padding="12dp"
+        android:background="@drawable/bg_spinner_outline"
+        android:minLines="2"
+        android:gravity="top|start"
+        android:layout_marginBottom="24dp"/>
+
+    <Button
+        android:id="@+id/btnEnviarCalificacion"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:backgroundTint="@color/naranja_500"
+        android:textColor="@color/cruce_on_warning"
+        android:text="Enviar Calificación"
+        android:fontFamily="@font/nunito_regular"
+        android:textStyle="bold"
+        android:layout_marginBottom="8dp"/>
+
+    <Button
+        android:id="@+id/btnOmitirCalificacion"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_secondary"
+        android:text="Omitir" />
+</LinearLayout>

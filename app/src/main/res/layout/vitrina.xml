@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Los textos de la vitrina van en dp (no en sp) A PROPÓSITO: es una miniatura ilustrativa de tamaño fijo que TalkBack lee con una sola descripción;
+  al agrandar la letra del sistema (130 % / 160 %) no debe desbordarse la ventana. El título de la escena (arriba) sí escala en sp.
+  Vitrina animada de la bienvenida (spec 026, prompt 26): 4 escenas de EJEMPLO que cambian solas (~5 s). Vistas nativas y animadores; sin librerías,
+  sin video, sin GIF y sin fotos. Todo lo de dentro se oculta a TalkBack: la ventana lleva UNA descripción por escena.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/vitrinaTitulo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_extrabold"
+        android:importantForAccessibility="no"
+        android:textColor="@color/text_primary"
+        android:textSize="16sp" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/vitrinaVentana"
+        android:layout_width="match_parent"
+        android:layout_height="224dp"
+        android:layout_marginTop="8dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:importantForAccessibility="yes"
+        android:accessibilityTraversalAfter="@id/btnGoogle"
+        app:cardBackgroundColor="@color/cruce_surface"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="4dp"
+        app:strokeColor="@color/cruce_outline"
+        app:strokeWidth="1dp">
+
+        <FrameLayout
+            android:id="@+id/vitrinaEscenas"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="noHideDescendants">
+
+            <include android:id="@+id/escenaTaxi" layout="@layout/vitrina_escena_taxi" />
+            <include android:id="@+id/escenaMuro" layout="@layout/vitrina_escena_muro" />
+            <include android:id="@+id/escenaChats" layout="@layout/vitrina_escena_chats" />
+            <include android:id="@+id/escenaTienda" layout="@layout/vitrina_escena_tienda" />
+        </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <LinearLayout
+        android:id="@+id/vitrinaPuntos"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <View android:id="@+id/punto0" android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/bg_vitrina_punto" />
+        <View android:id="@+id/punto1" android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/bg_vitrina_punto" />
+        <View android:id="@+id/punto2" android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/bg_vitrina_punto" />
+        <View android:id="@+id/punto3" android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/bg_vitrina_punto" />
+    </LinearLayout>
+</LinearLayout>

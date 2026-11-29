@@ -1,0 +1,61 @@
+# ===== Secretos (nunca al repositorio) =====
+*.jks
+*.keystore
+keystore.properties
+local.properties
+.env
+.env.*
+!.env.example
+**/serviceAccount*.json
+functions/.secret.local
+functions/.runtimeconfig.json
+
+# ===== Android / Gradle =====
+.gradle/
+**/build/
+.kotlin/
+**/.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.hprof
+/wrapper/
+
+# ===== Android Studio / IDE =====
+.idea/
+**/.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ===== Node / Web =====
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+*.log
+npm-debug.log*
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# ===== Respaldos =====
+*_respaldo_*.zip
+
+# ===== Python =====
+__pycache__/
+*.pyc
+
+# Archivos personales del dueño en la raíz (no se versionan ni se publican)
+/google-services.json
+/qr yape.jpeg
+
+# Rama publico (015): nunca se publican
+**/google-services.json
+/sdd/
+/marketing/
+/legacy/
+/LOGO/

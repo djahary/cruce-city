@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contador (carrito, mensajes): píldora de error con aro del fondo -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/cruce_error" />
+    <corners android:radius="10dp" />
+    <stroke android:width="2dp" android:color="@color/cruce_background" />
+</shape>

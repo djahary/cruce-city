@@ -1,0 +1,624 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/windowBackground"
+    tools:context=".ui.comunidad.ComunidadFragment">
+
+    <!-- Custom AppBar - Monument Photo with Navy Overlay (Matches Home Screen) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/clAppBar"
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <!-- Background Photo -->
+        <ImageView
+            android:id="@+id/ivAppBarBg"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:src="@drawable/img_cruce_milagro"
+            android:scaleType="centerCrop" />
+
+        <!-- Custom Cover Photo Overlay (Visible on Tab 1 & Tab 2) -->
+        <ImageView
+            android:id="@+id/ivAppBarBgSocial"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:alpha="0" />
+
+        <!-- Gradient Overlay (70% Navy) -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/cruce_surface_variant" />
+
+        <!-- App Logo (top-left) -->
+        <ImageView
+            android:id="@+id/ivLogo"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="36dp"
+            android:src="@drawable/ic_logo_white"
+            app:tint="@color/cruce_primary"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- User Profile Avatar (top-right) -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/cvProfile"
+            android:layout_width="57dp"
+            android:layout_height="57dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginTop="22dp"
+            android:contentDescription="Ir a mi perfil"
+            app:cardCornerRadius="28.5dp"
+            app:cardElevation="0dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:id="@+id/ivProfile"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_person" />
+        </androidx.cardview.widget.CardView>
+
+        <!-- Brand Text Block (bottom-left) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="16dp"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent">
+
+            <TextView
+                android:id="@+id/tvTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/nunito_extrabold"
+                android:text="Muro Comunitario"
+                android:textColor="@color/cruce_text_primary"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvPhrase"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/nunito_regular"
+                android:text="Espacio de participación vecinal y reportes"
+                android:textColor="@color/cruce_text_primary"
+                android:textSize="12sp"
+                android:textStyle="italic"
+                android:visibility="gone"
+                android:layout_marginTop="4dp" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Feed Mode TabLayout Selection -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayoutFeedSelection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        app:tabSelectedTextColor="@color/cruce_primary"
+        app:tabTextColor="@color/cruce_text_secondary"
+        app:tabIndicatorColor="@color/cruce_primary"
+        app:tabIndicatorHeight="3dp"
+        app:layout_constraintTop_toBottomOf="@id/clAppBar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+        <com.google.android.material.tabs.TabItem
+            android:text="Muro Comunitario" />
+        <com.google.android.material.tabs.TabItem
+            android:text="Espacio Social" />
+        <com.google.android.material.tabs.TabItem
+            android:text="Chats" />
+    </com.google.android.material.tabs.TabLayout>
+
+    <!-- Facebook-style "Share what you think" Card -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cvShareStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="8dp"
+        android:visibility="gone"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="1dp"
+        app:strokeWidth="1dp"
+        app:strokeColor="@color/divider_color"
+        app:cardBackgroundColor="?attr/colorSurface"
+        android:clickable="true"
+        android:focusable="true"
+        app:layout_constraintTop_toBottomOf="@id/tabLayoutFeedSelection"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="12dp"
+            android:gravity="center_vertical">
+
+            <!-- Small Avatar -->
+            <FrameLayout
+                android:id="@+id/flShareStatusAvatar"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_avatar_initial">
+                
+                <TextView
+                    android:id="@+id/tvShareStatusInitials"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="U"
+                    android:textColor="@color/celeste_500"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:fontFamily="@font/nunito_bold" />
+
+                <ImageView
+                    android:id="@+id/ivShareStatusAvatar"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:text="¿Qué estás pensando, vecino? (Publicar algo personal) 📝"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp"
+                android:fontFamily="@font/nunito_bold" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Category Filter Chips (Positioned below App Bar) -->
+    <HorizontalScrollView
+        android:id="@+id/hsvFilters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp"
+        android:clipToPadding="false"
+        android:background="?android:attr/windowBackground"
+        app:layout_constraintTop_toBottomOf="@id/tabLayoutFeedSelection"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cgFiltros"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:singleSelection="true"
+            app:selectionRequired="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipTodos"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:chipCornerRadius="20dp"
+                app:chipBackgroundColor="@color/chip_state_color"
+                android:textColor="@color/chip_text_color"
+                android:fontFamily="@font/nunito_regular"
+                android:text="Todos"
+                android:checked="true" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipQuejas"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:chipCornerRadius="20dp"
+                app:chipBackgroundColor="@color/chip_state_color"
+                android:textColor="@color/chip_text_color"
+                android:fontFamily="@font/nunito_regular"
+                android:text="Quejas" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSugerencias"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:chipCornerRadius="20dp"
+                app:chipBackgroundColor="@color/chip_state_color"
+                android:textColor="@color/chip_text_color"
+                android:fontFamily="@font/nunito_regular"
+                android:text="Sugerencias" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipReclamos"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:chipCornerRadius="20dp"
+                app:chipBackgroundColor="@color/chip_state_color"
+                android:textColor="@color/chip_text_color"
+                android:fontFamily="@font/nunito_regular"
+                android:text="Reclamos" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+    <!-- General Scroll RecyclerView wrapped in SwipeRefreshLayout -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefreshLayout"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:background="?android:attr/windowBackground"
+        app:layout_constraintTop_toBottomOf="@id/hsvFilters"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvPosts"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:overScrollMode="never"
+                android:clipToPadding="false"
+                android:paddingTop="4dp"
+                android:paddingBottom="100dp" />
+
+            <!-- Esqueleto / vacío / error del muro (spec 006 B6) -->
+            <com.cruceelmilagro.app.ui.components.ListaEstadosView
+                android:id="@+id/estadosMuro"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <!-- Social Scroll Area wrapped in SwipeRefreshLayout -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefreshLayoutSocial"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        android:background="?android:attr/windowBackground"
+        app:layout_constraintTop_toBottomOf="@id/cvShareStatus"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/nsvSocial"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:overScrollMode="never"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Search Neighbors Bar -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cvSearchNeighbors"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="8dp"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="1dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="@color/divider_color"
+                    app:cardBackgroundColor="?attr/colorSurface">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="4dp">
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_search"
+                            app:tint="@color/gris_400" />
+                        <EditText
+                            android:id="@+id/etSearchNeighbors"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:background="@android:color/transparent"
+                            android:hint="Buscar vecinos por nombre..."
+                            android:textColor="?android:attr/textColorPrimary"
+                            android:textColorHint="@color/gris_400"
+                            android:textSize="13sp"
+                            android:fontFamily="@font/nunito_regular"
+                            android:paddingVertical="8dp"
+                            android:singleLine="true" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Neighbors Section Title -->
+                <TextView
+                    android:id="@+id/tvNeighborsTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="Vecinos Activos 👥"
+                    android:textColor="@color/celeste_500"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:fontFamily="@font/nunito_bold" />
+
+                <!-- Neighbors horizontal list -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvNeighbors"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:clipToPadding="false"
+                    android:paddingHorizontal="8dp"
+                    android:paddingBottom="12dp" />
+
+                <!-- Esqueleto / vacío / error de los vecinos (spec 006 B7) -->
+                <com.cruceelmilagro.app.ui.components.ListaEstadosView
+                    android:id="@+id/estadosVecinos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginVertical="8dp"
+                    android:background="@color/divider_color" />
+
+                <!-- Social feed title -->
+                <TextView
+                    android:id="@+id/tvSocialFeedTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="Muro Social 📝"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:fontFamily="@font/nunito_bold" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvSocial"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
+                    android:clipToPadding="false"
+                    android:paddingBottom="100dp" />
+
+                <!-- Esqueleto / vacío / error del muro social (spec 006 B7) -->
+                <com.cruceelmilagro.app.ui.components.ListaEstadosView
+                    android:id="@+id/estadosSocial"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingBottom="100dp" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <!-- Chats Container FrameLayout -->
+    <FrameLayout
+        android:id="@+id/swipeRefreshLayoutChats"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        android:background="?android:attr/windowBackground"
+        app:layout_constraintTop_toBottomOf="@id/tabLayoutFeedSelection"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <!-- Search Chats Bar -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cvSearchChats"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="8dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="1dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/divider_color"
+                app:cardBackgroundColor="?attr/colorSurface">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="4dp">
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_search"
+                        app:tint="@color/gris_400" />
+                    <EditText
+                        android:id="@+id/etSearchChats"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:layout_marginStart="12dp"
+                        android:background="@android:color/transparent"
+                        android:hint="Buscar chats por nombre..."
+                        android:textColor="?android:attr/textColorPrimary"
+                        android:textColorHint="@color/gris_400"
+                        android:textSize="13sp"
+                        android:fontFamily="@font/nunito_regular"
+                        android:paddingVertical="8dp"
+                        android:singleLine="true" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Connected Friends Horizontal Section -->
+            <LinearLayout
+                android:id="@+id/llConnectedFriendsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:layout_marginTop="8dp">
+
+                <TextView
+                    android:id="@+id/tvConnectedFriendsTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="Amigos Conectados 🟢"
+                    android:textColor="@color/cruce_success"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:fontFamily="@font/nunito_bold" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvConnectedFriends"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:clipToPadding="false"
+                    android:paddingHorizontal="8dp"
+                    android:paddingBottom="12dp" />
+
+                <View
+                    android:id="@+id/vConnectedFriendsDivider"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginVertical="8dp"
+                    android:background="@color/divider_color" />
+            </LinearLayout>
+
+            <!-- Chat Inbox Filters -->
+            <HorizontalScrollView
+                android:id="@+id/hsvChatFilters"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="8dp"
+                android:clipToPadding="false"
+                android:background="?android:attr/windowBackground">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/cgChatFilters"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:singleSelection="true"
+                    app:selectionRequired="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipChatsAll"
+                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:chipCornerRadius="20dp"
+                        app:chipBackgroundColor="@color/chip_state_color"
+                        android:textColor="@color/chip_text_color"
+                        android:fontFamily="@font/nunito_regular"
+                        android:text="Todos"
+                        android:checked="true" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipChatsUnread"
+                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:chipCornerRadius="20dp"
+                        app:chipBackgroundColor="@color/chip_state_color"
+                        android:textColor="@color/chip_text_color"
+                        android:fontFamily="@font/nunito_regular"
+                        android:text="No Leídos" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvChatsList"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:overScrollMode="never"
+                    android:clipToPadding="false"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="100dp" />
+
+                <!-- Esqueleto / vacío / error de los chats (spec 006 B7) -->
+                <com.cruceelmilagro.app.ui.components.ListaEstadosView
+                    android:id="@+id/estadosChats"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </FrameLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Floating Action Button to Add Post (Premium Orange Accent) -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAddPost"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="90dp"
+        android:src="@drawable/ic_edit"
+        app:tint="@color/cruce_on_warning"
+        app:backgroundTint="@color/naranja_500"
+        app:elevation="4dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:contentDescription="Nueva publicación" />
+
+    <!-- Floating Action Button to Start New Chat (Visible only in Chat Tab) -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabNewChat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="90dp"
+        android:src="@drawable/ic_add"
+        android:visibility="gone"
+        app:tint="@color/cruce_on_primary"
+        app:backgroundTint="@color/celeste_500"
+        app:elevation="4dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:contentDescription="Nuevo Chat" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

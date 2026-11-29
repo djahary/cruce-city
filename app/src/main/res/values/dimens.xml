@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sistema de diseño (spec 002): espaciados, formas, tamaños mínimos y elevaciones. -->
+<resources>
+    <!-- Espaciado (múltiplos de 4 dp) -->
+    <dimen name="cruce_space_xs">4dp</dimen>
+    <dimen name="cruce_space_sm">8dp</dimen>
+    <dimen name="cruce_space_md">12dp</dimen>
+    <dimen name="cruce_space_lg">16dp</dimen>
+    <dimen name="cruce_space_xl">24dp</dimen>
+    <dimen name="cruce_space_xxl">32dp</dimen>
+    <dimen name="cruce_screen_margin">16dp</dimen>
+
+    <!-- Zona táctil mínima (accesibilidad) -->
+    <dimen name="cruce_touch_min">48dp</dimen>
+
+    <!-- Formas -->
+    <dimen name="cruce_radius_card">20dp</dimen>
+    <dimen name="cruce_radius_chip">16dp</dimen>
+    <dimen name="cruce_radius_field">14dp</dimen>
+    <dimen name="cruce_radius_sheet">28dp</dimen>
+    <dimen name="cruce_radius_badge">8dp</dimen>
+
+    <!-- Íconos -->
+    <dimen name="cruce_icon_md">24dp</dimen>
+    <dimen name="cruce_icon_lg">28dp</dimen>
+    <dimen name="cruce_icon_circle">56dp</dimen>
+    <dimen name="cruce_quick_icon_padding">14dp</dimen> <!-- (56 - 28) / 2: ícono de 28 dp centrado en el círculo -->
+    <dimen name="cruce_empty_image">96dp</dimen>
+
+    <!-- Elevación baja: sombras suaves (1-3 dp) o borde cruce_outline -->
+    <dimen name="cruce_elevation_low">1dp</dimen>
+    <dimen name="cruce_elevation_mid">2dp</dimen>
+    <dimen name="cruce_elevation_high">3dp</dimen>
+    <dimen name="cruce_stroke_card">1dp</dimen>
+
+    <!-- Bento Grid (spec 016) -->
+    <dimen name="cruce_radius_tile">24dp</dimen>
+    <dimen name="cruce_bento_gap">12dp</dimen>          <!-- 16 dp en tablet (values-w600dp) -->
+    <dimen name="cruce_tile_padding">16dp</dimen>
+    <dimen name="cruce_tile_min_height">120dp</dimen>
+    <dimen name="cruce_tile_icon_container">40dp</dimen>
+    <dimen name="cruce_tile_icon">24dp</dimen>
+    <dimen name="cruce_tile_icon_container_featured">48dp</dimen>
+    <dimen name="cruce_tile_icon_featured">26dp</dimen>
+    <dimen name="cruce_avatar_header">48dp</dimen>
+    <dimen name="cruce_avatar_profile">64dp</dimen>
+    <dimen name="cruce_search_height">52dp</dimen>
+    <dimen name="cruce_nav_indicator_width">60dp</dimen>
+    <dimen name="cruce_nav_indicator_height">32dp</dimen>
+</resources>

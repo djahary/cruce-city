@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Etiqueta sobre foto con texto blanco: fondo oscuro translucido (cruce_scrim) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/cruce_scrim" />
+    <corners android:radius="@dimen/cruce_radius_badge" />
+</shape>

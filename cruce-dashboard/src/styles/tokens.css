@@ -1,0 +1,205 @@
+/* =====================================================================
+   Tokens del sistema de diseño "Moderno y cálido" (spec 002) + Bento (spec 016).
+   ÚNICO archivo del panel donde se permiten colores literales (hex / rgba).
+   Nombres: cruce_primary -> --cruce-primary. Valores: sdd/specs/002-sistema-diseno/referencia.md
+   Contraste verificado con: python sdd/tools/contraste-web.py
+   ===================================================================== */
+
+@font-face {
+  font-family: 'Nunito';
+  src: url('/fonts/Nunito-Variable.ttf') format('truetype');
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- Modo claro (por defecto) ---------- */
+:root {
+  color-scheme: light;
+
+  --cruce-primary: #0F766E;
+  --cruce-on-primary: #FFFFFF;
+  --cruce-primary-container: #CCFBF1;
+  --cruce-on-primary-container: #134E4A;
+
+  --cruce-accent: #F59E0B;
+  --cruce-on-accent: #1C1917;
+  --cruce-accent-container: #FEF3C7;
+
+  --cruce-background: #FFFBF5;
+  --cruce-surface: #FFFFFF;
+  --cruce-surface-variant: #F5EFE6;
+  --cruce-surface-inverse: #292524;
+  --cruce-on-surface-inverse: #FAFAF9;
+
+  --cruce-text-primary: #1C1917;
+  --cruce-text-secondary: #57534E;
+  --cruce-text-hint: #6F6862;
+
+  --cruce-outline: #E7E0D6;
+  --cruce-outline-strong: #857D74;
+
+  --cruce-success: #15803D;
+  --cruce-on-success: #FFFFFF;
+  --cruce-success-container: #DCFCE7;
+  --cruce-error: #B91C1C;
+  --cruce-on-error: #FFFFFF;
+  --cruce-error-container: #FEE2E2;
+  --cruce-warning: #B45309;
+  --cruce-on-warning: #FFFFFF;
+  --cruce-warning-container: #FFEDD5;
+  --cruce-info: #1D4ED8;
+  --cruce-info-container: #DBEAFE;
+
+  --cruce-scrim: rgba(0, 0, 0, 0.6);
+  --cruce-on-scrim: #FFFFFF; /* texto sobre foto con velo (blanco sobre velo 60 % >= 5.7:1) */
+
+  /* Paleta de gráficos (misma en Admin móvil: cruce.chart1…5). Contraste ≥ 3:1 sobre surface/background. */
+  --cruce-chart-1: #0F766E;
+  --cruce-chart-2: #B45309;
+  --cruce-chart-3: #1D4ED8;
+  --cruce-chart-4: #BE185D;
+  --cruce-chart-5: #6D28D9;
+
+  --cruce-shadow-1: 0 1px 2px rgba(28, 25, 23, 0.06);
+  --cruce-shadow-2: 0 4px 12px rgba(28, 25, 23, 0.10);
+  --cruce-shadow-3: 0 20px 40px rgba(28, 25, 23, 0.18);
+}
+
+/* ---------- Modo oscuro: sigue al sistema salvo que se fuerce "claro" ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --cruce-primary: #5EEAD4;
+    --cruce-on-primary: #042F2E;
+    --cruce-primary-container: #134E4A;
+    --cruce-on-primary-container: #CCFBF1;
+
+    --cruce-accent: #FBBF24;
+    --cruce-on-accent: #1C1917;
+    --cruce-accent-container: #422006;
+
+    --cruce-background: #1C1917;
+    --cruce-surface: #292524;
+    --cruce-surface-variant: #3A3431;
+    --cruce-surface-inverse: #FAFAF9;
+    --cruce-on-surface-inverse: #1C1917;
+
+    --cruce-text-primary: #FAFAF9;
+    --cruce-text-secondary: #D6D3D1;
+    --cruce-text-hint: #A8A29E;
+
+    --cruce-outline: #44403C;
+    --cruce-outline-strong: #8A8279;
+
+    --cruce-success: #4ADE80;
+    --cruce-on-success: #1C1917;
+    --cruce-success-container: #14532D;
+    --cruce-error: #F87171;
+    --cruce-on-error: #1C1917;
+    --cruce-error-container: #7F1D1D;
+    --cruce-warning: #FBBF24;
+    --cruce-on-warning: #1C1917;
+    --cruce-warning-container: #431407;
+    --cruce-info: #93C5FD;
+    --cruce-info-container: #1E3A8A;
+
+    --cruce-chart-1: #5EEAD4;
+    --cruce-chart-2: #FBBF24;
+    --cruce-chart-3: #93C5FD;
+    --cruce-chart-4: #F9A8D4;
+    --cruce-chart-5: #C4B5FD;
+
+    --cruce-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --cruce-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.45);
+    --cruce-shadow-3: 0 20px 40px rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* ---------- Modo oscuro forzado desde Configuración ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --cruce-primary: #5EEAD4;
+  --cruce-on-primary: #042F2E;
+  --cruce-primary-container: #134E4A;
+  --cruce-on-primary-container: #CCFBF1;
+
+  --cruce-accent: #FBBF24;
+  --cruce-on-accent: #1C1917;
+  --cruce-accent-container: #422006;
+
+  --cruce-background: #1C1917;
+  --cruce-surface: #292524;
+  --cruce-surface-variant: #3A3431;
+  --cruce-surface-inverse: #FAFAF9;
+  --cruce-on-surface-inverse: #1C1917;
+
+  --cruce-text-primary: #FAFAF9;
+  --cruce-text-secondary: #D6D3D1;
+  --cruce-text-hint: #A8A29E;
+
+  --cruce-outline: #44403C;
+  --cruce-outline-strong: #8A8279;
+
+  --cruce-success: #4ADE80;
+  --cruce-on-success: #1C1917;
+  --cruce-success-container: #14532D;
+  --cruce-error: #F87171;
+  --cruce-on-error: #1C1917;
+  --cruce-error-container: #7F1D1D;
+  --cruce-warning: #FBBF24;
+  --cruce-on-warning: #1C1917;
+  --cruce-warning-container: #431407;
+  --cruce-info: #93C5FD;
+  --cruce-info-container: #1E3A8A;
+
+  --cruce-chart-1: #5EEAD4;
+  --cruce-chart-2: #FBBF24;
+  --cruce-chart-3: #93C5FD;
+  --cruce-chart-4: #F9A8D4;
+  --cruce-chart-5: #C4B5FD;
+
+  --cruce-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --cruce-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --cruce-shadow-3: 0 20px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Escala (no cambia con el tema) ---------- */
+:root {
+  --cruce-font: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Tipografía (px): display 28 · título 22 · subtítulo 18 · cuerpo 16 · cuerpo pequeño 14 · etiqueta 13 */
+  --cruce-text-display: 1.75rem;
+  --cruce-text-title: 1.375rem;
+  --cruce-text-subtitle: 1.125rem;
+  --cruce-text-body: 1rem;
+  --cruce-text-small: 0.875rem;
+  --cruce-text-label: 0.8125rem;
+
+  /* Espaciado (múltiplos de 4) */
+  --cruce-space-xs: 4px;
+  --cruce-space-sm: 8px;
+  --cruce-space-md: 12px;
+  --cruce-space-lg: 16px;
+  --cruce-space-xl: 24px;
+  --cruce-space-xxl: 32px;
+
+  /* Formas */
+  --cruce-radius-card: 20px;
+  --cruce-radius-chip: 16px;
+  --cruce-radius-field: 14px;
+  --cruce-radius-badge: 8px;
+  --cruce-radius-pill: 999px;
+
+  --cruce-touch-min: 44px;
+
+  /* Bento (spec 016, web) */
+  --cruce-radius-tile: 20px;
+  --cruce-bento-gap: 16px;
+  --cruce-tile-padding: 16px;
+  --cruce-tile-min-height: 140px;
+  --cruce-tile-icon: 40px;
+  --cruce-page-margin: 24px;
+}

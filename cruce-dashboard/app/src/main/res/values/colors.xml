@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Único color en XML: fondo de la ventana antes de que Compose pinte (evita el parpadeo claro en oscuro).
+         Mismo valor que cruce_background de ui/theme/Color.kt. Todo lo demás vive en Compose. -->
+    <color name="cruce_background">#FFFBF5</color>
+</resources>

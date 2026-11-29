@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bloque bento del Inicio (spec 004 / 016 §5, decisión 0013): sin Pagos ni Emergencias.
+     T iTaxi + (S Directorio / S Reclamos) · W Noticia · W Obras · W Dato del día · W Ofertas.
+     Alturas mínimas, nunca fijas (fuente al 130 %). 2 columnas; la variante de tablet queda para después de la 006. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/cruce_screen_margin"
+    android:paddingEnd="@dimen/cruce_screen_margin"
+    android:paddingBottom="@dimen/cruce_space_sm">
+
+    <!-- Fila 1: T (iTaxi, el único destacado) · S Directorio / S Reclamos apilados -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <com.cruceelmilagro.app.ui.components.BentoTile
+            android:id="@+id/tileITaxi"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="@dimen/cruce_bento_gap"
+            android:layout_weight="1"
+            android:minHeight="252dp"
+            app:tileActionText="Pedir ahora"
+            app:tileIcon="@drawable/ic_bento_moto"
+            app:tileOverline="iTaxi"
+            app:tileSubtitle="Choferes del barrio, cerca de ti"
+            app:tileTitle="Pide tu mototaxi"
+            app:tileVariant="destacado" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <com.cruceelmilagro.app.ui.components.BentoTile
+                android:id="@+id/tileDirectorio"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginBottom="@dimen/cruce_bento_gap"
+                android:layout_weight="1"
+                app:tileIcon="@drawable/ic_bento_directorio"
+                app:tileSubtitle="Contactos del barrio"
+                app:tileTitle="Autoridades y líderes"
+                app:tileTone="primary"
+                app:tileVariant="accion" />
+
+            <com.cruceelmilagro.app.ui.components.BentoTile
+                android:id="@+id/tileReclamos"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                app:tileIcon="@drawable/ic_bento_reclamos"
+                app:tileSubtitle="Reporta un problema"
+                app:tileTitle="Reclamos"
+                app:tileTone="info"
+                app:tileVariant="accion" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- W · Noticia destacada: con foto (media) o, si no tiene, en tarjeta cálida -->
+    <com.cruceelmilagro.app.ui.components.BentoTile
+        android:id="@+id/tileNoticia"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/cruce_bento_gap"
+        android:visibility="gone"
+        app:tileTag="Destacada"
+        app:tileVariant="media" />
+
+    <com.cruceelmilagro.app.ui.components.BentoTile
+        android:id="@+id/tileNoticiaTexto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/cruce_bento_gap"
+        android:visibility="gone"
+        app:tileIcon="@drawable/ic_bento_comunidad"
+        app:tileOverline="Noticia destacada"
+        app:tileVariant="calido" />
+
+    <!-- W · Obras (dato) -->
+    <com.cruceelmilagro.app.ui.components.BentoTile
+        android:id="@+id/tileObras"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/cruce_bento_gap"
+        app:tileIcon="@drawable/ic_bento_obras"
+        app:tileSubtitle="Mira el plan de obras del barrio"
+        app:tileTitle="Obras"
+        app:tileTone="warning"
+        app:tileVariant="dato" />
+
+    <!-- W · Dato del día (cálido) -->
+    <com.cruceelmilagro.app.ui.components.BentoTile
+        android:id="@+id/tileDato"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/cruce_bento_gap"
+        app:tileIcon="@drawable/ic_bento_idea"
+        app:tileOverline="Dato del día"
+        app:tileVariant="calido" />
+
+    <!-- W · Ofertas de la tienda (lista): carrusel horizontal; se oculta si no hay ofertas -->
+    <com.cruceelmilagro.app.ui.components.BentoTile
+        android:id="@+id/tileOfertas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/cruce_bento_gap"
+        android:visibility="gone"
+        app:tileTitle="Ofertas de la tienda"
+        app:tileVariant="lista">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvOfertas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:nestedScrollingEnabled="false"
+            android:overScrollMode="never" />
+    </com.cruceelmilagro.app.ui.components.BentoTile>
+</LinearLayout>

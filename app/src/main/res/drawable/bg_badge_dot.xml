@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Punto de aviso ámbar con aro de superficie (campana con notificaciones nuevas) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/cruce_accent" />
+    <stroke android:width="2dp" android:color="@color/cruce_surface" />
+</shape>

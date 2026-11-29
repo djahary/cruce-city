@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/raizChats"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <!-- Cabecera del chat -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cruce_surface_variant"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp">
+
+        <TextView
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_vitrina_avatar"
+            android:fontFamily="@font/nunito_extrabold"
+            android:gravity="center"
+            android:text="L"
+            android:textColor="@color/cruce_primary"
+            android:textSize="13dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/nunito_bold"
+                android:text="@string/vitrina_chat_nombre"
+                android:textColor="@color/text_primary"
+                android:textSize="13dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/nunito_regular"
+                android:text="@string/vitrina_chat_en_linea"
+                android:textColor="@color/text_secondary"
+                android:textSize="11dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="8dp">
+
+        <TextView
+            android:id="@+id/chatMsg1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start"
+            android:background="@drawable/bg_vitrina_burbuja_entrante"
+            android:fontFamily="@font/nunito_regular"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="7dp"
+            android:text="@string/vitrina_chat_msg1"
+            android:textColor="@color/text_primary"
+            android:textSize="13dp"
+            android:visibility="invisible" />
+
+        <TextView
+            android:id="@+id/chatMsg2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_vitrina_burbuja_saliente"
+            android:fontFamily="@font/nunito_regular"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="7dp"
+            android:text="@string/vitrina_chat_msg2"
+            android:textColor="@color/cruce_on_primary"
+            android:textSize="13dp"
+            android:visibility="invisible" />
+
+        <!-- «escribiendo…» y el tercer mensaje ocupan el mismo sitio: el segundo reemplaza al primero -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp">
+
+        <TextView
+            android:id="@+id/chatEscribiendo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start"
+            android:background="@drawable/bg_vitrina_burbuja_entrante"
+            android:fontFamily="@font/nunito_regular"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="7dp"
+            android:text="@string/vitrina_chat_escribiendo"
+            android:textColor="@color/text_secondary"
+            android:textSize="12dp"
+            android:textStyle="italic"
+            android:visibility="invisible" />
+
+        <TextView
+            android:id="@+id/chatMsg3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start"
+            android:background="@drawable/bg_vitrina_burbuja_entrante"
+            android:fontFamily="@font/nunito_regular"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="7dp"
+            android:text="@string/vitrina_chat_msg3"
+            android:textColor="@color/text_primary"
+            android:textSize="13dp"
+            android:visibility="invisible" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

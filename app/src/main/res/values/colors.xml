@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Sistema de diseño "Moderno y cálido" (spec 002, paleta A aprobada en la decisión 0005).
+
+    REGLA: los únicos hexadecimales permitidos del proyecto viven en este archivo y en
+    values-night/colors.xml. Layouts, drawables y estilos usan siempre @color/cruce_*.
+    Valores de modo oscuro: values-night/colors.xml (mismos nombres).
+    Contrastes verificados con sdd/tools/contraste-referencia.py (texto >= 4.5:1).
+-->
+<resources>
+
+    <!-- ===================== TOKENS (claro) ===================== -->
+
+    <!-- Marca -->
+    <color name="cruce_primary">#0F766E</color>              <!-- botones, pestaña activa, enlaces; blanco encima 5.47:1 -->
+    <color name="cruce_on_primary">#FFFFFF</color>
+    <color name="cruce_primary_container">#CCFBF1</color>    <!-- chips activos, resaltados suaves -->
+    <color name="cruce_on_primary_container">#134E4A</color> <!-- 8.41:1 sobre primary_container -->
+
+    <!-- Acento cálido (relleno con texto oscuro; NO usar el ámbar como color de texto: 2.08:1) -->
+    <color name="cruce_accent">#F59E0B</color>
+    <color name="cruce_on_accent">#1C1917</color>            <!-- 8.14:1 sobre accent -->
+    <color name="cruce_accent_container">#FEF3C7</color>
+
+    <!-- Fondos y superficies -->
+    <color name="cruce_background">#FFFBF5</color>           <!-- crema -->
+    <color name="cruce_surface">#FFFFFF</color>              <!-- tarjetas, hojas inferiores -->
+    <color name="cruce_surface_variant">#F5EFE6</color>      <!-- campos de texto, separadores suaves -->
+    <color name="cruce_surface_inverse">#292524</color>      <!-- snackbars, tooltips -->
+    <color name="cruce_on_surface_inverse">#FAFAF9</color>
+
+    <!-- Texto -->
+    <color name="cruce_text_primary">#1C1917</color>         <!-- 16.96:1 sobre background -->
+    <color name="cruce_text_secondary">#57534E</color>       <!-- 7.40:1 -->
+    <color name="cruce_text_hint">#6F6862</color>            <!-- 4.79:1 sobre surface_variant (corrige #78716C = 4.20) -->
+
+    <!-- Bordes -->
+    <color name="cruce_outline">#E7E0D6</color>              <!-- solo decorativo: tarjetas y divisores -->
+    <color name="cruce_outline_strong">#857D74</color>       <!-- controles (campos, contornos): 3.93:1 -->
+
+    <!-- Estados -->
+    <color name="cruce_success">#15803D</color>
+    <color name="cruce_on_success">#FFFFFF</color>
+    <color name="cruce_success_container">#DCFCE7</color>
+    <color name="cruce_error">#B91C1C</color>
+    <color name="cruce_on_error">#FFFFFF</color>
+    <color name="cruce_error_container">#FEE2E2</color>
+    <color name="cruce_warning">#B45309</color>              <!-- naranja quemado; blanco encima 5.02:1 -->
+    <color name="cruce_on_warning">#FFFFFF</color>
+    <color name="cruce_warning_container">#FFEDD5</color>
+    <color name="cruce_info">#1D4ED8</color>
+    <color name="cruce_info_container">#DBEAFE</color>
+    <color name="cruce_on_info">#FFFFFF</color>
+
+    <!-- Superposiciones (casos especiales con transparencia) -->
+    <color name="cruce_scrim">#99000000</color>
+    <color name="cruce_overlay_quote">#14000000</color>
+    <color name="cruce_scrim_top">#14000000</color>          <!-- velo de foto: arriba 8 %, medio = cruce_scrim 60 %, abajo 82 % -> blanco >= 4.8:1 en foto blanca -->
+    <color name="cruce_scrim_bottom">#D1000000</color>
+    <color name="cruce_on_primary_veil">#2EFFFFFF</color>   <!-- círculo translúcido sobre la tarjeta destacada -->
+    <color name="cruce_overlay_surface">#F2FFFFFF</color>    <!-- tarjeta casi opaca sobre fotos -->
+    <color name="cruce_overlay_background">#E6FFFBF5</color> <!-- velo de cuenta suspendida -->
+
+    <!-- Blanco fijo (no cambia con el tema) -->
+    <color name="blanco">#FFFFFF</color>
+    <color name="negro">#000000</color>
+    <color name="transparent">#00000000</color>
+
+    <!-- =====================================================================
+         ALIAS DE COMPATIBILIDAD — DEPRECADOS: usar @color/cruce_*.
+         Siguen existiendo para que los layouts actuales compilen; ahora apuntan a los
+         tokens (y por eso también se adaptan al modo oscuro). Se retiran cuando las
+         specs 004/006 dejen de usarlos (criterio: 0 usos).
+         ===================================================================== -->
+
+    <!-- Antigua marca celeste -> primary -->
+    <color name="celeste_500">@color/cruce_primary</color>
+    <color name="celeste_600">@color/cruce_primary</color>
+    <color name="celeste_100">@color/cruce_primary_container</color>
+
+    <!-- Antiguo verde -> estado éxito -->
+    <color name="verde_500">@color/cruce_success</color>
+    <color name="verde_600">@color/cruce_success</color>
+    <color name="verde_100">@color/cruce_success_container</color>
+
+    <!-- Antiguos neutros -> neutros cálidos -->
+    <color name="gris_50">@color/cruce_background</color>
+    <color name="gris_100">@color/cruce_surface_variant</color>
+    <color name="gris_200">@color/cruce_outline</color>
+    <color name="gris_400">@color/cruce_text_hint</color>
+    <color name="gris_600">@color/cruce_text_secondary</color>
+    <color name="gris_800">@color/cruce_text_primary</color>
+    <color name="gris_900">@color/cruce_text_primary</color>
+
+    <!-- Antiguos semánticos -->
+    <color name="rojo_500">@color/cruce_error</color>
+    <color name="amarillo_500">@color/cruce_accent</color>
+    <color name="naranja_500">@color/cruce_warning</color>
+    <color name="purpura_500">@color/cruce_info</color>
+
+    <!-- Antiguos nombres "color*" y de texto/fondo -->
+    <color name="colorPrimary">@color/cruce_primary</color>
+    <color name="colorPrimaryVariant">@color/cruce_primary</color>
+    <color name="colorOnPrimary">@color/cruce_on_primary</color>
+    <color name="colorSecondary">@color/cruce_success</color>
+    <color name="colorSecondaryVariant">@color/cruce_success</color>
+    <color name="colorOnSecondary">@color/cruce_on_success</color>
+    <color name="accent_action">@color/cruce_warning</color>
+    <color name="bg_main">@color/cruce_background</color>
+    <color name="bg_light_grey">@color/cruce_outline</color>
+    <color name="text_primary">@color/cruce_text_primary</color>
+    <color name="text_secondary">@color/cruce_text_secondary</color>
+    <color name="text_hint">@color/cruce_text_hint</color>
+    <color name="suspension_overlay">@color/cruce_overlay_background</color>
+    <color name="reply_indicator_bg">@color/cruce_primary_container</color>
+    <color name="reply_indicator_text">@color/cruce_on_primary_container</color>
+
+    <!-- Tarjetas de notificación y divisores -->
+    <color name="notification_read_bg">@color/cruce_surface_variant</color>
+    <color name="notification_unread_bg">@color/cruce_surface</color>
+    <color name="notification_stroke_read">@color/cruce_outline</color>
+    <color name="notification_stroke_unread">@color/cruce_outline_strong</color>
+    <color name="divider_color">@color/cruce_outline</color>
+
+    <!-- Superficies adaptables -->
+    <color name="card_surface">@color/cruce_surface</color>
+    <color name="card_overlay">@color/cruce_overlay_surface</color>
+    <!-- Bienvenida (spec 026, rediseño 0028 adenda 12): misma identidad que la página de descarga -->
+    <color name="bienvenida_cabecera">#0F766E</color>
+    <color name="bienvenida_icono_verde">#0F766E</color>
+    <color name="bienvenida_icono_ambar">#B45309</color>
+    <color name="bienvenida_icono_celeste">#0369A1</color>
+    <color name="bienvenida_icono_verde_fondo">#1A0F766E</color>
+    <color name="bienvenida_icono_ambar_fondo">#1AB45309</color>
+    <color name="bienvenida_icono_celeste_fondo">#1A0369A1</color>
+    <!-- Vitrina animada de la bienvenida (mapa dibujado en vector, sin teselas reales) -->
+    <color name="vitrina_mapa_fondo">#E6EFEC</color>
+    <color name="vitrina_mapa_calle">#FFFFFF</color>
+    <color name="vitrina_mapa_manzana">#D8E5E0</color>
+    <color name="vitrina_mapa_parque">#BFE3D1</color>
+    <color name="vitrina_origen">#15803D</color>
+    <color name="vitrina_destino">#B45309</color>
+</resources>

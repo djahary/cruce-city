@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reportar un problema (spec 025): categoría, descripción, captura opcional, datos técnicos y envío. Sin hex ni alturas fijas. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cruce_background"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cruce_surface"
+        android:minHeight="?attr/actionBarSize"
+        app:navigationContentDescription="Volver"
+        app:navigationIcon="@drawable/ic_bento_flecha_atras"
+        app:navigationIconTint="@color/cruce_text_primary"
+        app:title="@string/reporte_reportar_titulo"
+        app:titleTextAppearance="@style/TextAppearance.Cruce.Title"
+        app:titleTextColor="@color/cruce_text_primary" />
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <!-- Formulario -->
+            <LinearLayout
+                android:id="@+id/llFormulario"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/cruce_screen_margin">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/reporte_reportar_intro"
+                    android:textAppearance="@style/TextAppearance.Cruce.Body"
+                    android:textColor="@color/cruce_text_primary" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_lg"
+                    android:text="@string/reporte_categoria_titulo"
+                    android:textAppearance="@style/TextAppearance.Cruce.Title"
+                    android:textColor="@color/cruce_text_primary" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/cgCategoria"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_sm"
+                    app:selectionRequired="false"
+                    app:singleSelection="true" />
+
+                <TextView
+                    android:id="@+id/tvErrorCategoria"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_xs"
+                    android:text="@string/reporte_error_categoria"
+                    android:textAppearance="@style/TextAppearance.Cruce.Label"
+                    android:textColor="@color/cruce_error"
+                    android:visibility="gone" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilDescripcion"
+                    style="@style/Widget.Cruce.TextInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_lg"
+                    android:hint="@string/reporte_descripcion_hint"
+                    app:counterEnabled="true"
+                    app:counterMaxLength="500">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etDescripcion"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top|start"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:maxLength="500"
+                        android:minLines="4" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <Button
+                    android:id="@+id/btnCaptura"
+                    style="@style/Widget.Cruce.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_md"
+                    android:text="@string/reporte_boton_captura" />
+
+                <ImageView
+                    android:id="@+id/ivCaptura"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_sm"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@string/reporte_captura_descripcion"
+                    android:maxHeight="240dp"
+                    android:scaleType="fitCenter"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/btnQuitarCaptura"
+                    style="@style/Widget.Cruce.Button.Text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/reporte_boton_quitar_captura"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvAvisoCaptura"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_sm"
+                    android:background="@drawable/bg_aviso_membresia"
+                    android:padding="@dimen/cruce_space_md"
+                    android:text="@string/reporte_captura_no_entra"
+                    android:textAppearance="@style/TextAppearance.Cruce.Label"
+                    android:textColor="@color/cruce_text_primary"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_lg"
+                    android:text="@string/reporte_se_enviara"
+                    android:textAppearance="@style/TextAppearance.Cruce.Label"
+                    android:textColor="@color/cruce_text_secondary" />
+
+                <TextView
+                    android:id="@+id/tvSeEnviara"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_xs"
+                    android:textAppearance="@style/TextAppearance.Cruce.BodySmall"
+                    android:textColor="@color/cruce_text_primary"
+                    tools:text="Cruce City 1.3 (26112503) · Android 16 (API 36) · Samsung SM-A155" />
+
+                <TextView
+                    android:id="@+id/tvResultado"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_lg"
+                    android:background="@drawable/bg_aviso_membresia"
+                    android:padding="@dimen/cruce_space_md"
+                    android:textAppearance="@style/TextAppearance.Cruce.Label"
+                    android:textColor="@color/cruce_text_primary"
+                    android:visibility="gone"
+                    tools:text="Sin conexión a internet. Conéctate y vuelve a intentarlo."
+                    tools:visibility="visible" />
+
+                <ProgressBar
+                    android:id="@+id/pbEnviando"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_md"
+                    android:indeterminate="true"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/btnEnviar"
+                    style="@style/Widget.Cruce.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_md"
+                    android:text="@string/reporte_boton_enviar" />
+            </LinearLayout>
+
+            <!-- Éxito -->
+            <LinearLayout
+                android:id="@+id/llExito"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/cruce_screen_margin"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_xl"
+                    android:text="@string/reporte_exito_titulo"
+                    android:textAppearance="@style/TextAppearance.Cruce.Display"
+                    android:textColor="@color/cruce_text_primary" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_md"
+                    android:text="@string/reporte_exito_mensaje"
+                    android:textAppearance="@style/TextAppearance.Cruce.Body"
+                    android:textColor="@color/cruce_text_primary" />
+
+                <Button
+                    android:id="@+id/btnVerMis"
+                    style="@style/Widget.Cruce.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_xl"
+                    android:text="@string/reporte_boton_ver_mis" />
+
+                <Button
+                    android:id="@+id/btnListo"
+                    style="@style/Widget.Cruce.Button.Text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_xs"
+                    android:text="@string/reporte_boton_listo" />
+            </LinearLayout>
+        </FrameLayout>
+    </ScrollView>
+</LinearLayout>

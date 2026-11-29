@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botón en píldora de la tarjeta destacada (fondo = onPrimary; el texto va en primary) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/cruce_on_primary" />
+    <corners android:radius="20dp" />
+</shape>

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cruce City · Descarga para Android</title>
+  <meta name="description" content="La app de los vecinos del Cruce El Milagro, Pacasmayo. Descárgala e instálala en tu teléfono Android.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="img/icono.webp" type="image/webp">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="estilos.css">
+  <script src="pagina.js" defer></script>
+  <!-- Página estática (spec 024, bloque 6; diseño 3c aprobado por el dueño). Sin cookies, sin formularios, sin recursos externos.
+       La versión, el tamaño, la fecha, el enlace del APK y las huellas los llena pagina.js desde version.json (con textContent y solo enlaces https).
+       Sin JavaScript o sin version.json queda el enlace a Releases: nunca un botón roto. NO se escriben aquí datos de ejemplo de versión. -->
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+
+  <svg class="oculto-svg" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></symbol>
+      <symbol id="i-moto" viewBox="0 0 24 24"><path d="M2.5,17 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0"/><path d="M15.5,17 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0"/><path d="M8.5,17h6l3,-6h-4l-2,3H7"/><path d="M14,7h3l1.5,4"/></symbol>
+      <symbol id="i-tienda" viewBox="0 0 24 24"><path d="M4,9l1.5,-5h13L20,9"/><path d="M4,9h16v2a3,3 0 0 1 -5.3,1.9A3,3 0 0 1 12,14a3,3 0 0 1 -2.7,-1.1A3,3 0 0 1 4,11V9z"/><path d="M5,13v7h14v-7"/></symbol>
+      <symbol id="i-comunidad" viewBox="0 0 24 24"><path d="M5.5,8 a3.5,3.5 0 1,0 7.0,0 a3.5,3.5 0 1,0 -7.0,0"/><path d="M2.5,20a6.5,6.5 0 0 1 13,0"/><path d="M14.5,9 a2.5,2.5 0 1,0 5.0,0 a2.5,2.5 0 1,0 -5.0,0"/><path d="M16,14.2A5,5 0 0 1 21.5,19"/></symbol>
+      <symbol id="i-directorio" viewBox="0 0 24 24"><path d="M22,16.9v3a2,2 0 0 1 -2.2,2 19.8,19.8 0 0 1 -8.6,-3.1 19.5,19.5 0 0 1 -6,-6A19.8,19.8 0 0 1 2.1,4.2 2,2 0 0 1 4.1,2h3a2,2 0 0 1 2,1.7c0.1,1 0.4,1.9 0.7,2.8a2,2 0 0 1 -0.5,2.1L8,9.9a16,16 0 0 0 6,6l1.3,-1.3a2,2 0 0 1 2.1,-0.4c0.9,0.3 1.8,0.6 2.8,0.7a2,2 0 0 1 1.7,2z"/></symbol>
+      <symbol id="i-obras" viewBox="0 0 24 24"><path d="M4,17h16"/><path d="M5,17a7,7 0 0 1 14,0"/><path d="M10,10V6h4v4"/></symbol>
+      <symbol id="i-idea" viewBox="0 0 24 24"><path d="M9,18h6"/><path d="M10,21h4"/><path d="M12,3a6,6 0 0 0 -3.5,10.9c0.6,0.5 1,1.2 1,2.1h5c0,-0.9 0.4,-1.6 1,-2.1A6,6 0 0 0 12,3z"/></symbol>
+      <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M12 8v5M12 16.5v.01"/></symbol>
+    </defs>
+  </svg>
+
+  <main id="principal">
+    <header class="portada">
+      <svg class="curva" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0,80 L0,46 C300,4 1000,-8 1440,40 L1440,80 Z"/></svg>
+      <img class="marca-agua" src="img/marca.webp" width="384" height="384" alt="">
+      <div class="barra">
+        <div class="ancho"><span class="placa"><img src="img/icono.webp" width="192" height="192" alt=""></span>Cruce City</div>
+      </div>
+      <div class="ancho portada__grid">
+        <div class="portada__texto">
+          <h1>Cruce City</h1>
+          <p class="lead">La app de los vecinos del Cruce El Milagro.</p>
+          <p class="lugar">Pacasmayo, La Libertad.</p>
+          <div class="accion">
+            <a id="descarga" class="boton" href="https://github.com/djahary/cruce-city/releases/latest"><svg class="i" aria-hidden="true"><use href="#i-bajar"/></svg>Descargar</a>
+            <p class="datos"><strong>Solo Android.</strong><br><span id="detalle-version" hidden></span></p>
+          </div>
+        </div>
+
+        <!-- Dos teléfonos dibujados con capturas reales (Inicio y Tienda), el icono real de la app y chapas con textos de la app -->
+        <div class="par">
+          <div class="marco marco--a">
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="img/inicio-oscuro.webp">
+              <img src="img/inicio-claro.webp" width="540" height="1105" alt="Captura de la pantalla de Inicio de la app: Pide tu mototaxi, Autoridades y líderes, Reclamos, Obras y el Dato del día">
+            </picture>
+          </div>
+          <div class="marco marco--b">
+            <img src="img/tienda.webp" width="540" height="1105" alt="Captura de la Tienda: el buscador «Busca productos y negocios», «Vender aquí» y los filtros por categoría">
+          </div>
+          <span class="placa insignia" role="img" aria-label="Icono de la app Cruce City"><img src="img/icono.webp" width="192" height="192" alt=""></span>
+          <div class="chapa chapa--moto"><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-moto"/></svg></span><span>Pide tu mototaxi<small>Choferes del barrio, cerca de ti</small></span></div>
+          <div class="chapa chapa--vender"><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-tienda"/></svg></span><span>Vender aquí</span></div>
+          <img class="romeo romeo--saludo" src="img/romeo-saludo.webp" width="384" height="384" alt="Romeo, la mascota de Cruce City, saludando">
+          <div class="chapa chapa--dato"><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-idea"/></svg></span><span><b>Dato del día</b>El Cruce el Milagro es nuestro hogar.</span></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="dato">
+      <div class="ancho">
+        <span class="ico"><svg class="i" aria-hidden="true"><use href="#i-idea"/></svg></span>
+        <div><small>Dato del día</small><p>El Cruce el Milagro es nuestro hogar.</p></div>
+      </div>
+    </div>
+
+    <section class="bloque bloque--b1" aria-labelledby="b-itaxi">
+      <div class="ancho">
+        <div>
+          <span class="sobrelinea"><svg class="i" aria-hidden="true"><use href="#i-moto"/></svg>iTaxi</span>
+          <h2 id="b-itaxi">Pide tu mototaxi</h2>
+          <p>Choferes del barrio, cerca de ti.</p>
+          <p>Marcas tu destino en el mapa y ves las ofertas de los choferes.</p>
+        </div>
+        <div class="escena escena--itaxi">
+          <img class="ilu" src="img/romeo-mototaxi.webp" width="512" height="512" loading="lazy" alt="Romeo, la mascota, manejando una mototaxi">
+          <div class="peek"><img src="img/itaxi.webp" width="540" height="1105" loading="lazy" alt="Captura de iTaxi: la hoja «¿A dónde vas?» con el origen, el destino y la descripción"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bloque bloque--b2 bloque--rev" aria-labelledby="b-tienda">
+      <div class="ancho">
+        <div>
+          <span class="sobrelinea"><svg class="i" aria-hidden="true"><use href="#i-tienda"/></svg>Tienda</span>
+          <h2 id="b-tienda">Los productos del Cruce El Milagro</h2>
+          <p>Busca productos y negocios, o filtra por Comida, Ropa, Electrónica, Servicios y Verduras. Guarda tus favoritos.</p>
+          <p>¿Tienes un negocio? Entra por <strong>Vender aquí</strong>.</p>
+        </div>
+        <div class="escena escena--tienda">
+          <div class="peek"><img src="img/tienda.webp" width="540" height="1105" loading="lazy" alt="Captura de la Tienda: el buscador, «Vender aquí» y los filtros por categoría"></div>
+          <img class="ilu" src="img/romeo-tienda.webp" width="512" height="512" loading="lazy" alt="Romeo, la mascota, atendiendo una bodega">
+        </div>
+      </div>
+    </section>
+
+    <section class="bloque bloque--b3" aria-labelledby="b-comunidad">
+      <div class="ancho">
+        <div>
+          <span class="sobrelinea"><svg class="i" aria-hidden="true"><use href="#i-comunidad"/></svg>Comunidad</span>
+          <h2 id="b-comunidad">Muro Comunitario</h2>
+          <p>Las publicaciones de tus vecinos, con filtros por Quejas, Sugerencias y Reclamos.</p>
+          <p>Para hablar directo: Espacio Social y Chats.</p>
+        </div>
+        <div class="escena escena--com">
+          <svg viewBox="0 0 640 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+            <circle class="gente" cx="120" cy="120" r="34" opacity=".35"/><circle class="gente" cx="520" cy="110" r="26" opacity=".3"/><circle class="gente" cx="470" cy="190" r="40" opacity=".22"/><circle class="gente" cx="60" cy="200" r="22" opacity=".28"/>
+          </svg>
+          <div class="peek"><img src="img/comunidad.webp" width="540" height="263" loading="lazy" alt="Captura de la Comunidad: las pestañas Muro Comunitario, Espacio Social y Chats, y los filtros Todos, Quejas, Sugerencias y Reclamos"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="tambien">
+      <div class="ancho">
+        <p>También en la app:</p>
+        <ul>
+          <li><svg class="i" aria-hidden="true"><use href="#i-comunidad"/></svg>Noticias del Cruce</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-obras"/></svg>Obras del barrio</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-directorio"/></svg>Directorio: autoridades, líderes y números de auxilio</li>
+        </ul>
+      </div>
+    </div>
+
+    <section class="guia" aria-labelledby="t-instalar">
+      <div class="ancho">
+        <h2 id="t-instalar">Cómo instalarla (3 minutos)</h2>
+        <ol class="pasos">
+          <li>
+            <div><strong class="paso">Toca Descargar</strong>Si el teléfono pregunta si quieres bajar este tipo de archivo, toca <strong>Descargar de todos modos</strong>.</div>
+            <div class="mini" role="img" aria-label="Aquí irá la captura del paso 1"><div>Captura del paso 1</div></div>
+          </li>
+          <li>
+            <div><strong class="paso">Abre el archivo</strong>Lo ves en el aviso de arriba o en <strong>Archivos › Descargas</strong>. Se llama <code>cruce-….apk</code>.</div>
+            <div class="mini" role="img" aria-label="Aquí irá la captura del paso 2"><div>Captura del paso 2</div></div>
+          </li>
+          <li>
+            <div><strong class="paso">Permite la instalación</strong>Si dice que <strong>no puede instalar desde esta fuente</strong>, toca <strong>Configuración</strong> y activa <strong>Permitir de esta fuente</strong>. Es solo una vez. Vuelve con la flecha ← y toca <strong>Instalar</strong>.</div>
+            <div class="mini" role="img" aria-label="Aquí irá la captura del paso 3"><div>Captura del paso 3</div></div>
+          </li>
+          <li>
+            <div><strong class="paso">Si sale Play Protect</strong>Mira el recuadro de abajo. Es normal.</div>
+            <div class="mini" role="img" aria-label="Aquí irá la captura del paso 4"><div>Captura del paso 4</div></div>
+          </li>
+          <li>
+            <div><strong class="paso">Abre la app</strong>Al terminar, toca <strong>Abrir</strong> e inicia sesión con tu cuenta.</div>
+            <div class="mini" role="img" aria-label="Aquí irá la captura del paso 5"><div>Captura del paso 5</div></div>
+          </li>
+        </ol>
+        <div class="nota-play">
+          <span class="ico"><svg class="i" aria-hidden="true"><use href="#i-aviso"/></svg></span>
+          <p><strong>Aviso de Google Play Protect.</strong> La app no está en Play Store, por eso puede salir este aviso. Toca <strong>Más detalles</strong> y luego <strong>Instalar de todos modos</strong>. No hace falta apagar Play Protect.</p>
+          <img class="romeo romeo--alerta" src="img/romeo-alerta.webp" width="224" height="224" loading="lazy" alt="">
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion" aria-labelledby="t-actualizar">
+      <div class="ancho">
+        <h2 id="t-actualizar">Para actualizar</h2>
+        <p>La app te avisa cuando hay una versión nueva. Toca <strong>Actualizar ahora</strong>. Puede que el teléfono te pida un toque más en <strong>Instalar</strong>.</p>
+      </div>
+    </section>
+
+    <section class="seccion" aria-labelledby="t-seguro">
+      <div class="ancho">
+        <h2 id="t-seguro">¿Es seguro?</h2>
+        <p>El archivo está firmado con la llave de Cruce City. Si quieres comprobar que no cambió, compara estas huellas.</p>
+        <details>
+          <summary>Ver las huellas de seguridad</summary>
+          <p>Huella SHA-256 del archivo de la versión publicada:</p>
+          <code id="huella-archivo" class="huella">Aparecerá aquí cuando haya una versión publicada.</code>
+          <div id="bloque-llave" hidden>
+            <p>Huella SHA-256 del certificado con el que se firma:</p>
+            <code id="huella-llave" class="huella"></code>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="seccion seccion--ayuda" aria-labelledby="t-ayuda">
+      <div class="ancho">
+        <img class="romeo romeo--pensando" src="img/romeo-pensando.webp" width="224" height="224" loading="lazy" alt="">
+        <div>
+          <h2 id="t-ayuda">¿Algo no funciona?</h2>
+          <p>Si ya tienes la app: <strong>Perfil › Reportar un problema</strong>. Si no puedes instalarla, pídele ayuda a la directiva.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="ancho">
+      <span class="placa"><img src="img/icono.webp" width="192" height="192" alt="Icono de Cruce City"></span>
+      <p>Cruce El Milagro · Pacasmayo · La Libertad</p>
+      <nav aria-label="Privacidad y contacto">
+        <a href="privacidad.html">Política de privacidad</a>
+        <a href="mailto:crucecity@gmail.com">crucecity@gmail.com</a>
+      </nav>
+      <p class="menor">Solo Android. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pantalla de Membresía (spec 023): estado, Renovar (código, QR, operación y captura) y pagos con recibos. Sin hex. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cruce_background"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cruce_surface"
+        android:minHeight="?attr/actionBarSize"
+        app:navigationContentDescription="Volver"
+        app:navigationIcon="@drawable/ic_bento_flecha_atras"
+        app:navigationIconTint="@color/cruce_text_primary"
+        app:title="Membresía"
+        app:titleTextAppearance="@style/TextAppearance.Cruce.Title"
+        app:titleTextColor="@color/cruce_text_primary" />
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/llContenido"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/cruce_screen_margin">
+
+            <com.cruceelmilagro.app.ui.components.MembresiaCardView
+                android:id="@+id/cardMembresia"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <!-- Renovar -->
+            <LinearLayout
+                android:id="@+id/llRenovar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/cruce_space_lg"
+                android:background="@drawable/bg_tarjeta_lista"
+                android:orientation="vertical"
+                android:padding="@dimen/cruce_space_lg"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    android:id="@+id/tvRenovarTitulo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Renovar membresía"
+                    android:textAppearance="@style/TextAppearance.Cruce.Title"
+                    android:textColor="@color/cruce_text_primary" />
+
+                <TextView
+                    android:id="@+id/tvPasoPago"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_sm"
+                    android:text="1. Paga con Yape escaneando el QR. 2. Escribe el número de operación y adjunta la captura de tu constancia."
+                    android:textAppearance="@style/TextAppearance.Cruce.Body"
+                    android:textColor="@color/cruce_text_secondary" />
+
+                <TextView
+                    android:id="@+id/tvMonto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_md"
+                    android:textAppearance="@style/TextAppearance.Cruce.Title"
+                    android:textColor="@color/cruce_primary"
+                    tools:text="Monto a pagar: S/ 10.00" />
+
+                <ImageView
+                    android:id="@+id/ivQr"
+                    android:layout_width="220dp"
+                    android:layout_height="220dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="@dimen/cruce_space_md"
+                    android:background="@color/blanco"
+                    android:contentDescription="Código QR de Yape para pagar la membresía"
+                    android:padding="@dimen/cruce_space_sm"
+                    android:scaleType="fitCenter"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
+                <TextView
+                    android:id="@+id/tvBeneficiario"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_sm"
+                    android:gravity="center_horizontal"
+                    android:textAppearance="@style/TextAppearance.Cruce.Label"
+                    android:textColor="@color/cruce_text_primary"
+                    tools:text="Beneficiario: Cruce City" />
+
+                <TextView
+                    android:id="@+id/tvInstrucciones"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_xs"
+                    android:gravity="center_horizontal"
+                    android:textAppearance="@style/TextAppearance.Cruce.BodySmall"
+                    android:textColor="@color/cruce_text_secondary"
+                    android:visibility="gone"
+                    tools:text="Escribe tu código en el mensaje del yapeo." />
+
+                <TextView
+                    android:id="@+id/tvCobroError"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_sm"
+                    android:text="No pudimos cargar los datos de pago. Revisa tu conexión e inténtalo de nuevo."
+                    android:textAppearance="@style/TextAppearance.Cruce.Label"
+                    android:textColor="@color/cruce_error"
+                    android:visibility="gone" />
+
+                <!-- Código de referencia -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_md"
+                    android:background="@drawable/bg_aviso_membresia"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/cruce_space_md">
+
+                    <TextView
+                        android:id="@+id/tvCodigo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textAppearance="@style/TextAppearance.Cruce.Title"
+                        android:textColor="@color/cruce_text_primary"
+                        tools:text="Código: CC-7K3M9" />
+
+                    <Button
+                        android:id="@+id/btnCopiarCodigo"
+                        style="@style/Widget.Cruce.Button.Text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/cruce_touch_min"
+                        android:text="Copiar" />
+                </LinearLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilOperacion"
+                    style="@style/Widget.Cruce.TextInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_md"
+                    android:hint="Número de operación (8 dígitos)"
+                    app:counterEnabled="true"
+                    app:counterMaxLength="8">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etOperacion"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:maxLength="8"
+                        android:minHeight="@dimen/cruce_touch_min" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <Button
+                    android:id="@+id/btnCaptura"
+                    style="@style/Widget.Cruce.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/cruce_touch_min"
+                    android:layout_marginTop="@dimen/cruce_space_sm"
+                    android:text="Adjuntar captura de la constancia" />
+
+                <ImageView
+                    android:id="@+id/ivCaptura"
+                    android:layout_width="match_parent"
+                    android:layout_height="160dp"
+                    android:layout_marginTop="@dimen/cruce_space_sm"
+                    android:contentDescription="Captura de la constancia de Yape adjunta"
+                    android:scaleType="fitCenter"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvErrorPago"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_sm"
+                    android:textAppearance="@style/TextAppearance.Cruce.Label"
+                    android:textColor="@color/cruce_error"
+                    android:visibility="gone"
+                    tools:text="Mensaje de error" />
+
+                <Button
+                    android:id="@+id/btnEnviarPago"
+                    style="@style/Widget.Cruce.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/cruce_touch_min"
+                    android:layout_marginTop="@dimen/cruce_space_md"
+                    android:text="Enviar pago" />
+            </LinearLayout>
+
+            <!-- Pago en revisión -->
+            <TextView
+                android:id="@+id/tvEnRevision"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/cruce_space_lg"
+                android:background="@drawable/bg_aviso_membresia"
+                android:padding="@dimen/cruce_space_md"
+                android:text="Tu pago está en revisión. Cuando el administrador lo apruebe, tu membresía se renueva sola y recibirás un aviso."
+                android:textAppearance="@style/TextAppearance.Cruce.Label"
+                android:textColor="@color/cruce_text_primary"
+                android:visibility="gone" />
+
+            <!-- Pagos y recibos -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/cruce_space_xl"
+                android:text="Pagos y recibos"
+                android:textAppearance="@style/TextAppearance.Cruce.Title"
+                android:textColor="@color/cruce_text_primary" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvPagos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/cruce_space_sm"
+                android:nestedScrollingEnabled="false" />
+
+            <com.cruceelmilagro.app.ui.components.ListaEstadosView
+                android:id="@+id/estadosPagos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/cruce_background">
+
+    <!-- Membresía vencida (spec 023): el perfil del chofer no es válido para el pasajero -->
+    <TextView
+        android:id="@+id/tvPerfilInvalido"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_aviso_membresia"
+        android:padding="12dp"
+        android:text="Perfil no válido: este chofer no está disponible por ahora."
+        android:textAppearance="@style/TextAppearance.Cruce.Label"
+        android:textColor="@color/cruce_text_primary"
+        android:visibility="gone" />
+
+    <!-- Custom Toolbar Premium -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        app:cardElevation="2dp"
+        app:cardCornerRadius="0dp"
+        app:cardBackgroundColor="?attr/colorSurface">
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingHorizontal="16dp">
+            <ImageButton
+                android:id="@+id/btnBack"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_centerVertical="true"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/abc_ic_ab_back_material"
+                app:tint="?android:attr/textColorPrimary"
+                android:contentDescription="Atrás" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_toEndOf="@id/btnBack"
+                android:layout_marginStart="16dp"
+                android:text="Perfil del Chofer"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="18sp"
+                android:fontFamily="@font/nunito_regular"
+                android:textStyle="bold" />
+        </RelativeLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- Scrollable Main Container -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- Profile Info Card -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="2dp"
+                app:cardBackgroundColor="?attr/colorSurface"
+                android:layout_marginBottom="16dp">
+                
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp"
+                    android:gravity="center_horizontal">
+
+                    <!-- Big Circular Avatar -->
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/cvAvatarContainer"
+                        android:layout_width="100dp"
+                        android:layout_height="100dp"
+                        app:cardCornerRadius="50dp"
+                        app:cardElevation="0dp"
+                        app:cardBackgroundColor="@color/cruce_surface_variant"
+                        android:layout_marginBottom="12dp">
+                        <ImageView
+                            android:id="@+id/ivDriverAvatar"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/ic_person"
+                            app:tint="@color/verde_500"
+                            android:padding="20dp" />
+                    </androidx.cardview.widget.CardView>
+
+                    <!-- Name -->
+                    <TextView
+                        android:id="@+id/tvDriverName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        tools:text="Carlos Mendoza"
+                        android:textColor="?android:attr/textColorPrimary"
+                        android:textSize="20sp"
+                        android:fontFamily="@font/nunito_regular"
+                        android:textStyle="bold"
+                        android:gravity="center" />
+
+                    <!-- Rating summary -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="6dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="⭐"
+                            android:textSize="14sp"
+                            android:layout_marginEnd="6dp" />
+                        <TextView
+                            android:id="@+id/tvDriverRating"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            tools:text="5.0"
+                            android:textColor="@color/amarillo_500"
+                            android:textSize="16sp"
+                            android:fontFamily="@font/nunito_regular"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:id="@+id/tvDriverReviewsCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            tools:text="(12 opiniones)"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="14sp"
+                            android:fontFamily="@font/nunito_regular" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/cruce_surface_variant"
+                        android:layout_marginVertical="16dp" />
+
+                    <!-- Vehicle details -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="8dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.2"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Vehículo"
+                                android:textColor="@color/text_hint"
+                                android:textSize="12sp"
+                                android:fontFamily="@font/nunito_regular" />
+                            <TextView
+                                android:id="@+id/tvDriverVehicle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                tools:text="🏍️ Honda Roja 125"
+                                android:textColor="@color/cruce_info"
+                                android:textSize="15sp"
+                                android:fontFamily="@font/nunito_regular"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="0.8"
+                            android:orientation="vertical"
+                            android:gravity="end">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Placa"
+                                android:textColor="@color/text_hint"
+                                android:textSize="12sp"
+                                android:fontFamily="@font/nunito_regular" />
+                            <TextView
+                                android:id="@+id/tvDriverPlate"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:background="@color/cruce_surface_variant"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp"
+                                tools:text="M2-3456"
+                                android:textColor="@color/celeste_500"
+                                android:textSize="14sp"
+                                android:fontFamily="@font/nunito_regular"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Reviews List Section Header -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Reseñas de Usuarios"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="16sp"
+                android:fontFamily="@font/nunito_regular"
+                android:textStyle="bold"
+                android:layout_marginBottom="12dp"
+                android:layout_marginStart="4dp" />
+
+            <!-- Empty Reviews Layout -->
+            <LinearLayout
+                android:id="@+id/llNoReviews"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="32dp"
+                android:background="@drawable/bg_bottom_sheet"
+                android:visibility="gone">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="⭐"
+                    android:textSize="32sp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Sin opiniones aún"
+                    android:textColor="@color/text_secondary"
+                    android:fontFamily="@font/nunito_regular"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Reviews RecyclerView -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvReviews"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                tools:listitem="@layout/item_chofer_resena" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Solicitar bottom action bar container -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardElevation="8dp"
+        app:cardCornerRadius="0dp"
+        app:cardBackgroundColor="?attr/colorSurface">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSolicitarPerfil"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="Solicitar Viaje Directo"
+                android:backgroundTint="@color/celeste_500"
+                android:textColor="@color/cruce_on_primary"
+                app:cornerRadius="14dp"
+                android:fontFamily="@font/nunito_regular"
+                android:textStyle="bold"
+                style="@style/Widget.Material3.Button" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+</LinearLayout>

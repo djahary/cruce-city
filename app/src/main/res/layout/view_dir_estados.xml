@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Estados de las listas del Directorio: cargando, vacío y error. Se incluye en las dos pestañas; el texto lo pone cada fragmento. Sin hex. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <ProgressBar
+        android:id="@+id/pbCargando"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/cruce_space_xxl"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/llVacio"
+        style="@style/Widget.Cruce.EmptyState"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="112dp"
+            android:layout_height="112dp"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/romeo_pensando" />
+
+        <TextView
+            android:id="@+id/tvVacioTitulo"
+            style="@style/Widget.Cruce.EmptyState.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/tvVacioMensaje"
+            style="@style/Widget.Cruce.EmptyState.Message"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/llError"
+        style="@style/Widget.Cruce.EmptyState"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/romeo_preocupado" />
+
+        <TextView
+            style="@style/Widget.Cruce.EmptyState.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="No pudimos cargar el directorio" />
+
+        <TextView
+            style="@style/Widget.Cruce.EmptyState.Message"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Revisa tu conexión e inténtalo de nuevo." />
+
+        <Button
+            android:id="@+id/btnReintentar"
+            style="@style/Widget.Cruce.Button.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_space_lg"
+            android:text="Reintentar" />
+    </LinearLayout>
+</FrameLayout>

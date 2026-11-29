@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Encabezado de sección por calle. Sin hex. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tvHeader"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fontFamily="@font/nunito_bold"
+    android:paddingHorizontal="@dimen/cruce_screen_margin"
+    android:paddingTop="@dimen/cruce_space_lg"
+    android:paddingBottom="@dimen/cruce_space_xs"
+    android:textAppearance="@style/TextAppearance.Cruce.BodySmall"
+    android:textColor="@color/cruce_primary" />

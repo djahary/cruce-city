@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Solo DEBUG (spec 018 B0): permite HTTP sin cifrar únicamente hacia los emuladores de Firebase de la PC
+  (10.0.2.2 es la PC vista desde el emulador de Android). Todo lo demás sigue en HTTPS.
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

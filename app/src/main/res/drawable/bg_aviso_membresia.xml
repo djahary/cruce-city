@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Franja de aviso de la tarjeta de Membresía (vence pronto / vencida). Sin hex. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/cruce_warning_container" />
+    <corners android:radius="@dimen/cruce_radius_badge" />
+</shape>

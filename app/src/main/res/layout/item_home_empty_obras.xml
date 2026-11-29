@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Estado vacío de la sección de obras. Sin hex. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.Cruce.EmptyState"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <ImageView
+        android:layout_width="112dp"
+        android:layout_height="112dp"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/romeo_pensando" />
+
+    <TextView
+        android:id="@+id/tvEmptyObrasTitle"
+        style="@style/Widget.Cruce.EmptyState.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="No hay obras en este estado" />
+
+    <TextView
+        android:id="@+id/tvEmptyObrasMessage"
+        style="@style/Widget.Cruce.EmptyState.Message"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Prueba con otro filtro para ver más proyectos del barrio." />
+</LinearLayout>

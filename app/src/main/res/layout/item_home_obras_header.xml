@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Encabezado de la sección de obras con filtros por estado. Sin hex. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/cruce_space_xl"
+    android:paddingBottom="@dimen/cruce_space_sm">
+
+    <TextView
+        android:id="@+id/tvObrasTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/cruce_screen_margin"
+        android:text="Plan de obras"
+        android:textAppearance="@style/TextAppearance.Cruce.Title"
+        android:textColor="@color/cruce_text_primary" />
+
+    <TextView
+        android:id="@+id/tvObrasSubtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/cruce_screen_margin"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="@dimen/cruce_space_md"
+        android:text="Progreso y avances de los proyectos del barrio"
+        android:textAppearance="@style/TextAppearance.Cruce.BodySmall"
+        android:textColor="@color/cruce_text_secondary" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/cruce_screen_margin"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cgObrasFilters"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipObraTodas"
+                style="@style/Widget.Cruce.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Todas" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipObraPlanificacion"
+                style="@style/Widget.Cruce.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="En Planificación" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipObraEjecucion"
+                style="@style/Widget.Cruce.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="En Ejecución" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipObraFinalizado"
+                style="@style/Widget.Cruce.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Finalizado" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+</LinearLayout>

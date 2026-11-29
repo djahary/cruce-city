@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Editar perfil (spec 003 B3): foto, datos personales, biografía y privacidad social. Sin hex. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cruce_background"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/cruce_surface"
+        app:navigationContentDescription="Volver"
+        app:navigationIcon="@drawable/ic_bento_flecha_atras"
+        app:navigationIconTint="@color/cruce_text_primary"
+        app:title="Editar perfil"
+        app:titleTextAppearance="@style/TextAppearance.Cruce.Title"
+        app:titleTextColor="@color/cruce_text_primary" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/cruce_screen_margin">
+
+            <!-- Foto -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="@dimen/cruce_space_sm"
+                android:paddingBottom="@dimen/cruce_space_lg">
+
+                <FrameLayout
+                    android:id="@+id/flUserAvatar"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:contentDescription="Cambiar foto de perfil"
+                    android:foreground="?attr/selectableItemBackgroundBorderless">
+
+                    <TextView
+                        android:id="@+id/tvUserInitial"
+                        style="@style/Widget.Cruce.Avatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:textSize="36sp" />
+
+                    <ImageView
+                        android:id="@+id/ivUserProfilePic"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone" />
+                </FrameLayout>
+
+                <Button
+                    android:id="@+id/btnCambiarFoto"
+                    style="@style/Widget.Cruce.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_sm"
+                    android:text="Cambiar foto" />
+
+                <ProgressBar
+                    android:id="@+id/pbLoading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Datos personales (solo se muestran aquí: spec 010) -->
+            <TextView
+                style="@style/Widget.Cruce.SectionHeader.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Mis datos" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Cruce.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/cruce_space_sm"
+                android:layout_marginBottom="@dimen/cruce_space_lg">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/cruce_tile_padding">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Nombre"
+                        android:textAppearance="@style/TextAppearance.Cruce.Label"
+                        android:textColor="@color/cruce_text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvNombre"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/cruce_space_md"
+                        android:textAppearance="@style/TextAppearance.Cruce.Body"
+                        android:textColor="@color/cruce_text_primary" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="DNI"
+                        android:textAppearance="@style/TextAppearance.Cruce.Label"
+                        android:textColor="@color/cruce_text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvDni"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/cruce_space_md"
+                        android:textAppearance="@style/TextAppearance.Cruce.Body"
+                        android:textColor="@color/cruce_text_primary" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Teléfono"
+                        android:textAppearance="@style/TextAppearance.Cruce.Label"
+                        android:textColor="@color/cruce_text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvTelefono"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Cruce.Body"
+                        android:textColor="@color/cruce_text_primary" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Red social vecinal -->
+            <TextView
+                style="@style/Widget.Cruce.SectionHeader.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Mi presentación" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilUserBio"
+                style="@style/Widget.Cruce.TextInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/cruce_space_sm"
+                android:hint="Estado / presentación social"
+                app:counterEnabled="true"
+                app:counterMaxLength="100">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etUserBio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapSentences"
+                    android:maxLength="100" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/cruce_space_md"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/cruce_touch_min"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/nunito_bold"
+                        android:text="Perfil público social"
+                        android:textAppearance="@style/TextAppearance.Cruce.Body"
+                        android:textColor="@color/cruce_text_primary" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Mostrar mi perfil en el Espacio Social."
+                        android:textAppearance="@style/TextAppearance.Cruce.Label"
+                        android:textColor="@color/cruce_text_secondary" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchPublicSocial"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/cruce_space_sm"
+                    android:contentDescription="Perfil público social" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/cruce_space_sm"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/cruce_touch_min"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/nunito_bold"
+                        android:text="Permitir chats directos"
+                        android:textAppearance="@style/TextAppearance.Cruce.Body"
+                        android:textColor="@color/cruce_text_primary" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Que los vecinos me escriban desde mi perfil."
+                        android:textAppearance="@style/TextAppearance.Cruce.Label"
+                        android:textColor="@color/cruce_text_secondary" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchEnableChat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/cruce_space_sm"
+                    android:contentDescription="Permitir chats directos" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnGuardar"
+                style="@style/Widget.Cruce.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/cruce_space_xl"
+                android:layout_marginBottom="@dimen/cruce_space_lg"
+                android:text="Guardar cambios" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

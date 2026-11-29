@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placa blanca redondeada del logo de la bienvenida (el logo limpio va encima, cuadrado y sin estirar) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@android:color/white" />
+    <corners android:radius="28dp" />
+</shape>

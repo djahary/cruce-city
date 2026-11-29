@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fila de «Mis reportes» (spec 025). El estado va como texto + ícono, nunca solo color. Sin hex ni alturas fijas. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/cruce_space_sm"
+    android:background="@drawable/bg_tarjeta_lista"
+    android:orientation="vertical"
+    android:padding="@dimen/cruce_space_lg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvCategoria"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textAppearance="@style/TextAppearance.Cruce.Title"
+            android:textColor="@color/cruce_text_primary"
+            tools:text="Instalación o actualización" />
+
+        <TextView
+            android:id="@+id/tvEstado"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/cruce_space_sm"
+            android:background="@drawable/bg_estado_pago"
+            android:drawablePadding="@dimen/cruce_space_xs"
+            android:gravity="center_vertical"
+            android:paddingStart="@dimen/cruce_space_md"
+            android:paddingTop="@dimen/cruce_space_xs"
+            android:paddingEnd="@dimen/cruce_space_md"
+            android:paddingBottom="@dimen/cruce_space_xs"
+            android:textAppearance="@style/TextAppearance.Cruce.Label"
+            android:textColor="@color/cruce_text_primary"
+            tools:drawableStart="@drawable/ic_reporte_nuevo"
+            tools:text="Nuevo" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvFecha"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/cruce_space_xs"
+        android:textAppearance="@style/TextAppearance.Cruce.BodySmall"
+        android:textColor="@color/cruce_text_secondary"
+        tools:text="24/11/2026" />
+
+    <TextView
+        android:id="@+id/tvDescripcion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/cruce_space_sm"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textAppearance="@style/TextAppearance.Cruce.Body"
+        android:textColor="@color/cruce_text_primary"
+        tools:text="No puedo iniciar sesión desde otro teléfono y me sale un error al ingresar mi clave." />
+</LinearLayout>

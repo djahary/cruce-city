@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cruce_surface">
+
+    <!-- Contenedor para el Video Remoto (Pantalla Completa) -->
+    <FrameLayout
+        android:id="@+id/flRemoteVideoContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- Video call: Dark overlay on top of remote video for UI readability -->
+    <View
+        android:id="@+id/vCameraOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/cruce_scrim"
+        android:visibility="gone" />
+
+    <!-- Tarjeta Flotante para el Video Local (Cámara del Usuario, Esquina Superior Derecha) -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/cvLocalVideoCard"
+        android:layout_width="100dp"
+        android:layout_height="150dp"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentTop="true"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="80dp"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="10dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="@color/cruce_surface_variant">
+        
+        <FrameLayout
+            android:id="@+id/flLocalVideoContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </androidx.cardview.widget.CardView>
+
+    <!-- Ringing/Ripple background effect -->
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:layout_above="@id/llCallInfo">
+        
+        <View
+            android:id="@+id/vCallRipple"
+            android:layout_width="160dp"
+            android:layout_height="160dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_avatar_gradient"
+            android:alpha="0.2"
+            android:visibility="visible" />
+    </FrameLayout>
+
+    <!-- Caller Avatar Card (Centered) -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/cvCallAvatar"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:layout_centerInParent="true"
+        app:cardCornerRadius="60dp"
+        app:cardElevation="8dp"
+        app:cardBackgroundColor="@color/cruce_surface_variant">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <TextView
+                android:id="@+id/tvCallInitial"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="V"
+                android:textColor="@color/cruce_text_primary"
+                android:textSize="44sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/ivCallAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+        </FrameLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- Call Info Panel (Below Avatar) -->
+    <LinearLayout
+        android:id="@+id/llCallInfo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:layout_below="@id/cvCallAvatar"
+        android:layout_marginTop="24dp">
+
+        <TextView
+            android:id="@+id/tvCallPeerName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Nombre del Vecino"
+            android:textColor="@color/cruce_text_primary"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvCallStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Llamando..."
+            android:textColor="@color/cruce_primary"
+            android:textSize="15sp"
+            android:layout_marginTop="8dp" />
+    </LinearLayout>
+
+    <!-- Bottom Controls Area -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="48dp"
+        android:gravity="center_horizontal">
+
+        <!-- Top controls row -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="32dp">
+
+            <!-- Mute Micro Toggle -->
+            <ImageButton
+                android:id="@+id/ibCallMute"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_chat_input_pill"
+                android:backgroundTint="@color/cruce_surface_variant"
+                android:src="@drawable/ic_mic"
+                app:tint="@color/cruce_text_primary"
+                android:layout_marginHorizontal="12dp"
+                android:contentDescription="Silenciar" />
+
+            <!-- Turn Off Camera (Video Call only) -->
+            <ImageButton
+                android:id="@+id/ibCallCamOff"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_chat_input_pill"
+                android:backgroundTint="@color/cruce_surface_variant"
+                android:src="@drawable/ic_camera"
+                app:tint="@color/cruce_text_primary"
+                android:layout_marginHorizontal="12dp"
+                android:visibility="gone"
+                android:contentDescription="Apagar cámara" />
+
+            <!-- Speaker Toggle -->
+            <ImageButton
+                android:id="@+id/ibCallSpeaker"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_chat_input_pill"
+                android:backgroundTint="@color/cruce_surface_variant"
+                android:src="@drawable/ic_notifications"
+                app:tint="@color/cruce_text_primary"
+                android:layout_marginHorizontal="12dp"
+                android:contentDescription="Altavoz" />
+        </LinearLayout>
+
+        <!-- Action Buttons Row (End Call / Accept Call) -->
+        <LinearLayout
+            android:id="@+id/llCallActionsRow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center">
+
+            <!-- Green Accept Call Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAcceptCall"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:layout_marginEnd="24dp"
+                android:backgroundTint="@color/cruce_success"
+                app:icon="@drawable/ic_check_circle"
+                app:iconSize="28dp"
+                app:iconTint="@color/cruce_on_success"
+                app:iconGravity="textStart"
+                app:cornerRadius="32dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:visibility="gone"
+                android:contentDescription="Contestar" />
+
+            <!-- Red Decline Call Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEndCall"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:backgroundTint="@color/cruce_error"
+                app:icon="@drawable/ic_close"
+                app:iconSize="28dp"
+                app:iconTint="@color/cruce_on_error"
+                app:iconGravity="textStart"
+                app:cornerRadius="32dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:contentDescription="Colgar" />
+        </LinearLayout>
+    </LinearLayout>
+
+</RelativeLayout>

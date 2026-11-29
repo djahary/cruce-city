@@ -1,0 +1,55 @@
+{
+  "descripcion": "Vectores de prueba de la VERSION de las imagenes (spec 022, decision 0026 punto 8). Los usan Android (Kotlin), el panel web (JavaScript) y el panel movil (Kotlin).",
+  "regla": "version = los 16 primeros caracteres hexadecimales (minusculas) del SHA-256 de la cadena formada por las cadenas base64 UNIDAS CON \"|\", calculado sobre los bytes UTF-8. users: \"avatar|perfil\" (si no hay perfil, solo \"avatar\"). Los demas documentos: \"mini|1|2|3\" solo hasta numImagenes. portada y chofer (users) tienen cada una su version, calculada solo sobre su propia data.",
+  "sinPrefijo": "Las cadenas van SIN el prefijo data:image/...;base64,.",
+  "casos": [
+    {
+      "nombre": "una imagen (documento con mini y 1)",
+      "tipo": "noticias",
+      "numImagenes": 1,
+      "imagenes": {
+        "1": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/",
+        "mini": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+      },
+      "orden": [
+        "mini",
+        "1"
+      ],
+      "cadenaUnida": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==|/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/",
+      "version": "8fbf04e77ccb0b53"
+    },
+    {
+      "nombre": "tres imagenes (producto con mini, 1, 2 y 3)",
+      "tipo": "productos",
+      "numImagenes": 3,
+      "imagenes": {
+        "1": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/",
+        "2": "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAUAmJaQAA3AA/vuUAAA=",
+        "3": "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+        "mini": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+      },
+      "orden": [
+        "mini",
+        "1",
+        "2",
+        "3"
+      ],
+      "cadenaUnida": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==|/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/|UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAUAmJaQAA3AA/vuUAAA=|R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+      "version": "9ffdea29e20ce0df"
+    },
+    {
+      "nombre": "usuario con avatar y perfil",
+      "tipo": "users",
+      "imagenes": {
+        "avatar": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8=",
+        "perfil": "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA="
+      },
+      "orden": [
+        "avatar",
+        "perfil"
+      ],
+      "cadenaUnida": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8=|/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=",
+      "version": "20044ef745200ad5"
+    }
+  ]
+}

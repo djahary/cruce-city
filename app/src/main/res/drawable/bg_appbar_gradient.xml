@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo de las cabeceras de acceso y de la portada de perfil de comunidad: primario del sistema (antes degradado azul fijo) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/cruce_primary" />
+</shape>

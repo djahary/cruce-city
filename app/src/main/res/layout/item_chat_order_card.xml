@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="280dp"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="4dp"
+    app:cardBackgroundColor="@color/cruce_surface_variant">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="12dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="📦 Pedido"
+                android:textColor="@color/cruce_text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvOrderId"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="#PED001"
+                android:textColor="@color/cruce_info"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Product name -->
+        <TextView
+            android:id="@+id/tvOrderProductName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Nombre del Producto"
+            android:textColor="@color/cruce_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <!-- Total -->
+        <TextView
+            android:id="@+id/tvOrderTotal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Total: S/ 0.00"
+            android:textColor="@color/cruce_info"
+            android:textSize="13sp"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Status chip -->
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipOrderStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Pendiente"
+            android:textColor="@color/cruce_text_primary"
+            app:chipBackgroundColor="@color/amarillo_500"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Divider -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/cruce_info"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Action buttons (shown based on user role & status) -->
+        <LinearLayout
+            android:id="@+id/llOrderActions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- SELLER: Mark as shipped -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMarcarEnviado"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginBottom="8dp"
+                android:text="🚚 Marcar como Enviado"
+                android:textSize="12sp"
+                android:backgroundTint="@color/cruce_info"
+                app:cornerRadius="8dp"
+                android:visibility="gone" />
+
+            <!-- SELLER: Cancel order -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelarPedido"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:text="✕ Cancelar Pedido"
+                android:textSize="12sp"
+                android:backgroundTint="@color/cruce_error"
+                app:cornerRadius="8dp"
+                android:visibility="gone" />
+
+            <!-- BUYER: Confirm received -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnConfirmarRecibido"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:text="✓ Confirmar Recibido"
+                android:textSize="12sp"
+                android:backgroundTint="@color/cruce_surface_variant"
+                app:cornerRadius="8dp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

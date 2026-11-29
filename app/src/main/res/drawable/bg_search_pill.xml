@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Campo de búsqueda en píldora (maqueta Inicio): superficie + borde de control -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/cruce_surface" />
+    <stroke android:width="1dp" android:color="@color/cruce_outline_strong" />
+    <corners android:radius="26dp" />
+</shape>

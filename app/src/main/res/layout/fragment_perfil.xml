@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Perfil como hub bento (spec 003 B3 / 016). Sin hex. Orden de lectura: perfil → 4 accesos → tienda → chofer → cerrar sesión. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cruce_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/cruce_screen_margin">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="@dimen/cruce_space_lg"
+            android:paddingBottom="@dimen/cruce_space_lg"
+            android:text="Mi perfil"
+            android:textAppearance="@style/TextAppearance.Cruce.Display"
+            android:textColor="@color/cruce_text_primary" />
+
+        <!-- W · tarjeta de perfil -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardPerfil"
+            style="@style/Widget.Cruce.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="@dimen/cruce_radius_tile">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="@dimen/cruce_tile_padding">
+
+                <FrameLayout
+                    android:layout_width="@dimen/cruce_avatar_profile"
+                    android:layout_height="@dimen/cruce_avatar_profile">
+
+                    <TextView
+                        android:id="@+id/tvUserInitial"
+                        style="@style/Widget.Cruce.Avatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:textSize="26sp" />
+
+                    <ImageView
+                        android:id="@+id/ivUserProfilePic"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/cruce_space_md"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvUserName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:text="Vecino"
+                        android:textAppearance="@style/TextAppearance.Cruce.TileTitleLarge"
+                        android:textColor="@color/cruce_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvUserRole"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Vecino · Cruce el Milagro"
+                        android:textAppearance="@style/TextAppearance.Cruce.TileHelp"
+                        android:textColor="@color/cruce_text_secondary" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnEditarPerfil"
+                    style="@style/Widget.Cruce.Button.Tonal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/cruce_space_sm"
+                    android:text="Editar" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <ProgressBar
+            android:id="@+id/pbLoading"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/cruce_space_sm"
+            android:visibility="gone" />
+
+        <!-- S + S · Mis compras (dato) · Guardados -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_bento_gap"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <com.cruceelmilagro.app.ui.components.BentoTile
+                android:id="@+id/tileCompras"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="@dimen/cruce_bento_gap"
+                android:layout_weight="1"
+                app:tileIcon="@drawable/ic_bento_bolsa"
+                app:tileSubtitle="Pedidos, favoritos y chats"
+                app:tileTitle="Mis compras"
+                app:tileTone="success"
+                app:tileVariant="dato" />
+
+            <com.cruceelmilagro.app.ui.components.BentoTile
+                android:id="@+id/tileGuardados"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                app:tileIcon="@drawable/ic_bento_guardado"
+                app:tileSubtitle="Publicaciones que guardaste"
+                app:tileTitle="Guardados"
+                app:tileTone="warning"
+                app:tileVariant="accion" />
+        </LinearLayout>
+
+        <!-- S + S · Notificaciones (badge) · Tema -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_bento_gap"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <com.cruceelmilagro.app.ui.components.BentoTile
+                android:id="@+id/tileNotificaciones"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="@dimen/cruce_bento_gap"
+                android:layout_weight="1"
+                app:tileIcon="@drawable/ic_bento_campana"
+                app:tileSubtitle="Avisos del barrio"
+                app:tileTitle="Notificaciones"
+                app:tileTone="accent"
+                app:tileVariant="accion" />
+
+            <com.cruceelmilagro.app.ui.components.BentoTile
+                android:id="@+id/tileTema"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                app:tileIcon="@drawable/ic_bento_sol"
+                app:tileSubtitle="Automático"
+                app:tileTitle="Tema"
+                app:tileTone="info"
+                app:tileVariant="accion" />
+        </LinearLayout>
+
+        <!-- W · Mi tienda (vendedor) o invitación a vender -->
+        <com.cruceelmilagro.app.ui.components.BentoTile
+            android:id="@+id/tileTienda"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_bento_gap"
+            app:tileIcon="@drawable/ic_bento_tienda"
+            app:tileSubtitle="Vende en Cruce City"
+            app:tileTitle="¿Tienes un negocio?"
+            app:tileTone="primary"
+            app:tileVariant="accion" />
+
+        <!-- W · Chofer: panel, solicitud en proceso o invitación -->
+        <com.cruceelmilagro.app.ui.components.BentoTile
+            android:id="@+id/tileChofer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_bento_gap"
+            android:visibility="gone"
+            app:tileIcon="@drawable/ic_bento_moto"
+            app:tileSubtitle="Registra tu mototaxi y recibe viajes de vecinos"
+            app:tileTitle="¿Tienes mototaxi?"
+            app:tileTone="warning"
+            app:tileVariant="accion" />
+
+        <!-- Actualización de la app (spec 024): versión instalada y «Buscar actualización» -->
+        <com.cruceelmilagro.app.ui.components.BentoTile
+            android:id="@+id/tileActualizacion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_bento_gap"
+            app:tileIcon="@drawable/ic_bento_sol"
+            app:tileSubtitle="@string/actualizacion_perfil_subtitulo_buscar"
+            app:tileTitle="@string/actualizacion_perfil_titulo_tarjeta"
+            app:tileTone="info"
+            app:tileVariant="accion" />
+
+        <!-- Reportes de problemas (spec 025): enviar y ver el estado de lo enviado -->
+        <com.cruceelmilagro.app.ui.components.BentoTile
+            android:id="@+id/tileReportar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_bento_gap"
+            app:tileIcon="@drawable/ic_bento_ayuda"
+            app:tileSubtitle="@string/reporte_perfil_reportar_subtitulo"
+            app:tileTitle="@string/reporte_perfil_reportar_titulo"
+            app:tileTone="info"
+            app:tileVariant="accion" />
+
+        <com.cruceelmilagro.app.ui.components.BentoTile
+            android:id="@+id/tileMisReportes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_bento_gap"
+            app:tileIcon="@drawable/ic_bento_reclamos"
+            app:tileSubtitle="@string/reporte_perfil_mis_subtitulo"
+            app:tileTitle="@string/reporte_perfil_mis_titulo"
+            app:tileTone="info"
+            app:tileVariant="accion" />
+
+        <!-- Membresías (spec 023): una tarjeta por rol; no se muestran si no se tiene el rol -->
+        <com.cruceelmilagro.app.ui.components.MembresiaCardView
+            android:id="@+id/cardMembresiaTienda"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_bento_gap" />
+
+        <com.cruceelmilagro.app.ui.components.MembresiaCardView
+            android:id="@+id/cardMembresiaTaxi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_bento_gap" />
+
+        <!-- Cerrar sesión: lineal, al final -->
+        <Button
+            android:id="@+id/btnSignOut"
+            style="@style/Widget.Cruce.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_space_xl"
+            android:layout_marginBottom="@dimen/cruce_space_xl"
+            android:text="Cerrar sesión"
+            android:textColor="@color/cruce_error"
+            app:icon="@drawable/ic_logout"
+            app:iconTint="@color/cruce_error"
+            app:strokeColor="@color/cruce_error" />
+
+        <!-- Eliminar mi cuenta (spec 028): discreta, texto de peligro, sin tarjeta llamativa -->
+        <TextView
+            android:id="@+id/tvEliminarCuenta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/cruce_space_xl"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:minHeight="48dp"
+            android:text="@string/baja_perfil_fila"
+            android:textColor="@color/cruce_error"
+            android:textSize="14sp" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

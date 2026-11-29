@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bloque gris del esqueleto de carga del Inicio (forma de los tiles). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/cruce_surface_variant" />
+    <corners android:radius="@dimen/cruce_radius_tile" />
+</shape>

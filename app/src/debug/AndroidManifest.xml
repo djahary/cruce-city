@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Solo existe en el build DEBUG (no entra en el APK de release).
+  1) Spec 009, prueba de humo contra emuladores: un provider redirige Firebase a los emuladores locales
+     cuando existe el archivo marcador files/usar_emuladores.txt. Ver sdd/tools/humo/README.md.
+  2) Spec 016: galería de las 6 variantes de BentoTile.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:networkSecurityConfig="@xml/cruce_debug_network">
+        <!-- initOrder bajo: FirebaseInitProvider (100) arranca antes y deja listo el FirebaseApp. -->
+        <provider
+            android:name="com.cruceelmilagro.app.debug.EmuladoresInitProvider"
+            android:authorities="${applicationId}.emuladores"
+            android:exported="false"
+            android:initOrder="1" />
+
+        <!-- Spec 026 (G6.3): ingreso de pruebas contra el emulador de Auth (solo con files/usar_emuladores.txt) -->
+        <activity
+            android:name="com.cruceelmilagro.app.debug.EntradaPruebaActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <activity
+            android:name="com.cruceelmilagro.app.debug.TileGalleryActivity"
+            android:exported="true"
+            android:label="Galería Bento" />
+    </application>
+</manifest>

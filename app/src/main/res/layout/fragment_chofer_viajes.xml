@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/cruce_background">
+
+    <!-- Barra con flecha (48 dp) y título -->
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbarViajes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cruce_surface"
+        android:minHeight="?attr/actionBarSize"
+        app:navigationContentDescription="Volver"
+        app:navigationIcon="@drawable/ic_bento_flecha_atras"
+        app:navigationIconTint="@color/cruce_text_primary"
+        app:title="Historial de viajes"
+        app:titleTextAppearance="@style/TextAppearance.Cruce.Title"
+        app:titleTextColor="@color/cruce_text_primary" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHistorialViajes"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:padding="8dp" />
+
+        <!-- Esqueleto / vacío / error (spec 006 B7) -->
+        <com.cruceelmilagro.app.ui.components.ListaEstadosView
+            android:id="@+id/estados"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+</LinearLayout>

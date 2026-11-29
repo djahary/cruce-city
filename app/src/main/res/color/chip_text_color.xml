@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texto de chip de filtro: activo = onPrimary (5.47:1), inactivo = textPrimary -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/cruce_on_primary" android:state_checked="true" />
+    <item android:color="@color/cruce_text_primary" />
+</selector>

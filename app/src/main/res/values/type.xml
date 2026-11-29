@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tipografía (spec 002): una sola familia, Nunito. Mínimo 12 sp en toda la app. -->
+<resources>
+    <style name="TextAppearance.Cruce" parent="">
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">@font/nunito</item>
+    </style>
+
+    <!-- Display 28 sp · ExtraBold -->
+    <style name="TextAppearance.Cruce.Display" parent="TextAppearance.Cruce">
+        <item name="android:textSize">28sp</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="fontFamily">@font/nunito_extrabold</item>
+    </style>
+
+    <!-- Título 22 sp · Bold -->
+    <style name="TextAppearance.Cruce.Title" parent="TextAppearance.Cruce">
+        <item name="android:textSize">22sp</item>
+        <item name="android:fontFamily">@font/nunito_bold</item>
+        <item name="fontFamily">@font/nunito_bold</item>
+    </style>
+
+    <!-- Subtítulo 18 sp · Bold -->
+    <style name="TextAppearance.Cruce.Subtitle" parent="TextAppearance.Cruce">
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">@font/nunito_bold</item>
+        <item name="fontFamily">@font/nunito_bold</item>
+    </style>
+
+    <!-- Cuerpo 16 sp · Regular -->
+    <style name="TextAppearance.Cruce.Body" parent="TextAppearance.Cruce">
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/nunito_regular</item>
+        <item name="fontFamily">@font/nunito_regular</item>
+    </style>
+
+    <!-- Cuerpo pequeño 14 sp · Regular -->
+    <style name="TextAppearance.Cruce.BodySmall" parent="TextAppearance.Cruce">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/nunito_regular</item>
+        <item name="fontFamily">@font/nunito_regular</item>
+    </style>
+
+    <!-- Etiqueta 13 sp · SemiBold -->
+    <style name="TextAppearance.Cruce.Label" parent="TextAppearance.Cruce">
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">@font/nunito_semibold</item>
+        <item name="fontFamily">@font/nunito_semibold</item>
+    </style>
+
+    <!-- Bento (spec 016): título de tarjeta 17 sp ExtraBold, ayuda 13 sp, número de tarjeta de dato 30 sp -->
+    <style name="TextAppearance.Cruce.TileTitle" parent="TextAppearance.Cruce">
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="fontFamily">@font/nunito_extrabold</item>
+    </style>
+
+    <style name="TextAppearance.Cruce.TileTitleLarge" parent="TextAppearance.Cruce">
+        <item name="android:textSize">22sp</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="fontFamily">@font/nunito_extrabold</item>
+    </style>
+
+    <style name="TextAppearance.Cruce.TileHelp" parent="TextAppearance.Cruce">
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">@font/nunito_regular</item>
+        <item name="fontFamily">@font/nunito_regular</item>
+    </style>
+
+    <style name="TextAppearance.Cruce.TileValue" parent="TextAppearance.Cruce">
+        <item name="android:textSize">30sp</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="fontFamily">@font/nunito_extrabold</item>
+    </style>
+
+    <!-- Sobrelínea de tarjeta ("DATO DEL DÍA", "ITAXI"): 13 sp ExtraBold en mayúsculas -->
+    <style name="TextAppearance.Cruce.Overline" parent="TextAppearance.Cruce">
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="fontFamily">@font/nunito_extrabold</item>
+        <item name="android:letterSpacing">0.03</item>
+        <item name="textAllCaps">true</item>
+    </style>
+
+    <!-- Etiqueta activa de la barra inferior: 13 sp ExtraBold -->
+    <style name="TextAppearance.Cruce.NavLabelActive" parent="TextAppearance.Cruce">
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="fontFamily">@font/nunito_extrabold</item>
+    </style>
+
+    <!-- Texto de botón 16 sp · SemiBold (añadido: los botones deben leerse como cuerpo, no como etiqueta) -->
+    <style name="TextAppearance.Cruce.Button" parent="TextAppearance.Cruce">
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/nunito_semibold</item>
+        <item name="fontFamily">@font/nunito_semibold</item>
+    </style>
+</resources>

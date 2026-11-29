@@ -1,0 +1,668 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cruce_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Membresía (spec 023): en este panel solo se ve vencida o a 7 días o menos (prompt 27); Perfil y Membresía la muestran siempre -->
+        <com.cruceelmilagro.app.ui.components.MembresiaCardView
+            android:id="@+id/cardMembresia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp" />
+
+        <!-- HEADER SECTION -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_alignParentStart="true">
+
+                <TextView
+                    android:id="@+id/tvNombreVendedor"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Cargando..."
+                    android:textColor="@color/cruce_text_primary"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    android:fontFamily="@font/nunito_regular" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:background="@drawable/bg_verified_badge"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical">
+
+                    <ImageView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:src="@drawable/ic_check_circle"
+                        app:tint="@color/verde_500" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Perfil Verificado"
+                        android:textColor="@color/verde_500"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:layout_marginStart="4dp"
+                        android:fontFamily="@font/nunito_regular" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnMiPerfil"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mi Perfil"
+                android:textColor="@color/cruce_primary"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:fontFamily="@font/nunito_regular"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:clickable="true"
+                android:focusable="true" />
+        </RelativeLayout>
+
+        <!-- MÉTRICAS: 4 tarjetas de dato (spec 016 / 006) -->
+        <GridLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/cruce_space_xl"
+            android:columnCount="2"
+            android:rowCount="2">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardVentasHoy"
+                style="@style/Widget.Cruce.Card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="6dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardCornerRadius="@dimen/cruce_radius_tile">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/cruce_tile_min_height"
+                    android:orientation="vertical"
+                    android:padding="@dimen/cruce_tile_padding">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="@dimen/cruce_tile_icon_container"
+                            android:layout_height="@dimen/cruce_tile_icon_container"
+                            android:background="@drawable/bg_tile_icon_circle"
+                            android:backgroundTint="@color/cruce_success_container">
+
+                            <ImageView
+                                android:layout_width="@dimen/cruce_tile_icon"
+                                android:layout_height="@dimen/cruce_tile_icon"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_bento_pagos"
+                                app:tint="@color/cruce_success" />
+                        </FrameLayout>
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:id="@+id/tvVentasHoy"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:text="S/ 0.00"
+                            android:textAppearance="@style/TextAppearance.Cruce.TileValue"
+                            android:textColor="@color/cruce_text_primary" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/cruce_space_md"
+                        android:text="Ventas hoy"
+                        android:textAppearance="@style/TextAppearance.Cruce.TileTitle"
+                        android:textColor="@color/cruce_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvVentasHoySub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text=""
+                        android:textAppearance="@style/TextAppearance.Cruce.TileHelp"
+                        android:textColor="@color/cruce_text_secondary" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardPedidos"
+                style="@style/Widget.Cruce.Card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="6dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardCornerRadius="@dimen/cruce_radius_tile">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/cruce_tile_min_height"
+                    android:orientation="vertical"
+                    android:padding="@dimen/cruce_tile_padding">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="@dimen/cruce_tile_icon_container"
+                            android:layout_height="@dimen/cruce_tile_icon_container"
+                            android:background="@drawable/bg_tile_icon_circle"
+                            android:backgroundTint="@color/cruce_primary_container">
+
+                            <ImageView
+                                android:layout_width="@dimen/cruce_tile_icon"
+                                android:layout_height="@dimen/cruce_tile_icon"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_bento_bolsa"
+                                app:tint="@color/cruce_primary" />
+                        </FrameLayout>
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:id="@+id/tvPedidosCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:text="0"
+                            android:textAppearance="@style/TextAppearance.Cruce.TileValue"
+                            android:textColor="@color/cruce_text_primary" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/cruce_space_md"
+                        android:text="Pedidos"
+                        android:textAppearance="@style/TextAppearance.Cruce.TileTitle"
+                        android:textColor="@color/cruce_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvPedidosSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Pendientes de envío"
+                        android:textAppearance="@style/TextAppearance.Cruce.TileHelp"
+                        android:textColor="@color/cruce_text_secondary" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardProductosActivos"
+                style="@style/Widget.Cruce.Card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="6dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardCornerRadius="@dimen/cruce_radius_tile">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/cruce_tile_min_height"
+                    android:orientation="vertical"
+                    android:padding="@dimen/cruce_tile_padding">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="@dimen/cruce_tile_icon_container"
+                            android:layout_height="@dimen/cruce_tile_icon_container"
+                            android:background="@drawable/bg_tile_icon_circle"
+                            android:backgroundTint="@color/cruce_info_container">
+
+                            <ImageView
+                                android:layout_width="@dimen/cruce_tile_icon"
+                                android:layout_height="@dimen/cruce_tile_icon"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_bento_tienda"
+                                app:tint="@color/cruce_info" />
+                        </FrameLayout>
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:id="@+id/tvProductosCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:text="0"
+                            android:textAppearance="@style/TextAppearance.Cruce.TileValue"
+                            android:textColor="@color/cruce_text_primary" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/cruce_space_md"
+                        android:text="Productos activos"
+                        android:textAppearance="@style/TextAppearance.Cruce.TileTitle"
+                        android:textColor="@color/cruce_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvProductosSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Publicados en la tienda"
+                        android:textAppearance="@style/TextAppearance.Cruce.TileHelp"
+                        android:textColor="@color/cruce_text_secondary" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardMensajes"
+                style="@style/Widget.Cruce.Card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="6dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardCornerRadius="@dimen/cruce_radius_tile">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/cruce_tile_min_height"
+                    android:orientation="vertical"
+                    android:padding="@dimen/cruce_tile_padding">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="@dimen/cruce_tile_icon_container"
+                            android:layout_height="@dimen/cruce_tile_icon_container"
+                            android:background="@drawable/bg_tile_icon_circle"
+                            android:backgroundTint="@color/cruce_warning_container">
+
+                            <ImageView
+                                android:layout_width="@dimen/cruce_tile_icon"
+                                android:layout_height="@dimen/cruce_tile_icon"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_bento_comunidad"
+                                app:tint="@color/cruce_warning" />
+                        </FrameLayout>
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:id="@+id/tvMensajesCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:text="0"
+                            android:textAppearance="@style/TextAppearance.Cruce.TileValue"
+                            android:textColor="@color/cruce_text_primary" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/cruce_space_md"
+                        android:text="Mensajes"
+                        android:textAppearance="@style/TextAppearance.Cruce.TileTitle"
+                        android:textColor="@color/cruce_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvMensajesSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Sin responder"
+                        android:textAppearance="@style/TextAppearance.Cruce.TileHelp"
+                        android:textColor="@color/cruce_text_secondary" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </GridLayout>
+
+        <!-- ACCIONES RÁPIDAS -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/cruce_space_md"
+            android:text="Acciones rápidas"
+            android:textAppearance="@style/TextAppearance.Cruce.Title"
+            android:textColor="@color/cruce_text_primary" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/cruce_space_xl"
+            android:orientation="horizontal"
+            android:weightSum="4">
+
+            <LinearLayout
+                android:id="@+id/actionAgregarProducto"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="@dimen/cruce_touch_min"
+                android:orientation="vertical"
+                android:paddingVertical="@dimen/cruce_space_xs">
+
+                <FrameLayout
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_tile_icon_circle"
+                    android:backgroundTint="@color/cruce_primary_container">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_bento_tienda"
+                        app:tint="@color/cruce_primary" />
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_sm"
+                    android:text="Productos"
+                    android:textAppearance="@style/TextAppearance.Cruce.Label"
+                    android:textColor="@color/cruce_text_primary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/actionPedidos"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="@dimen/cruce_touch_min"
+                android:orientation="vertical"
+                android:paddingVertical="@dimen/cruce_space_xs">
+
+                <FrameLayout
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_tile_icon_circle"
+                    android:backgroundTint="@color/cruce_info_container">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_bento_bolsa"
+                        app:tint="@color/cruce_info" />
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_sm"
+                    android:text="Pedidos"
+                    android:textAppearance="@style/TextAppearance.Cruce.Label"
+                    android:textColor="@color/cruce_text_primary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/actionClientes"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="@dimen/cruce_touch_min"
+                android:orientation="vertical"
+                android:paddingVertical="@dimen/cruce_space_xs">
+
+                <FrameLayout
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_tile_icon_circle"
+                    android:backgroundTint="@color/cruce_success_container">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_bento_persona"
+                        app:tint="@color/cruce_success" />
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_sm"
+                    android:text="Clientes"
+                    android:textAppearance="@style/TextAppearance.Cruce.Label"
+                    android:textColor="@color/cruce_text_primary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/actionMensajes"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="@dimen/cruce_touch_min"
+                android:orientation="vertical"
+                android:paddingVertical="@dimen/cruce_space_xs">
+
+                <FrameLayout
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_tile_icon_circle"
+                    android:backgroundTint="@color/cruce_warning_container">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_bento_comunidad"
+                        app:tint="@color/cruce_warning" />
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/cruce_space_sm"
+                    android:text="Mensajes"
+                    android:textAppearance="@style/TextAppearance.Cruce.Label"
+                    android:textColor="@color/cruce_text_primary" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- PENDING ORDERS SECTION -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Pedidos Pendientes"
+                android:textColor="@color/cruce_text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:fontFamily="@font/nunito_regular"
+                android:layout_alignParentStart="true" />
+
+            <TextView
+                android:id="@+id/btnVerPedidos"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ver todos"
+                android:textColor="@color/cruce_primary"
+                android:textSize="14sp"
+                android:fontFamily="@font/nunito_regular"
+                android:layout_alignParentEnd="true"
+                android:clickable="true"
+                android:focusable="true" />
+        </RelativeLayout>
+
+        <!-- Pedidos empty state or Recycler -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="24dp"
+            app:cardBackgroundColor="@color/cruce_surface"
+            android:layout_marginBottom="24dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="24dp">
+                <TextView
+                    android:id="@+id/tvPedidosEmptyState"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="No hay pedidos recientes"
+                    android:textColor="@color/text_hint"
+                    android:textSize="14sp"
+                    android:fontFamily="@font/nunito_regular" />
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvPedidosPendientes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- RECENT REVIEWS SECTION -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Reseñas Recientes"
+                android:textColor="@color/cruce_text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:fontFamily="@font/nunito_regular"
+                android:layout_alignParentStart="true" />
+
+            <TextView
+                android:id="@+id/btnVerResenas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ver todas"
+                android:textColor="@color/cruce_primary"
+                android:textSize="14sp"
+                android:fontFamily="@font/nunito_regular"
+                android:layout_alignParentEnd="true"
+                android:clickable="true"
+                android:focusable="true" />
+        </RelativeLayout>
+
+        <!-- Reviews empty state or Recycler -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="24dp"
+            app:cardBackgroundColor="@color/cruce_surface"
+            android:layout_marginBottom="16dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="24dp">
+                <TextView
+                    android:id="@+id/tvResenasEmptyState"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="No tienes reseñas registradas"
+                    android:textColor="@color/text_hint"
+                    android:textSize="14sp"
+                    android:fontFamily="@font/nunito_regular" />
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvResenasRecientes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+    </LinearLayout>
+</ScrollView>

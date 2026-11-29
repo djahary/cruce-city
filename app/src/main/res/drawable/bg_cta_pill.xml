@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Boton blanco sobre banner de color: blanco fijo (no cambia con el tema) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/blanco" />
+    <corners android:radius="@dimen/cruce_radius_card" />
+</shape>

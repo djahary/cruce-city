@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barra inferior (spec 002): activo = primary, inactivo = textSecondary (7.4:1) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/cruce_primary" android:state_checked="true" />
+    <item android:color="@color/cruce_text_secondary" />
+</selector>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Líder de calle: nombre + celular y botón de llamar (48 dp). Sin hex. -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="72dp"
+    android:paddingHorizontal="@dimen/cruce_screen_margin"
+    android:paddingVertical="@dimen/cruce_space_md">
+
+    <TextView
+        android:id="@+id/tvInitial"
+        style="@style/Widget.Cruce.Avatar"
+        android:layout_width="@dimen/cruce_avatar_header"
+        android:layout_height="@dimen/cruce_avatar_header"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tvName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/cruce_screen_margin"
+        android:layout_marginEnd="@dimen/cruce_space_md"
+        android:textAppearance="@style/TextAppearance.Cruce.Subtitle"
+        android:textColor="@color/cruce_text_primary"
+        app:layout_constraintBottom_toTopOf="@id/tvPhone"
+        app:layout_constraintEnd_toStartOf="@id/btnCall"
+        app:layout_constraintStart_toEndOf="@id/tvInitial"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed" />
+
+    <TextView
+        android:id="@+id/tvPhone"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/cruce_screen_margin"
+        android:layout_marginEnd="@dimen/cruce_space_md"
+        android:textAppearance="@style/TextAppearance.Cruce.BodySmall"
+        android:textColor="@color/cruce_text_secondary"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/btnCall"
+        app:layout_constraintStart_toEndOf="@id/tvInitial"
+        app:layout_constraintTop_toBottomOf="@id/tvName" />
+
+    <FrameLayout
+        android:id="@+id/btnCall"
+        android:layout_width="@dimen/cruce_touch_min"
+        android:layout_height="@dimen/cruce_touch_min"
+        android:background="@drawable/bg_call_button"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackgroundBorderless"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_call"
+            app:tint="@color/cruce_success" />
+    </FrameLayout>
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="@color/cruce_outline"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@id/tvName" />
+</androidx.constraintlayout.widget.ConstraintLayout>

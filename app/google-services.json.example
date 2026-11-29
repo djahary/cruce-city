@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "TU_NUMERO_DE_PROYECTO",
+    "project_id": "TU_ID_DE_PROYECTO_FIREBASE",
+    "storage_bucket": "TU_ID_DE_PROYECTO_FIREBASE.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:TU_NUMERO_DE_PROYECTO:android:TU_ID_DE_APP",
+        "android_client_info": {
+          "package_name": "com.cruceelmilagro.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "TU_CLIENTE_OAUTH_ANDROID.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.cruceelmilagro.app",
+            "certificate_hash": "HUELLA_SHA1_DE_TU_LLAVE_SIN_DOS_PUNTOS_EN_MINUSCULAS"
+          }
+        },
+        {
+          "client_id": "TU_CLIENTE_OAUTH_WEB.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "TU_CLAVE_DE_API_RESTRINGIDA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "TU_CLIENTE_OAUTH_WEB.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

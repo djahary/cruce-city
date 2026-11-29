@@ -1,0 +1,109 @@
+/* =====================================================================
+   Tokens de la página de descarga: COPIA de los valores de app/src/main/res/values/colors.xml y values-night/colors.xml
+   (sistema de diseño «Moderno y cálido», spec 002), más los de esta página. ÚNICO archivo de la página donde se permiten colores literales.
+   Contraste verificado (A/AA) con axe-core en claro y oscuro: sdd/tools/capturas-web/descarga-e2e.js
+   ===================================================================== */
+
+@font-face {
+  font-family: 'Nunito';
+  src: url('fonts/Nunito-sub.woff') format('woff');
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* De la app (claro) */
+  --fondo: #FFFBF5;
+  --superficie: #FFFFFF;
+  --variante: #F5EFE6;
+  --texto: #1C1917;
+  --suave: #57534E;
+  --linea: #E7E0D6;
+  --linea-fuerte: #857D74;
+  --primario: #0F766E;
+  --contenedor: #CCFBF1;
+  --sobre-contenedor: #134E4A;
+  --acento: #F59E0B;
+  --cont-acento: #FEF3C7;
+  --aviso: #B45309;
+  --enlace: #0F766E;
+  --foco: #B45309;
+
+  /* De esta página */
+  --hero: #0F766E;
+  --sobre-hero: #FFFBF5;
+  --marca-agua: .16;
+  --boton: #F59E0B;
+  --sobre-boton: #1C1917;
+  --sobre-acento: #1C1917;
+  --b1: #CCFBF1;
+  --b2: #FEF3C7;
+  --b3: #FFFBF5;
+  --celeste: #0B9ED8;
+  --celeste-suave: rgba(11, 158, 216, .14);
+  --pie: #0B4F4A;
+  --sobre-pie: #FFFBF5;
+  --enlace-pie: #CCFBF1;
+  --placa: #FFFFFF;
+  --marco: #1C1917;
+  --vidrio: rgba(255, 255, 255, .2);
+  --muesca: rgba(255, 255, 255, .22);
+  --sombra-verde: 0 26px 40px -14px rgba(6, 60, 55, .55);
+  --sombra-card: 0 10px 22px -8px rgba(6, 60, 55, .45);
+  --sombra-placa: 0 6px 14px -6px rgba(6, 60, 55, .5);
+  --sombra-boton: 0 12px 22px -10px rgba(0, 0, 0, .55);
+  --sombra-boton-sobre: 0 0 0 6px rgba(245, 158, 11, .38), 0 16px 26px -10px rgba(0, 0, 0, .6);
+  --s1: #0F766E; --s1t: #FFFFFF;
+  --s2: #B45309; --s2t: #FFFFFF;
+  --s3: #0369A1; --s3t: #FFFFFF;
+  --pendiente-fondo: #FEF08A;
+  --pendiente-texto: #1C1917;
+
+  --cruce-font: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* De la app (noche) */
+    --fondo: #1C1917;
+    --superficie: #292524;
+    --variante: #3A3431;
+    --texto: #FAFAF9;
+    --suave: #D6D3D1;
+    --linea: #44403C;
+    --linea-fuerte: #8A8279;
+    --primario: #5EEAD4;
+    --contenedor: #134E4A;
+    --sobre-contenedor: #CCFBF1;
+    --acento: #FBBF24;
+    --cont-acento: #422006;
+    --aviso: #FBBF24;
+    --enlace: #5EEAD4;
+    --foco: #FDE68A;
+
+    --hero: #134E4A;
+    --sobre-hero: #FAFAF9;
+    --marca-agua: .13;
+    --boton: #FBBF24;
+    --b1: #123F3C;
+    --b2: #3B1D06;
+    --b3: #1F252B;
+    --celeste: #38BDF8;
+    --celeste-suave: rgba(56, 189, 248, .14);
+    --pie: #0E3A37;
+    --sobre-pie: #FAFAF9;
+    --enlace-pie: #99F6E4;
+    --marco: #0A0908;
+    --sombra-verde: 0 26px 40px -14px rgba(0, 0, 0, .6);
+    --sombra-card: 0 10px 22px -8px rgba(0, 0, 0, .6);
+    --sombra-boton-sobre: 0 0 0 6px rgba(251, 191, 36, .35), 0 16px 26px -10px rgba(0, 0, 0, .6);
+    --s1: #5EEAD4; --s1t: #042F2E;
+    --s2: #FBBF24; --s2t: #1C1917;
+    --s3: #7DD3FC; --s3t: #0C2D48;
+    --pendiente-fondo: #713F12;
+    --pendiente-texto: #FEF9C3;
+  }
+}

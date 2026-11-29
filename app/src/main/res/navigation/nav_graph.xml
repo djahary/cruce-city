@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <!-- Principales -->
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.cruceelmilagro.app.ui.home.HomeFragment"
+        android:label="Inicio" />
+    <fragment
+        android:id="@+id/tiendaFragment"
+        android:name="com.cruceelmilagro.app.ui.tienda.TiendaFragment"
+        android:label="Tienda" />
+    <fragment
+        android:id="@+id/directorioFragment"
+        android:name="com.cruceelmilagro.app.ui.directorio.DirectorioFragment"
+        android:label="Directorio" />
+    <fragment
+        android:id="@+id/comunidadFragment"
+        android:name="com.cruceelmilagro.app.ui.comunidad.ComunidadFragment"
+        android:label="Comunidad" />
+
+    <!-- Secundarias -->
+    <activity
+        android:id="@+id/loginActivity"
+        android:name="com.cruceelmilagro.app.ui.auth.LoginActivity"
+        android:label="Login" />
+    <fragment
+        android:id="@+id/noticiaDetalleFragment"
+        android:name="com.cruceelmilagro.app.ui.noticias.NoticiaDetalleFragment"
+        android:label="Detalle de Noticia" />
+    <fragment
+        android:id="@+id/productoDetalleFragment"
+        android:name="com.cruceelmilagro.app.ui.tienda.ProductoDetalleFragment"
+        android:label="Detalle de Producto" />
+    <fragment
+        android:id="@+id/vendedorPanelFragment"
+        android:name="com.cruceelmilagro.app.ui.vendedor.VendedorPanelFragment"
+        android:label="Panel de Vendedor" />
+    <fragment
+        android:id="@+id/choferPanelFragment"
+        android:name="com.cruceelmilagro.app.ui.chofer.ChoferPanelFragment"
+        android:label="Panel de Chofer" />
+    <fragment
+        android:id="@+id/solicitudVendedorFragment"
+        android:name="com.cruceelmilagro.app.ui.vendedor.SolicitudVendedorFragment"
+        android:label="Solicitud de Vendedor" />
+    <fragment
+        android:id="@+id/solicitudChoferFragment"
+        android:name="com.cruceelmilagro.app.ui.chofer.SolicitudChoferFragment"
+        android:label="Solicitud de Chofer" />
+    <fragment
+        android:id="@+id/iTaxiMapFragment"
+        android:name="com.cruceelmilagro.app.ui.itaxi.ITaxiMapFragment"
+        android:label="Mapa iTaxi" />
+    <fragment
+        android:id="@+id/obrasFragment"
+        android:name="com.cruceelmilagro.app.ui.obras.ObrasFragment"
+        android:label="Obras" />
+    <fragment
+        android:id="@+id/editarPerfilFragment"
+        android:name="com.cruceelmilagro.app.ui.perfil.EditarPerfilFragment"
+        android:label="Editar perfil" />
+    <fragment
+        android:id="@+id/misComprasFragment"
+        android:name="com.cruceelmilagro.app.ui.perfil.MisComprasFragment"
+        android:label="Mis compras" />
+    <fragment
+        android:id="@+id/perfilFragment"
+        android:name="com.cruceelmilagro.app.ui.perfil.PerfilFragment"
+        android:label="Perfil" />
+    <fragment
+        android:id="@+id/obraDetalleFragment"
+        android:name="com.cruceelmilagro.app.ui.obras.ObraDetalleFragment"
+        android:label="Detalle de Obra" />
+    <fragment
+        android:id="@+id/postDetalleFragment"
+        android:name="com.cruceelmilagro.app.ui.comunidad.PostDetalleFragment"
+        android:label="Detalle de Publicación" />
+    <fragment
+        android:id="@+id/notificacionesFragment"
+        android:name="com.cruceelmilagro.app.ui.notifications.NotificacionesFragment"
+        android:label="Notificaciones" />
+    <fragment
+        android:id="@+id/perfilTiendaFragment"
+        android:name="com.cruceelmilagro.app.ui.tienda.PerfilTiendaFragment"
+        android:label="Perfil de Tienda" />
+    <fragment
+        android:id="@+id/carritoFragment"
+        android:name="com.cruceelmilagro.app.ui.tienda.CarritoFragment"
+        android:label="Carrito de Compras" />
+    <fragment
+        android:id="@+id/chatFragment"
+        android:name="com.cruceelmilagro.app.ui.chat.ChatFragment"
+        android:label="Mensajes" />
+    <fragment
+        android:id="@+id/chatListFragment"
+        android:name="com.cruceelmilagro.app.ui.chat.ChatListFragment"
+        android:label="Bandeja de Mensajes" />
+    <fragment
+        android:id="@+id/ventasAnaliticaFragment"
+        android:name="com.cruceelmilagro.app.ui.vendedor.VentasAnaliticaFragment"
+        android:label="Analítica de Ventas" />
+    <fragment
+        android:id="@+id/misPedidosFragment"
+        android:name="com.cruceelmilagro.app.ui.vendedor.MisPedidosFragment"
+        android:label="Mis Pedidos" />
+    <fragment
+        android:id="@+id/misClientesFragment"
+        android:name="com.cruceelmilagro.app.ui.vendedor.MisClientesFragment"
+        android:label="Mis Clientes" />
+    <fragment
+        android:id="@+id/perfilComunidadFragment"
+        android:name="com.cruceelmilagro.app.ui.comunidad.PerfilComunidadFragment"
+        android:label="Perfil de Comunidad" />
+    <fragment
+        android:id="@+id/choferGananciasFragment"
+        android:name="com.cruceelmilagro.app.ui.chofer.ChoferGananciasFragment"
+        android:label="Análisis de Ganancias" />
+    <fragment
+        android:id="@+id/choferViajesFragment"
+        android:name="com.cruceelmilagro.app.ui.chofer.ChoferViajesFragment"
+        android:label="Historial de Viajes" />
+    <fragment
+        android:id="@+id/membresiaFragment"
+        android:name="com.cruceelmilagro.app.ui.membresia.MembresiaFragment"
+        android:label="Membresía">
+        <argument
+            android:name="rol"
+            android:defaultValue="tienda"
+            app:argType="string" />
+        <argument
+            android:name="renovar"
+            android:defaultValue="false"
+            app:argType="boolean" />
+    </fragment>
+    <fragment
+        android:id="@+id/choferesDisponiblesFragment"
+        android:name="com.cruceelmilagro.app.ui.itaxi.ChoferesDisponiblesFragment"
+        android:label="Choferes Disponibles" />
+    <fragment
+        android:id="@+id/choferPerfilPublicoFragment"
+        android:name="com.cruceelmilagro.app.ui.itaxi.ChoferPerfilPublicoFragment"
+        android:label="Perfil del Chofer" />
+    <fragment
+        android:id="@+id/socialChatFragment"
+        android:name="com.cruceelmilagro.app.ui.chat.SocialChatFragment"
+        android:label="Chat Social" />
+    <fragment
+        android:id="@+id/chatDetailFragment"
+        android:name="com.cruceelmilagro.app.ui.chat.ChatDetailFragment"
+        android:label="Detalles del Chat">
+        <argument
+            android:name="chatId"
+            app:argType="string" />
+        <argument
+            android:name="peerUid"
+            app:argType="string" />
+        <argument
+            android:name="peerName"
+            app:argType="string" />
+        <argument
+            android:name="isSocial"
+            app:argType="boolean"
+            android:defaultValue="false" />
+    </fragment>
+    <fragment
+        android:id="@+id/allFilesFragment"
+        android:name="com.cruceelmilagro.app.ui.chat.AllFilesFragment"
+        android:label="Todos los archivos">
+        <argument
+            android:name="chatId"
+            app:argType="string" />
+    </fragment>
+
+    <!-- Reportes de problemas (spec 025) -->
+    <fragment
+        android:id="@+id/reportarProblemaFragment"
+        android:name="com.cruceelmilagro.app.ui.reportes.ReportarProblemaFragment"
+        android:label="Reportar un problema" />
+    <fragment
+        android:id="@+id/misReportesFragment"
+        android:name="com.cruceelmilagro.app.ui.reportes.MisReportesFragment"
+        android:label="Mis reportes" />
+</navigation>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tokens del sistema de diseño en MODO OSCURO (spec 002). Mismos nombres que values/colors.xml.
+    Los alias de compatibilidad (celeste_*, text_primary, etc.) apuntan a estos tokens, así que no
+    necesitan sobrescritura aquí.
+-->
+<resources>
+    <!-- Marca -->
+    <color name="cruce_primary">#5EEAD4</color>              <!-- texto #042F2E encima: 9.78:1 -->
+    <color name="cruce_on_primary">#042F2E</color>
+    <color name="cruce_primary_container">#134E4A</color>
+    <color name="cruce_on_primary_container">#CCFBF1</color> <!-- 8.41:1 -->
+
+    <!-- Acento -->
+    <color name="cruce_accent">#FBBF24</color>
+    <color name="cruce_on_accent">#1C1917</color>
+    <color name="cruce_accent_container">#422006</color>
+
+    <!-- Fondos y superficies (sin negro puro) -->
+    <color name="cruce_background">#1C1917</color>
+    <color name="cruce_surface">#292524</color>
+    <color name="cruce_surface_variant">#3A3431</color>
+    <color name="cruce_surface_inverse">#FAFAF9</color>
+    <color name="cruce_on_surface_inverse">#1C1917</color>
+
+    <!-- Texto -->
+    <color name="cruce_text_primary">#FAFAF9</color>         <!-- 14.52:1 sobre surface -->
+    <color name="cruce_text_secondary">#D6D3D1</color>       <!-- 10.18:1 -->
+    <color name="cruce_text_hint">#A8A29E</color>            <!-- 6.01:1 sobre surface, 4.85:1 sobre surface_variant -->
+
+    <!-- Bordes -->
+    <color name="cruce_outline">#44403C</color>
+    <color name="cruce_outline_strong">#8A8279</color>       <!-- 4.01:1 sobre surface, 3.24:1 sobre surface_variant (ajustado de #78716C del plan, que daba 2.55 en campos) -->
+
+    <!-- Estados (>= 5.4:1 sobre surface) -->
+    <color name="cruce_success">#4ADE80</color>
+    <color name="cruce_on_success">#1C1917</color>
+    <color name="cruce_success_container">#14532D</color>
+    <color name="cruce_error">#F87171</color>
+    <color name="cruce_on_error">#1C1917</color>
+    <color name="cruce_error_container">#7F1D1D</color>
+    <color name="cruce_warning">#FBBF24</color>
+    <color name="cruce_on_warning">#1C1917</color>
+    <color name="cruce_warning_container">#431407</color>
+    <color name="cruce_info">#93C5FD</color>
+    <color name="cruce_info_container">#1E3A8A</color>
+    <color name="cruce_on_info">#1C1917</color>
+
+    <!-- Superposiciones -->
+    <color name="cruce_scrim">#99000000</color>
+    <color name="cruce_overlay_quote">#1AFFFFFF</color>
+    <color name="cruce_scrim_top">#14000000</color>
+    <color name="cruce_scrim_bottom">#D1000000</color>
+    <color name="cruce_on_primary_veil">#24042F2E</color>
+    <color name="cruce_overlay_surface">#F2292524</color>
+    <color name="cruce_overlay_background">#E61C1917</color>
+    <!-- Bienvenida (spec 026, rediseño 0028 adenda 12): arriba verde profundo, abajo el fondo oscuro de la app -->
+    <color name="bienvenida_cabecera">#0A4D48</color>
+    <color name="bienvenida_icono_verde">#5EEAD4</color>
+    <color name="bienvenida_icono_ambar">#FBBF24</color>
+    <color name="bienvenida_icono_celeste">#7DD3FC</color>
+    <color name="bienvenida_icono_verde_fondo">#265EEAD4</color>
+    <color name="bienvenida_icono_ambar_fondo">#26FBBF24</color>
+    <color name="bienvenida_icono_celeste_fondo">#267DD3FC</color>
+    <!-- Vitrina animada de la bienvenida (mapa dibujado en vector, sin teselas reales) -->
+    <color name="vitrina_mapa_fondo">#22302D</color>
+    <color name="vitrina_mapa_calle">#3B4C48</color>
+    <color name="vitrina_mapa_manzana">#2B3B37</color>
+    <color name="vitrina_mapa_parque">#2F4B40</color>
+    <color name="vitrina_origen">#4ADE80</color>
+    <color name="vitrina_destino">#FBBF24</color>
+</resources>

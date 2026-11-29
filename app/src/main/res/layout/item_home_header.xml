@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Encabezado del Inicio (spec 004): saludo + ubicación, campana con punto ámbar y avatar. Sin foto de fondo, sin hex. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/cruce_screen_margin"
+    android:paddingTop="@dimen/cruce_space_lg"
+    android:paddingEnd="@dimen/cruce_screen_margin"
+    android:paddingBottom="@dimen/cruce_space_sm">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvGreeting"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:text="Hola, vecino"
+            android:textAppearance="@style/TextAppearance.Cruce.Display"
+            android:textColor="@color/cruce_text_primary"
+            android:textSize="26sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_bento_ubicacion"
+                app:tint="@color/cruce_text_secondary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="Cruce el Milagro"
+                android:textAppearance="@style/TextAppearance.Cruce.BodySmall"
+                android:textColor="@color/cruce_text_secondary" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/flNotifications"
+        android:layout_width="@dimen/cruce_touch_min"
+        android:layout_height="@dimen/cruce_touch_min"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="Notificaciones"
+        android:focusable="true">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_bento_campana"
+            app:tint="@color/cruce_text_primary" />
+
+        <View
+            android:id="@+id/vNotificationBadge"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_badge_dot"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/flProfile"
+        android:layout_width="@dimen/cruce_avatar_header"
+        android:layout_height="@dimen/cruce_avatar_header"
+        android:layout_marginStart="@dimen/cruce_space_sm"
+        android:clickable="true"
+        android:contentDescription="Ir a mi perfil"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackgroundBorderless">
+
+        <TextView
+            android:id="@+id/tvInitial"
+            style="@style/Widget.Cruce.Avatar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ImageView
+            android:id="@+id/ivProfile"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

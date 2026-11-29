@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tablet (>= 600 dp): espacio entre tarjetas 16 dp (spec 016). La variante de 4 columnas queda para después de la spec 006. -->
+<resources>
+    <dimen name="cruce_bento_gap">16dp</dimen>
+</resources>

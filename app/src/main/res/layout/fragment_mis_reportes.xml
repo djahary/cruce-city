@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mis reportes (spec 025): categoría, fecha, trozo de la descripción y estado. v1 sin detalle, captura ni respuesta. Sin hex. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cruce_background"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cruce_surface"
+        android:minHeight="?attr/actionBarSize"
+        app:navigationContentDescription="Volver"
+        app:navigationIcon="@drawable/ic_bento_flecha_atras"
+        app:navigationIconTint="@color/cruce_text_primary"
+        app:title="@string/reporte_mis_titulo"
+        app:titleTextAppearance="@style/TextAppearance.Cruce.Title"
+        app:titleTextColor="@color/cruce_text_primary" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/cruce_screen_margin">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvReportes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                android:visibility="gone" />
+
+            <com.cruceelmilagro.app.ui.components.ListaEstadosView
+                android:id="@+id/estados"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <Button
+                android:id="@+id/btnVerMas"
+                style="@style/Widget.Cruce.Button.Tonal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/cruce_space_sm"
+                android:text="@string/reporte_mis_ver_mas"
+                android:visibility="gone" />
+
+            <ProgressBar
+                android:id="@+id/pbMas"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/cruce_space_sm"
+                android:indeterminate="true"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btnActualizar"
+                style="@style/Widget.Cruce.Button.Text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/cruce_space_xs"
+                android:text="@string/reporte_mis_actualizar" />
+
+            <Button
+                android:id="@+id/btnReportar"
+                style="@style/Widget.Cruce.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/cruce_space_md"
+                android:text="@string/reporte_perfil_reportar_titulo" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

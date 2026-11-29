@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Choferes disponibles (spec 006 B6): barra con flecha de 48 dp, búsqueda y filtros por calificación; esqueleto, vacío y error. Sin hex. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cruce_background"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cruce_surface"
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/cruce_space_md">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/cruce_space_xs"
+            android:paddingEnd="@dimen/cruce_screen_margin">
+
+            <ImageButton
+                android:id="@+id/btnBack"
+                android:layout_width="@dimen/cruce_touch_min"
+                android:layout_height="@dimen/cruce_touch_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Volver"
+                android:src="@drawable/ic_bento_flecha_atras"
+                app:tint="@color/cruce_text_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/cruce_space_sm"
+                android:text="Choferes disponibles"
+                android:textAppearance="@style/TextAppearance.Cruce.Title"
+                android:textColor="@color/cruce_text_primary" />
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/cruce_screen_margin"
+            android:layout_marginEnd="@dimen/cruce_screen_margin"
+            app:cardBackgroundColor="@color/cruce_surface_variant"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/cruce_space_lg"
+                android:paddingEnd="@dimen/cruce_space_lg">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_search"
+                    app:tint="@color/cruce_text_secondary" />
+
+                <EditText
+                    android:id="@+id/etSearchName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/cruce_space_md"
+                    android:background="@null"
+                    android:hint="Buscar chofer por nombre…"
+                    android:inputType="textPersonName"
+                    android:maxLines="1"
+                    android:minHeight="@dimen/cruce_touch_min"
+                    android:singleLine="true"
+                    android:textAppearance="@style/TextAppearance.Cruce.Body"
+                    android:textColor="@color/cruce_text_primary"
+                    android:textColorHint="@color/cruce_text_hint" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/cruce_screen_margin"
+            android:paddingTop="@dimen/cruce_space_sm"
+            android:paddingEnd="@dimen/cruce_screen_margin"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cgRatingFilter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipAll"
+                    style="@style/Widget.Cruce.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Todos" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip5Stars"
+                    style="@style/Widget.Cruce.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="⭐ 5.0" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip4Stars"
+                    style="@style/Widget.Cruce.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="⭐ 4.0+" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip3Stars"
+                    style="@style/Widget.Cruce.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="⭐ 3.0+" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvChoferes"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:padding="@dimen/cruce_screen_margin"
+            tools:listitem="@layout/item_chofer_disponible" />
+
+        <com.cruceelmilagro.app.ui.components.ListaEstadosView
+            android:id="@+id/estados"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+</LinearLayout>

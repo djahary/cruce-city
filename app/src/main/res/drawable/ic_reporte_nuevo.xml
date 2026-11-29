@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícono de estado de un reporte (spec 025): punto: llegó y nadie lo ha abierto. Sin color propio: se tiñe con el color del texto. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/blanco"
+        android:pathData="M12,6a6,6 0 1,0 0.001,0z" />
+</vector>

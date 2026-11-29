@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tarjeta Bento (spec 016). Ver ui/components/BentoTile.kt y referencia.md. -->
+    <declare-styleable name="BentoTile">
+        <!-- Variante: define fondo, tamaño de texto y disposición -->
+        <attr name="tileVariant" format="enum">
+            <enum name="accion" value="0" />
+            <enum name="dato" value="1" />
+            <enum name="destacado" value="2" />
+            <enum name="media" value="3" />
+            <enum name="lista" value="4" />
+            <enum name="calido" value="5" />
+        </attr>
+        <!-- Tono del círculo del ícono (accion, dato, lista) -->
+        <attr name="tileTone" format="enum">
+            <enum name="primary" value="0" />
+            <enum name="success" value="1" />
+            <enum name="warning" value="2" />
+            <enum name="info" value="3" />
+            <enum name="error" value="4" />
+            <enum name="accent" value="5" />
+            <enum name="neutral" value="6" />
+        </attr>
+        <attr name="tileIcon" format="reference" />
+        <attr name="tileTitle" format="string" />
+        <attr name="tileSubtitle" format="string" />
+        <!-- Número grande de la variante dato -->
+        <attr name="tileValue" format="string" />
+        <!-- Texto del botón de la variante destacado ("Pedir ahora") -->
+        <attr name="tileActionText" format="string" />
+        <!-- Contador en círculo ámbar, arriba a la derecha (p. ej. notificaciones nuevas) -->
+        <attr name="tileBadge" format="string" />
+        <!-- Etiqueta en píldora ámbar sobre el título (variante media: "Destacada") -->
+        <attr name="tileTag" format="string" />
+        <!-- Sobrelínea en mayúsculas ("Dato del día", "iTaxi") -->
+        <attr name="tileOverline" format="string" />
+        <!-- Tarjeta de invitación: borde punteado en lugar de borde sólido (accion, dato) -->
+        <attr name="tileDashed" format="boolean" />
+        <!-- Variante lista: muestra "Ver todo" (por defecto true) -->
+        <attr name="tileShowSeeAll" format="boolean" />
+    </declare-styleable>
+</resources>

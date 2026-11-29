@@ -1,0 +1,575 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Mapa Gratuito de OsmDroid -->
+    <org.osmdroid.views.MapView
+        android:id="@+id/map"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Boton Volver (Flotante) -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabBack"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        app:backgroundTint="@color/cruce_surface"
+        app:tint="?android:attr/textColorPrimary"
+        android:contentDescription="Volver"
+        app:fabSize="normal"
+        android:src="@drawable/ic_bento_flecha_atras"
+        app:layout_anchor="@id/map"
+        app:layout_anchorGravity="top|start" />
+
+    <!-- Card Buscando (Flotante) -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/cvBuscandoStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="96dp"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="6dp"
+        android:visibility="gone">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="12dp"
+            android:gravity="center_vertical">
+            <!-- Romeo con el mapa (0031), con un balanceo suave mientras busca; decorativo (el texto lo dice) -->
+            <ImageView
+                android:id="@+id/ivRomeoBuscando"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/romeo_mapa" />
+            <TextView
+                android:id="@+id/tvBuscandoTexto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="@string/mapa_buscando"
+                android:fontFamily="@font/nunito_regular"
+                android:textColor="@color/cruce_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- Botones flotantes superiores: registrarse como chofer + contador de activos -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:layout_gravity="top|end"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <!-- Botón: Registrarse como chofer -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/cvRegistrarChofer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="6dp"
+            android:foreground="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:minHeight="48dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="8dp"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🚖"
+                    android:textSize="16sp"
+                    android:layout_marginEnd="6dp" />
+                <TextView
+                    android:id="@+id/tvRegistrarChofer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ser chofer"
+                    android:fontFamily="@font/nunito_regular"
+                    android:textColor="@color/cruce_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Contador de Choferes Activos (pulsable → lista) -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/cvChoferesActivos"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="6dp"
+            android:foreground="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:minHeight="48dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="8dp"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🛺"
+                    android:textSize="16sp"
+                    android:layout_marginEnd="6dp" />
+                <TextView
+                    android:id="@+id/tvChoferesActivosCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0 Activos"
+                    android:fontFamily="@font/nunito_regular"
+                    android:textColor="@color/cruce_success"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+    </LinearLayout>
+
+    <!-- Bottom Sheet de Cotizacion / Viaje -->
+    <FrameLayout
+        android:id="@+id/bottomSheet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_bottom_sheet"
+        android:elevation="16dp"
+        app:behavior_hideable="false"
+        app:behavior_peekHeight="250dp"
+        app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
+
+        <!-- Layout 1: Solicitar Viaje -->
+        <LinearLayout
+            android:id="@+id/llRequestRide"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+            
+            <View
+                android:layout_width="40dp"
+                android:layout_height="4dp"
+                android:background="@color/gris_200"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="16dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="¿A dónde vas?"
+                android:fontFamily="@font/nunito_regular"
+                android:textSize="20sp"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textStyle="bold"
+                android:layout_marginBottom="16dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="12dp">
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_check_circle"
+                    app:tint="@color/celeste_500" />
+                <TextView
+                    android:id="@+id/tvRecogida"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:text="👤 Origen (Tu posición)"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:background="@null"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <View android:layout_width="1dp" android:layout_height="16dp" android:background="@color/gris_200" android:layout_marginStart="7.5dp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="12dp">
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_check_circle"
+                    app:tint="@color/rojo_500" />
+                <EditText
+                    android:id="@+id/etDestino"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:hint="🏁 Destino (Presiona en el mapa)"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textColorHint="@color/text_secondary"
+                    android:background="@null"
+                    android:textSize="16sp"
+                    android:paddingVertical="8dp"
+                    android:focusable="false"
+                    android:clickable="false"
+                    android:cursorVisible="false"
+                    android:inputType="none" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gris_200" android:layout_marginVertical="12dp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_comment"
+                    app:tint="@color/gris_400" />
+                <EditText
+                    android:id="@+id/etDescripcionViaje"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:hint="📝 Descripción (ej. fachada negra, portón blanco)"
+                    android:textColorHint="@color/text_secondary"
+                    android:background="@null"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textSize="16sp"
+                    android:paddingVertical="8dp" />
+            </LinearLayout>
+
+            <!-- Cotizacion -->
+            <LinearLayout
+                android:id="@+id/llCotizacion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="24dp"
+                android:visibility="gone">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.2"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tu Propuesta de Precio"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"/>
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="4dp">
+                        <Button
+                            android:id="@+id/btnPrecioMenos"
+                            style="@style/Widget.Material3.Button.IconButton"
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:text="-"
+                            android:textSize="18sp"
+                            android:textColor="@color/celeste_500"
+                            android:backgroundTint="@color/cruce_surface_variant"
+                            android:padding="0dp"/>
+                        <TextView
+                            android:id="@+id/tvPrecio"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="8dp"
+                            tools:text="S/ 4.50"
+                            android:fontFamily="@font/nunito_regular"
+                            android:textColor="?android:attr/textColorPrimary"
+                            android:textSize="20sp"
+                            android:textStyle="bold"/>
+                        <Button
+                            android:id="@+id/btnPrecioMas"
+                            style="@style/Widget.Material3.Button.IconButton"
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:text="+"
+                            android:textSize="18sp"
+                            android:textColor="@color/celeste_500"
+                            android:backgroundTint="@color/cruce_surface_variant"
+                            android:padding="0dp"/>
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0.8"
+                    android:orientation="vertical"
+                    android:gravity="end">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Llegada"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"/>
+                    <TextView
+                        android:id="@+id/tvTiempo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0 min"
+                        android:fontFamily="@font/nunito_regular"
+                        android:textColor="@color/verde_500"
+                        android:textSize="20sp"
+                        android:textStyle="bold"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Panel de Negociacion/Regateo Activo -->
+            <LinearLayout
+                android:id="@+id/llNegociacion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="16dp"
+                android:visibility="gone">
+                
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/gris_200"
+                    android:layout_marginVertical="12dp"/>
+                
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Historial de Ofertas"
+                    android:fontFamily="@font/nunito_regular"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:textStyle="bold"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="8dp"/>
+                
+                <!-- Historial en Texto -->
+                <TextView
+                    android:id="@+id/tvHistorialNegociacion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/colorSurfaceVariant"
+                    android:padding="12dp"
+                    android:textSize="13sp"
+                    android:textColor="@color/text_secondary"
+                    android:lineSpacingMultiplier="1.2"
+                    tools:text="Pasajero propuso: S/ 4.50"
+                    android:layout_marginBottom="12dp"/>
+
+                <!-- Controles para Contraoferta (Pasajero) cuando Chofer propone otra cosa -->
+                <LinearLayout
+                    android:id="@+id/llContraofertaPasajeroControles"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tvOfertaChoferMensaje"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/rojo_500"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        tools:text="¡El chofer propone S/ 6.00!"
+                        android:layout_marginBottom="8dp"/>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="12dp">
+                        
+                        <Button
+                            android:id="@+id/btnPasajeroAceptarChofer"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1.2"
+                            android:backgroundTint="@color/verde_500"
+                            android:text="Aceptar Oferta"
+                            android:layout_marginEnd="6dp"/>
+                        
+                        <Button
+                            android:id="@+id/btnPasajeroContraofertar"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:text="Contraofertar"
+                            android:layout_marginStart="6dp"/>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnSolicitar"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="24dp"
+                android:backgroundTint="@color/celeste_500"
+                android:text="Buscar mototaxi disponible"
+                android:enabled="false"/>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBuscarManual"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:text="Elegir chofer de la lista"
+                android:textColor="@color/celeste_500"
+                app:strokeColor="@color/celeste_500"
+                android:fontFamily="@font/nunito_regular"
+                android:textStyle="bold"
+                android:enabled="false"/>
+                
+            <Button
+                android:id="@+id/btnCancelarBusqueda"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/rojo_500"
+                android:visibility="gone"
+                android:text="Cancelar búsqueda" />
+        </LinearLayout>
+
+        <!-- Layout 2: Viaje Activo -->
+        <LinearLayout
+            android:id="@+id/llActiveRide"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:visibility="gone">
+
+            <View
+                android:layout_width="40dp"
+                android:layout_height="4dp"
+                android:background="@color/gris_200"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="16dp"/>
+
+            <TextView
+                android:id="@+id/tvEstadoViaje"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🛺 Chofer en camino"
+                android:fontFamily="@font/nunito_regular"
+                android:textColor="@color/celeste_500"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                
+                <ImageView
+                    android:id="@+id/ivChoferAvatar"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_avatar_initial"
+                    android:src="@drawable/ic_person"
+                    app:tint="@color/verde_500"
+                    android:padding="12dp" />
+                    
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="16dp"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/tvChoferNombre"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        tools:text="Nombre del chofer"
+                        android:fontFamily="@font/nunito_regular"
+                        android:textColor="?android:attr/textColorPrimary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/tvChoferVehiculo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        tools:text="🏍️ Honda Roja 125"
+                        android:textColor="@color/text_secondary" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="end"
+                    android:background="?attr/colorSurfaceVariant"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp">
+                    <TextView
+                        android:id="@+id/tvChoferPlaca"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        tools:text="M2-3456"
+                        android:fontFamily="@font/nunito_regular"
+                        android:textColor="?attr/colorPrimary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:orientation="horizontal">
+                
+                <Button
+                    android:id="@+id/btnContactarChofer"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:text="Contactar" />
+                    
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCancelarViaje"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:textColor="@color/rojo_500"
+                    app:strokeColor="@color/rojo_500"
+                    android:text="Cancelar" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </FrameLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

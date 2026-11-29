@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Estado vacío o de error de la Tienda (el adaptador cambia los textos y muestra «Reintentar» solo en el error). Sin hex. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.Cruce.EmptyState"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <!-- Romeo (0031): compras si la Tienda está vacía (112 dp), preocupado si falla la carga (72 dp: en su celular se lee «No Signal») -->
+    <ImageView
+        android:id="@+id/ivEstado"
+        android:layout_width="112dp"
+        android:layout_height="112dp"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/romeo_compras" />
+
+    <TextView
+        android:id="@+id/tvEstadoTitulo"
+        style="@style/Widget.Cruce.EmptyState.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/tvEstadoMensaje"
+        style="@style/Widget.Cruce.EmptyState.Message"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <Button
+        android:id="@+id/btnReintentar"
+        style="@style/Widget.Cruce.Button.Tonal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/cruce_space_lg"
+        android:text="Reintentar"
+        android:visibility="gone" />
+</LinearLayout>

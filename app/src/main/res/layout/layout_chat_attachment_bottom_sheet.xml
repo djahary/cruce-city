@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/cruce_background"
+    android:orientation="vertical"
+    android:paddingBottom="24dp">
+
+    <!-- Drag indicator -->
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="16dp"
+        android:background="@color/cruce_surface_variant" />
+
+    <!-- 3 Options Row: Galería, Cámara, Documento -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_horizontal"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="20dp"
+        android:weightSum="3">
+
+        <!-- Galería -->
+        <LinearLayout
+            android:id="@+id/btnAttachGallery"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground">
+            <FrameLayout
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_circle_pastel_blue"
+                android:backgroundTint="@color/cruce_info">
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_gallery"
+                    app:tint="@color/cruce_on_info" />
+            </FrameLayout>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Galería"
+                android:textColor="@color/cruce_text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Cámara -->
+        <LinearLayout
+            android:id="@+id/btnAttachCamera"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground">
+            <FrameLayout
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_circle_pastel_red"
+                android:backgroundTint="@color/cruce_primary">
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_camera"
+                    app:tint="@color/cruce_on_primary" />
+            </FrameLayout>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Cámara"
+                android:textColor="@color/cruce_text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Documento -->
+        <LinearLayout
+            android:id="@+id/btnAttachDoc"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground">
+            <FrameLayout
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_circle_pastel_purple"
+                android:backgroundTint="@color/cruce_primary">
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_doc"
+                    app:tint="@color/cruce_text_primary" />
+            </FrameLayout>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Documento"
+                android:textColor="@color/cruce_text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:id="@+id/vGalleryDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/cruce_surface_variant"
+        android:layout_marginBottom="16dp"
+        android:visibility="gone" />
+
+    <!-- Gallery preview scroll -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvQuickGallery"
+        android:layout_width="match_parent"
+        android:layout_height="110dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="16dp"
+        android:orientation="horizontal"
+        android:visibility="gone" />
+
+</LinearLayout>

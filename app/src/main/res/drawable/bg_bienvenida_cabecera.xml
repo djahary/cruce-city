@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cabecera de la bienvenida: verde de la app con el borde inferior curvo (también recorta la foto y la marca de agua con clipToOutline) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/bienvenida_cabecera" />
+    <corners android:bottomLeftRadius="44dp" android:bottomRightRadius="44dp" />
+</shape>

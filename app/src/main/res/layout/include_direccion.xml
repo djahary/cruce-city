@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dirección y referencia de las solicitudes de chofer y de vendedor (spec 027). Sin alturas fijas: crece con la letra al 130 % y 160 %. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilDireccion"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/solicitud_direccion_rotulo_chofer"
+        app:counterEnabled="true"
+        app:counterMaxLength="150"
+        app:errorEnabled="true"
+        app:helperText="@string/solicitud_direccion_ayuda"
+        app:helperTextEnabled="true">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etDireccion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="postalAddress"
+            android:gravity="top|start"
+            android:imeOptions="actionNext"
+            android:inputType="textPostalAddress|textMultiLine|textCapSentences"
+            android:minHeight="72dp"
+            android:minLines="2" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilReferencia"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="@string/solicitud_direccion_referencia"
+        app:counterEnabled="true"
+        app:counterMaxLength="100"
+        app:errorEnabled="true">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etReferencia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:imeOptions="actionDone"
+            android:inputType="textCapSentences"
+            android:minHeight="48dp" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Casilla aparte de la solicitud (aviso de privacidad §1, «textos adicionales»); el texto lo pone cada pantalla -->
+    <CheckBox
+        android:id="@+id/cbConsentimiento"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:minHeight="48dp"
+        android:paddingStart="8dp"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/tvConsentimientoError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:text="@string/solicitud_direccion_error_consentimiento"
+        android:textColor="@color/cruce_error"
+        android:textSize="13sp"
+        android:visibility="gone" />
+</LinearLayout>

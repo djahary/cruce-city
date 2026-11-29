@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_call_gradient">
+
+    <!-- Video remoto a pantalla completa -->
+    <FrameLayout
+        android:id="@+id/flRemoteVideoContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- Scrim para legibilidad sobre el video -->
+    <View
+        android:id="@+id/vCameraOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/cruce_scrim"
+        android:visibility="gone" />
+
+    <!-- ── Info superior ─────────────────────────────────── -->
+    <LinearLayout
+        android:id="@+id/llTopInfo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:layout_marginTop="56dp"
+        android:layout_marginHorizontal="24dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvCallType"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_call_chip"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="5dp"
+            android:text="Llamada de voz"
+            android:textColor="@color/cruce_text_primary"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvCallPeerName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Vecino"
+            android:textColor="@color/cruce_on_primary"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvCallStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Llamando..."
+            android:textColor="@color/cruce_primary"
+            android:textSize="16sp" />
+
+        <!-- Aviso transitorio: "X silenció su micrófono" / "X apagó su cámara" -->
+        <TextView
+            android:id="@+id/tvRemoteStateNotice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_call_chip"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="6dp"
+            android:text="🔇 Vecino silenció su micrófono"
+            android:textColor="@color/cruce_text_primary"
+            android:textSize="13sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- ── Avatar central con ripple doble ───────────────── -->
+    <FrameLayout
+        android:id="@+id/flAvatarZone"
+        android:layout_width="240dp"
+        android:layout_height="240dp"
+        android:layout_gravity="center">
+
+        <View
+            android:id="@+id/vCallRipple2"
+            android:layout_width="220dp"
+            android:layout_height="220dp"
+            android:layout_gravity="center"
+            android:alpha="0.10"
+            android:background="@drawable/bg_avatar_gradient" />
+
+        <View
+            android:id="@+id/vCallRipple"
+            android:layout_width="180dp"
+            android:layout_height="180dp"
+            android:layout_gravity="center"
+            android:alpha="0.25"
+            android:background="@drawable/bg_avatar_gradient" />
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/cvCallAvatar"
+            android:layout_width="132dp"
+            android:layout_height="132dp"
+            android:layout_gravity="center"
+            app:cardBackgroundColor="@color/cruce_surface_variant"
+            app:cardCornerRadius="66dp"
+            app:cardElevation="12dp">
+
+            <TextView
+                android:id="@+id/tvCallInitial"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="V"
+                android:textColor="@color/cruce_text_primary"
+                android:textSize="48sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/ivCallAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+        </androidx.cardview.widget.CardView>
+    </FrameLayout>
+
+    <!-- Participantes en llamada grupal de voz -->
+    <LinearLayout
+        android:id="@+id/llVoiceParticipants"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="480dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:visibility="gone" />
+
+    <!-- ── PiP del video local (arrastrable) ─────────────── -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/cvLocalVideoCard"
+        android:layout_width="110dp"
+        android:layout_height="160dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="120dp"
+        android:layout_marginEnd="16dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="@color/cruce_surface_variant"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="12dp">
+
+        <FrameLayout
+            android:id="@+id/flLocalVideoContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </androidx.cardview.widget.CardView>
+
+    <!-- ── Zona inferior ─────────────────────────────────── -->
+    <LinearLayout
+        android:id="@+id/llBottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="44dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <!-- Panel de controles (solo en llamada conectada) -->
+        <LinearLayout
+            android:id="@+id/llControlsPanel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="28dp"
+            android:background="@drawable/bg_call_panel"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/ibCallMute"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginHorizontal="5dp"
+                android:background="@drawable/bg_call_control"
+                android:contentDescription="Silenciar"
+                android:src="@drawable/ic_mic"
+                app:tint="@color/cruce_on_info" />
+
+            <ImageButton
+                android:id="@+id/ibCallSpeaker"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginHorizontal="5dp"
+                android:background="@drawable/bg_call_control"
+                android:contentDescription="Altavoz"
+                android:src="@drawable/ic_speaker_on"
+                app:tint="@color/cruce_on_info" />
+
+            <ImageButton
+                android:id="@+id/ibCallCamOff"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginHorizontal="5dp"
+                android:background="@drawable/bg_call_control"
+                android:contentDescription="Apagar cámara"
+                android:src="@drawable/ic_camera"
+                android:visibility="gone"
+                app:tint="@color/cruce_on_info" />
+
+            <ImageButton
+                android:id="@+id/ibCallSwitchCam"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginHorizontal="5dp"
+                android:background="@drawable/bg_call_control"
+                android:contentDescription="Cambiar cámara"
+                android:src="@drawable/ic_camera_switch"
+                android:visibility="gone"
+                app:tint="@color/cruce_on_info" />
+
+            <ImageButton
+                android:id="@+id/ibCallInvite"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginHorizontal="5dp"
+                android:background="@drawable/bg_call_control"
+                android:contentDescription="Invitar amigos"
+                android:src="@drawable/ic_person_add"
+                app:tint="@color/cruce_on_info" />
+        </LinearLayout>
+
+        <!-- Botones aceptar / colgar -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/llDeclineGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="36dp"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEndCall"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:backgroundTint="@color/cruce_error"
+                    android:contentDescription="Colgar"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    app:cornerRadius="36dp"
+                    app:icon="@drawable/ic_call_end"
+                    app:iconGravity="textStart"
+                    app:iconSize="32dp"
+                    app:iconTint="@color/cruce_on_error" />
+
+                <TextView
+                    android:id="@+id/tvDeclineLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Rechazar"
+                    android:textColor="@color/cruce_info"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/llAcceptGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="36dp"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAcceptCall"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:backgroundTint="@color/cruce_success"
+                    android:contentDescription="Contestar"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    app:cornerRadius="36dp"
+                    app:icon="@drawable/ic_phone"
+                    app:iconGravity="textStart"
+                    app:iconSize="32dp"
+                    app:iconTint="@color/cruce_on_success" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Contestar"
+                    android:textColor="@color/cruce_info"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

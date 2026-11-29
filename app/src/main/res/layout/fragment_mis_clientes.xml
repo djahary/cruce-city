@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cruce_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- HEADER -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+
+            <ImageButton
+                android:id="@+id/btnBack"
+                android:layout_width="@dimen/cruce_touch_min"
+                android:layout_height="@dimen/cruce_touch_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Volver"
+                android:src="@drawable/ic_bento_flecha_atras"
+                app:tint="@color/cruce_text_primary"
+                android:layout_marginEnd="8dp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Mis Clientes"
+                    android:textColor="@color/cruce_text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:fontFamily="@font/nunito_regular" />
+
+                <TextView
+                    android:id="@+id/tvClientesCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0 compradores registrados"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- PROMO BROADCAST CARD -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="24dp"
+            app:cardBackgroundColor="@color/cruce_surface_variant"
+            android:layout_marginBottom="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="12dp">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:src="@drawable/ic_megaphone"
+                        app:tint="@color/cruce_success"
+                        android:layout_marginEnd="10dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Enviar Promoción por WhatsApp"
+                        android:textColor="@color/cruce_text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:fontFamily="@font/nunito_regular" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Escribe el mensaje de tu promoción y lo enviarás a los WhatsApps de todos tus clientes con un solo clic."
+                    android:textColor="@color/text_hint"
+                    android:textSize="13sp"
+                    android:layout_marginBottom="12dp" />
+
+                <EditText
+                    android:id="@+id/etMensajePromo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/cruce_surface_variant"
+                    android:padding="12dp"
+                    android:hint="Ej: 🎉 ¡2x1 en HELADOS hoy sábado! Ven a visitarnos..."
+                    android:textColorHint="@color/gris_600"
+                    android:textColor="@color/cruce_text_primary"
+                    android:minLines="3"
+                    android:maxLines="5"
+                    android:inputType="textMultiLine|textAutoCorrect"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEnviarPromo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="📲 Enviar a todos mis clientes"
+                    android:textSize="14sp"
+                    android:backgroundTint="@color/cruce_success"
+                    android:layout_marginTop="12dp"
+                    app:cornerRadius="10dp" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- CLIENTS LIST TITLE -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="👥 Directorio de Compradores"
+            android:textColor="@color/cruce_text_primary"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:fontFamily="@font/nunito_regular"
+            android:layout_marginBottom="12dp" />
+
+        <!-- CLIENTS RECYCLERVIEW -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvClientes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false" />
+
+        <!-- Esqueleto / vacío / error (spec 006 B6) -->
+        <com.cruceelmilagro.app.ui.components.ListaEstadosView
+            android:id="@+id/estados"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+    </LinearLayout>
+</ScrollView>

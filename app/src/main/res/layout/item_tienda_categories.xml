@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="12dp"
+    android:background="@color/bg_main">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:fontFamily="@font/nunito_regular"
+        android:text="Filtrar por Categoría"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <!-- Chips en varias líneas: se ven todos de un vistazo. -->
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupCategorias"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:singleSelection="true"
+        app:selectionRequired="true"
+        app:chipSpacingHorizontal="8dp"
+        app:chipSpacingVertical="2dp">
+
+        <com.google.android.material.chip.Chip android:id="@+id/chipTodos" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Todos" style="@style/Widget.Material3.Chip.Filter" android:checked="true"/>
+        <com.google.android.material.chip.Chip android:id="@+id/chipPromociones" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🔥 Promociones" style="@style/Widget.Material3.Chip.Filter" />
+        <com.google.android.material.chip.Chip android:id="@+id/chipComida" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Comida" style="@style/Widget.Material3.Chip.Filter" />
+        <com.google.android.material.chip.Chip android:id="@+id/chipRopa" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ropa" style="@style/Widget.Material3.Chip.Filter" />
+        <com.google.android.material.chip.Chip android:id="@+id/chipElectronica" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Electrónica" style="@style/Widget.Material3.Chip.Filter" />
+        <com.google.android.material.chip.Chip android:id="@+id/chipServicios" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Servicios" style="@style/Widget.Material3.Chip.Filter" />
+        <com.google.android.material.chip.Chip android:id="@+id/chipVerduras" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Verduras" style="@style/Widget.Material3.Chip.Filter" />
+        <com.google.android.material.chip.Chip android:id="@+id/chipOtros" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Otros" style="@style/Widget.Material3.Chip.Filter" />
+
+    </com.google.android.material.chip.ChipGroup>
+</LinearLayout>

@@ -1,0 +1,12 @@
+## Copia este archivo como `local.properties` (misma carpeta: cruce-dashboard/) y rellena los valores.
+## `local.properties` está en .gitignore: NUNCA se sube a git. Android Studio añade `sdk.dir` solo.
+##
+## Valores de la app web registrada en Firebase Console -> Configuración del proyecto -> Tus apps.
+## Los mismos de cruce-dashboard/.env.example (panel web).
+#
+# sdk.dir=C\:\Users\<usuario>\AppData\Local\Android\Sdk
+firebase.projectId=<ID_DEL_PROYECTO>
+firebase.applicationId=<1:NUMERO:web:HASH>
+firebase.apiKey=<API_KEY_RESTRINGIDA>
+firebase.storageBucket=<ID_DEL_PROYECTO>.firebasestorage.app
+firebase.gcmSenderId=<NUMERO_DEL_REMITENTE>

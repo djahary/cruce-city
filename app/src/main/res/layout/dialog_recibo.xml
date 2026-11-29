@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recibo de un pago de membresía (spec 023 T3.4): constancia interna, compartible como imagen. Sin hex, sin mención de SUNAT. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/cruce_space_lg">
+
+    <!-- Esta parte es la imagen que se comparte -->
+    <LinearLayout
+        android:id="@+id/reciboVista"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cruce_surface"
+        android:orientation="vertical"
+        android:padding="@dimen/cruce_space_lg">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Cruce City · Membresía"
+            android:textAppearance="@style/TextAppearance.Cruce.Label"
+            android:textColor="@color/cruce_text_secondary" />
+
+        <TextView
+            android:id="@+id/tvReciboNumero"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_space_xs"
+            android:textAppearance="@style/TextAppearance.Cruce.Display"
+            android:textColor="@color/cruce_primary"
+            tools:text="R-000123" />
+
+        <TextView
+            android:id="@+id/tvReciboMonto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_space_xs"
+            android:textAppearance="@style/TextAppearance.Cruce.Title"
+            android:textColor="@color/cruce_text_primary"
+            tools:text="S/ 10.00" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="@dimen/cruce_space_md"
+            android:layout_marginBottom="@dimen/cruce_space_md"
+            android:background="@color/cruce_outline" />
+
+        <TextView
+            android:id="@+id/tvReciboFilas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:lineSpacingExtra="6dp"
+            android:textAppearance="@style/TextAppearance.Cruce.Body"
+            android:textColor="@color/cruce_text_primary"
+            tools:text="Fecha: 24 de noviembre de 2026\nNombre: Carlos Vega" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_space_md"
+            android:text="Constancia interna"
+            android:textAppearance="@style/TextAppearance.Cruce.Label"
+            android:textColor="@color/cruce_text_secondary" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/cruce_space_md"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnReciboCerrar"
+            style="@style/Widget.Cruce.Button.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/cruce_touch_min"
+            android:layout_marginEnd="@dimen/cruce_space_xs"
+            android:layout_weight="1"
+            android:text="Cerrar" />
+
+        <Button
+            android:id="@+id/btnReciboCompartir"
+            style="@style/Widget.Cruce.Button"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/cruce_touch_min"
+            android:layout_marginStart="@dimen/cruce_space_xs"
+            android:layout_weight="1"
+            android:text="Compartir" />
+    </LinearLayout>
+</LinearLayout>

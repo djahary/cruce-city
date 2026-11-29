@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cita de respuesta dentro de una burbuja: velo del fondo sobre la burbuja -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/cruce_overlay_quote" />
+    <corners android:radius="8dp" />
+</shape>

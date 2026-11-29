@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Etiqueta de estado de un pago de membresía (neutra para que el color del texto contraste en claro y oscuro). Sin hex. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/cruce_surface_variant" />
+    <corners android:radius="@dimen/cruce_radius_badge" />
+</shape>

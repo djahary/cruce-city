@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/raizTaxi"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:visibility="gone">
+
+    <com.cruceelmilagro.app.ui.auth.vitrina.MapaTaxiView
+        android:id="@+id/mapaTaxi"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- «Buscando mototaxi…» -->
+    <LinearLayout
+        android:id="@+id/taxiBuscando"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_margin="10dp"
+        android:background="@drawable/bg_vitrina_tarjeta"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/nunito_bold"
+            android:text="@string/vitrina_taxi_buscando"
+            android:textColor="@color/text_primary"
+            android:textSize="14dp" />
+
+        <View
+            android:id="@+id/taxiBarra"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_vitrina_pildora" />
+    </LinearLayout>
+
+    <!-- Oferta: chofer, precio y «llega en 2 min» -->
+    <LinearLayout
+        android:id="@+id/taxiOferta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_margin="10dp"
+        android:background="@drawable/bg_vitrina_tarjeta"
+        android:orientation="vertical"
+        android:padding="10dp"
+        android:visibility="invisible">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_vitrina_avatar"
+                android:fontFamily="@font/nunito_extrabold"
+                android:gravity="center"
+                android:text="J"
+                android:textColor="@color/cruce_primary"
+                android:textSize="15dp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/nunito_bold"
+                android:text="@string/vitrina_taxi_chofer"
+                android:textColor="@color/text_primary"
+                android:textSize="14dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/nunito_extrabold"
+                android:text="@string/vitrina_taxi_precio"
+                android:textColor="@color/cruce_primary"
+                android:textSize="16dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/nunito_regular"
+                android:text="@string/vitrina_taxi_llega"
+                android:textColor="@color/text_secondary"
+                android:textSize="13dp" />
+
+            <TextView
+                android:id="@+id/taxiAceptar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_vitrina_pildora"
+                android:fontFamily="@font/nunito_bold"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="6dp"
+                android:text="@string/vitrina_taxi_aceptar"
+                android:textColor="@color/cruce_on_primary"
+                android:textSize="13dp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

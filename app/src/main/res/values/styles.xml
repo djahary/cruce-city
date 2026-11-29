@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sistema de diseño (spec 002): formas y componentes base Widget.Cruce.* (ver referencia.md) -->
+<resources>
+
+    <!-- ===================== FORMAS ===================== -->
+    <style name="ShapeAppearance.Cruce.Card" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/cruce_radius_card</item>
+    </style>
+
+    <style name="ShapeAppearance.Cruce.Chip" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/cruce_radius_chip</item>
+    </style>
+
+    <style name="ShapeAppearance.Cruce.Field" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/cruce_radius_field</item>
+    </style>
+
+    <!-- Hojas inferiores: solo esquinas superiores -->
+    <style name="ShapeAppearance.Cruce.Sheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">@dimen/cruce_radius_sheet</item>
+        <item name="cornerSizeTopRight">@dimen/cruce_radius_sheet</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+
+    <!-- Botones tipo píldora (radio completo) -->
+    <style name="ShapeAppearance.Cruce.Pill" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- ===================== COMPONENTES BASE ===================== -->
+
+    <!-- Botón principal: píldora, alto mínimo 48 dp, texto 16 sp. Es el botón por defecto del tema. -->
+    <style name="Widget.Cruce.Button" parent="Widget.Material3.Button">
+        <item name="shapeAppearance">@style/ShapeAppearance.Cruce.Pill</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cruce.Button</item>
+        <item name="android:minHeight">@dimen/cruce_touch_min</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">@dimen/cruce_space_xl</item>
+        <item name="android:paddingEnd">@dimen/cruce_space_xl</item>
+    </style>
+
+    <!-- Botón secundario (contorno) -->
+    <style name="Widget.Cruce.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.Cruce.Pill</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cruce.Button</item>
+        <item name="android:minHeight">@dimen/cruce_touch_min</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">@dimen/cruce_space_xl</item>
+        <item name="android:paddingEnd">@dimen/cruce_space_xl</item>
+        <item name="strokeColor">@color/cruce_outline_strong</item>
+    </style>
+
+    <!-- Botón de texto -->
+    <style name="Widget.Cruce.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.Cruce.Pill</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cruce.Button</item>
+        <item name="android:minHeight">@dimen/cruce_touch_min</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <!-- Botón tonal (relleno suave, acción secundaria destacada) -->
+    <style name="Widget.Cruce.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.Cruce.Pill</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cruce.Button</item>
+        <item name="android:minHeight">@dimen/cruce_touch_min</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">@dimen/cruce_space_xl</item>
+        <item name="android:paddingEnd">@dimen/cruce_space_xl</item>
+    </style>
+
+    <!-- Tarjeta: 20 dp, borde suave, sin sombra. Es la tarjeta por defecto del tema. -->
+    <style name="Widget.Cruce.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="shapeAppearance">@style/ShapeAppearance.Cruce.Card</item>
+        <item name="cardBackgroundColor">@color/cruce_surface</item>
+        <item name="strokeColor">@color/cruce_outline</item>
+        <item name="strokeWidth">@dimen/cruce_stroke_card</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <!-- Chip de filtro: 16 dp; activo = primaryContainer. Uso: style="@style/Widget.Cruce.Chip.Filter". -->
+    <style name="Widget.Cruce.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="shapeAppearance">@style/ShapeAppearance.Cruce.Chip</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cruce.Label</item>
+        <item name="chipBackgroundColor">@color/cruce_chip_background</item>
+        <item name="android:textColor">@color/cruce_chip_text</item>
+        <item name="chipStrokeColor">@color/cruce_chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+    </style>
+
+    <!-- Campo de texto: 14 dp, relleno surfaceVariant, borde de control. Es el campo por defecto del tema. -->
+    <style name="Widget.Cruce.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundMode">outline</item>
+        <item name="boxBackgroundColor">@color/cruce_surface_variant</item>
+        <item name="boxCornerRadiusTopStart">@dimen/cruce_radius_field</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/cruce_radius_field</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/cruce_radius_field</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/cruce_radius_field</item>
+        <item name="hintTextColor">@color/cruce_primary</item>
+    </style>
+
+    <!-- Barra inferior: ícono + etiqueta siempre visibles; indicador activo = primaryContainer. -->
+    <style name="Widget.Cruce.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.Cruce.NavLabelActive</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.Cruce.Label</item>
+        <item name="itemIconTint">@color/cruce_nav_icon</item>
+        <item name="itemTextColor">@color/cruce_nav_text</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.Cruce.BottomNav.ActiveIndicator</item>
+        <item name="android:background">@color/cruce_surface</item>
+    </style>
+
+    <!-- Indicador de pestaña activa en píldora 60 x 32 dp (maqueta Bento) -->
+    <style name="Widget.Cruce.BottomNav.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:width">@dimen/cruce_nav_indicator_width</item>
+        <item name="android:height">@dimen/cruce_nav_indicator_height</item>
+        <item name="android:color">@color/cruce_primary_container</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Cruce.Pill</item>
+    </style>
+
+    <!-- Badge ámbar de notificaciones: fondo accent, texto oscuro -->
+    <style name="Widget.Cruce.Badge" parent="Widget.Material3.Badge">
+        <item name="backgroundColor">@color/cruce_accent</item>
+        <item name="badgeTextColor">@color/cruce_on_accent</item>
+    </style>
+
+    <!-- Avatar con inicial: círculo primaryContainer, texto ExtraBold. Tamaño por layout (cruce_avatar_*). -->
+    <style name="Widget.Cruce.Avatar" parent="">
+        <item name="android:background">@drawable/bg_avatar_primary</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cruce.TileTitleLarge</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/cruce_on_primary_container</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- Campo de búsqueda en píldora (contenedor horizontal: ícono + EditText) -->
+    <style name="Widget.Cruce.SearchPill" parent="">
+        <item name="android:background">@drawable/bg_search_pill</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">@dimen/cruce_search_height</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+    </style>
+
+    <!-- Botón circular de 48 dp con borde (campana del encabezado) -->
+    <style name="Widget.Cruce.IconCircle" parent="">
+        <item name="android:layout_width">@dimen/cruce_touch_min</item>
+        <item name="android:layout_height">@dimen/cruce_touch_min</item>
+        <item name="android:background">@drawable/bg_icon_circle</item>
+        <item name="android:scaleType">center</item>
+        <item name="tint">@color/cruce_text_primary</item>
+    </style>
+
+    <!-- Acceso rápido: ícono 28 dp en círculo de 56 dp + etiqueta (LinearLayout vertical, clicable). -->
+    <style name="Widget.Cruce.QuickAccess" parent="">
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:minHeight">@dimen/cruce_touch_min</item>
+        <item name="android:padding">@dimen/cruce_space_sm</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+
+    <style name="Widget.Cruce.QuickAccess.Icon" parent="">
+        <item name="android:layout_width">@dimen/cruce_icon_circle</item>
+        <item name="android:layout_height">@dimen/cruce_icon_circle</item>
+        <item name="android:padding">@dimen/cruce_quick_icon_padding</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:background">@drawable/bg_quick_access</item>
+        <item name="tint">@color/cruce_primary</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="Widget.Cruce.QuickAccess.Label" parent="">
+        <item name="android:textAppearance">@style/TextAppearance.Cruce.Label</item>
+        <item name="android:textColor">@color/cruce_text_primary</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:layout_marginTop">@dimen/cruce_space_xs</item>
+    </style>
+
+    <!-- Encabezado de sección: título + "Ver todo" -->
+    <style name="Widget.Cruce.SectionHeader.Title" parent="">
+        <item name="android:textAppearance">@style/TextAppearance.Cruce.Subtitle</item>
+        <item name="android:textColor">@color/cruce_text_primary</item>
+    </style>
+
+    <style name="Widget.Cruce.SectionHeader.Action" parent="Widget.Cruce.Button.Text">
+        <item name="android:textAppearance">@style/TextAppearance.Cruce.Label</item>
+        <item name="android:minWidth">@dimen/cruce_touch_min</item>
+    </style>
+
+    <!-- Estado vacío: ilustración + título + mensaje + acción (botón principal o de contorno) -->
+    <style name="Widget.Cruce.EmptyState" parent="">
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:padding">@dimen/cruce_space_xl</item>
+    </style>
+
+    <style name="Widget.Cruce.EmptyState.Image" parent="">
+        <item name="android:layout_width">@dimen/cruce_empty_image</item>
+        <item name="android:layout_height">@dimen/cruce_empty_image</item>
+        <item name="tint">@color/cruce_text_hint</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="Widget.Cruce.EmptyState.Title" parent="">
+        <item name="android:textAppearance">@style/TextAppearance.Cruce.Subtitle</item>
+        <item name="android:textColor">@color/cruce_text_primary</item>
+        <item name="android:gravity">center</item>
+        <item name="android:layout_marginTop">@dimen/cruce_space_lg</item>
+    </style>
+
+    <style name="Widget.Cruce.EmptyState.Message" parent="">
+        <item name="android:textAppearance">@style/TextAppearance.Cruce.Body</item>
+        <item name="android:textColor">@color/cruce_text_secondary</item>
+        <item name="android:gravity">center</item>
+        <item name="android:layout_marginTop">@dimen/cruce_space_sm</item>
+        <item name="android:layout_marginBottom">@dimen/cruce_space_lg</item>
+    </style>
+</resources>

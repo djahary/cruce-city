@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tarjeta de Membresía (spec 023 T3.1): estado y fecha siempre visibles, precio, franja de aviso y botones. Sin hex. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <LinearLayout
+        android:id="@+id/llMembresia"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_tarjeta_lista"
+        android:orientation="vertical"
+        android:padding="@dimen/cruce_space_lg">
+
+        <TextView
+            android:id="@+id/tvMembresiaRol"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Cruce.Label"
+            android:textColor="@color/cruce_text_secondary"
+            tools:text="Membresía de la tienda" />
+
+        <TextView
+            android:id="@+id/tvMembresiaEstado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_space_xs"
+            android:textAppearance="@style/TextAppearance.Cruce.Title"
+            android:textColor="@color/cruce_text_primary"
+            tools:text="Vigente hasta el 24 de diciembre" />
+
+        <TextView
+            android:id="@+id/tvMembresiaPrecio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_space_xs"
+            android:textAppearance="@style/TextAppearance.Cruce.Body"
+            android:textColor="@color/cruce_text_secondary"
+            tools:text="S/ 10.00 al mes" />
+
+        <TextView
+            android:id="@+id/tvMembresiaAviso"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_space_md"
+            android:background="@drawable/bg_aviso_membresia"
+            android:padding="@dimen/cruce_space_md"
+            android:textAppearance="@style/TextAppearance.Cruce.Label"
+            android:textColor="@color/cruce_text_primary"
+            android:visibility="gone"
+            tools:text="Tu membresía vence en 3 días. Renueva ahora."
+            tools:visibility="visible" />
+
+        <LinearLayout
+            android:id="@+id/llMembresiaBotones"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_space_md"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnMembresiaRenovar"
+                style="@style/Widget.Cruce.Button"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="@dimen/cruce_space_xs"
+                android:layout_weight="1"
+                android:ellipsize="none"
+                android:maxLines="2"
+                android:paddingStart="@dimen/cruce_space_md"
+                android:paddingEnd="@dimen/cruce_space_md"
+                android:text="Renovar" />
+
+            <Button
+                android:id="@+id/btnMembresiaPagos"
+                style="@style/Widget.Cruce.Button.Tonal"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/cruce_space_xs"
+                android:layout_weight="1"
+                android:ellipsize="none"
+                android:maxLines="2"
+                android:paddingStart="@dimen/cruce_space_md"
+                android:paddingEnd="@dimen/cruce_space_md"
+                android:text="Pagos y recibos" />
+        </LinearLayout>
+    </LinearLayout>
+</merge>

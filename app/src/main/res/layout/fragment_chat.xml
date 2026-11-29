@@ -1,0 +1,526 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cruce_surface">
+
+    <!-- TOP APP BAR -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cruce_surface_variant"
+        app:elevation="4dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <!-- NORMAL TOOLBAR -->
+            <LinearLayout
+                android:id="@+id/llToolbarNormal"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="16dp"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btnBack"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="?attr/homeAsUpIndicator"
+                    app:tint="@color/cruce_text_primary" />
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="12dp"
+                    app:cardCornerRadius="21dp"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="@android:color/transparent">
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_avatar_gradient">
+                        <TextView
+                            android:id="@+id/tvPeerInitial"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:text="V"
+                            android:textColor="@color/cruce_on_primary"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+                        <ImageView
+                            android:id="@+id/ivPeerAvatar"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:visibility="gone" />
+                    </FrameLayout>
+                </androidx.cardview.widget.CardView>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/tvPeerName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Vendedor"
+                        android:textColor="@color/cruce_text_primary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/tvPeerStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="● En línea"
+                        android:textColor="@color/cruce_success"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btnVoiceCall"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_call"
+                    app:tint="@color/cruce_text_primary"
+                    android:contentDescription="Llamar" />
+
+                <ImageButton
+                    android:id="@+id/btnVideoCall"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="4dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_video"
+                    app:tint="@color/cruce_text_primary"
+                    android:contentDescription="Videollamada" />
+
+                <ImageButton
+                    android:id="@+id/btnMoreOptions"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="4dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:visibility="visible"
+                    android:src="@drawable/ic_more_vert"
+                    app:tint="@color/cruce_text_primary"
+                    android:contentDescription="Más opciones" />
+            </LinearLayout>
+
+            <!-- SEARCH TOOLBAR -->
+            <LinearLayout
+                android:id="@+id/llToolbarSearch"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="16dp"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                android:background="@color/cruce_surface_variant">
+
+                <ImageButton
+                    android:id="@+id/btnCancelSearch"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="?attr/homeAsUpIndicator"
+                    app:tint="@color/cruce_text_primary" />
+
+                <EditText
+                    android:id="@+id/etSearchMessages"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:background="@android:color/transparent"
+                    android:hint="Buscar mensajes..."
+                    android:textColor="@color/cruce_text_primary"
+                    android:textColorHint="@color/cruce_text_hint"
+                    android:textSize="16sp"
+                    android:singleLine="true"
+                    android:inputType="text" />
+
+                <ImageButton
+                    android:id="@+id/btnClearSearch"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_close"
+                    app:tint="@color/cruce_text_secondary" />
+            </LinearLayout>
+        </FrameLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <!-- ACTIVE ORDER HEADER BAR -->
+    <LinearLayout
+        android:id="@+id/llActiveOrderHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cruce_surface_variant"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="10dp"
+        android:gravity="center_vertical"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/appBar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:id="@+id/tvActiveOrderDetails"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="📦 Pedido: Cargando..."
+            android:textColor="@color/cruce_text_secondary"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:ellipsize="end"
+            android:singleLine="true" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancelActiveOrder"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Cancelar"
+            android:textColor="@color/rojo_500"
+            android:textSize="12sp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="8dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/vActiveOrderDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/cruce_surface_variant"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/llActiveOrderHeader"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- BACKGROUND WALLPAPER IMAGEVIEW -->
+    <ImageView
+        android:id="@+id/ivChatWallpaper"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/vActiveOrderDivider"
+        app:layout_constraintBottom_toTopOf="@id/llBottomBar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- WALLPAPER OPACITY OVERLAY (FOR LOWER BRIGHTNESS) -->
+    <View
+        android:id="@+id/vWallpaperOverlay"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/negro"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/vActiveOrderDivider"
+        app:layout_constraintBottom_toTopOf="@id/llBottomBar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- MESSAGE LIST -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvMessages"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="12dp"
+        android:clipToPadding="true"
+        android:background="@android:color/transparent"
+        app:layout_constraintTop_toBottomOf="@id/vActiveOrderDivider"
+        app:layout_constraintBottom_toTopOf="@id/llBottomBar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- BOTTOM INPUT BAR + ACTION BUTTONS -->
+    <LinearLayout
+        android:id="@+id/llBottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cruce_surface_variant"
+        android:elevation="8dp"
+        android:orientation="vertical"
+        android:paddingTop="8dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- SELLER ONLY: Quick action buttons -->
+        <LinearLayout
+            android:id="@+id/llSellerActions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingBottom="8dp"
+            android:gravity="center_vertical"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCrearPedido"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:text="📦 Aceptar Pedido"
+                android:textSize="12sp"
+                android:backgroundTint="@color/cruce_info" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEnviarPromo"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:text="⚙️ Actualizar Pedido"
+                android:textSize="12sp"
+                android:backgroundTint="@color/cruce_surface_variant" />
+        </LinearLayout>
+
+        <!-- Text Input Row -->
+        <LinearLayout
+            android:id="@+id/llMessageInputRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            android:paddingBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_chat_input_pill"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="4dp">
+
+                <!-- Smiley face button -->
+                <ImageButton
+                    android:id="@+id/btnSmiley"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_chat_emoji"
+                    app:tint="@color/cruce_text_secondary"
+                    android:contentDescription="Emojis" />
+
+                <EditText
+                    android:id="@+id/etMessage"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:hint="Mensaje"
+                    android:textColor="@color/cruce_text_primary"
+                    android:textColorHint="@color/cruce_text_hint"
+                    android:maxLines="4"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/nunito_regular"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:paddingVertical="10dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp" />
+
+                <!-- Attach clip button -->
+                <ImageButton
+                    android:id="@+id/btnAttach"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_chat_attach"
+                    app:tint="@color/cruce_text_secondary"
+                    android:contentDescription="Adjuntar archivo" />
+
+                <!-- Camera button -->
+                <ImageButton
+                    android:id="@+id/btnCamera"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_chat_camera"
+                    app:tint="@color/cruce_text_secondary"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="Cámara" />
+            </LinearLayout>
+
+            <!-- Circular send / voice note floating button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSend"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                app:icon="@drawable/ic_chat_mic"
+                app:iconSize="22dp"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconTint="@color/cruce_on_primary"
+                android:backgroundTint="@color/cruce_primary"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                app:cornerRadius="24dp" />
+        </LinearLayout>
+
+        <!-- Audio Recording Panel (WhatsApp style) -->
+        <LinearLayout
+            android:id="@+id/llRecordingPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
+            android:visibility="gone"
+            android:background="@color/cruce_surface">
+
+            <!-- Top Row: Rec dot, Timer and live Waveform -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="14dp">
+
+                <View
+                    android:id="@+id/vRecordDot"
+                    android:layout_width="10dp"
+                    android:layout_height="10dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_record_dot" />
+
+                <TextView
+                    android:id="@+id/tvRecordTimer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0:00"
+                    android:textColor="@color/cruce_text_primary"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    android:minWidth="58dp"
+                    android:fontFamily="sans-serif-medium" />
+
+                <!-- Onda de audio en vivo -->
+                <com.cruceelmilagro.app.utils.AudioWaveformView
+                    android:id="@+id/waveformRecord"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="14dp" />
+            </LinearLayout>
+
+            <!-- Bottom Row: Actions (Trash, Pause/Play, Send) -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="52dp">
+
+                <!-- Discard Button -->
+                <ImageButton
+                    android:id="@+id/ibDiscardRecord"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:padding="10dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_chat_trash"
+                    app:tint="@color/cruce_text_secondary"
+                    android:contentDescription="Eliminar" />
+
+                <!-- Pause/Resume Button (circular) -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/ibPauseRecord"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:layout_centerInParent="true"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
+                    app:icon="@drawable/ic_chat_pause"
+                    app:iconSize="24dp"
+                    app:iconPadding="0dp"
+                    app:iconTint="@color/cruce_on_error"
+                    android:backgroundTint="@color/cruce_error"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    app:cornerRadius="26dp"
+                    android:contentDescription="Pausar" />
+
+                <!-- Send circle button -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSendRecord"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
+                    app:icon="@drawable/ic_chat_send"
+                    app:iconSize="24dp"
+                    app:iconPadding="0dp"
+                    app:iconTint="@color/cruce_on_primary"
+                    android:backgroundTint="@color/cruce_primary"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    app:cornerRadius="26dp"
+                    android:contentDescription="Enviar audio" />
+            </RelativeLayout>
+        </LinearLayout>
+
+        <!-- Emoji Selection Panel -->
+        <LinearLayout
+            android:id="@+id/llEmojiPanel"
+            android:layout_width="match_parent"
+            android:layout_height="250dp"
+            android:orientation="vertical"
+            android:background="@color/cruce_surface"
+            android:visibility="gone">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvEmojis"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:padding="8dp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/cruce_surface_variant" />
+
+            <LinearLayout
+                android:id="@+id/llEmojiCategoryTabs"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:background="@color/cruce_surface_variant" />
+        </LinearLayout>
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

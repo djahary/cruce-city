@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contenido de BentoTile para las variantes accion, dato, destacado y media (disposición vertical).
+     Los textos y colores los pone BentoTile según la variante; aquí no hay hex. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <com.cruceelmilagro.app.ui.components.BentoMediaView
+        android:id="@+id/tileMedia"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+    <View
+        android:id="@+id/tileScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_tile_scrim"
+        android:visibility="gone" />
+
+    <View
+        android:id="@+id/tileDashed"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_tile_dashed"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/tileContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:minHeight="@dimen/cruce_tile_min_height"
+        android:orientation="vertical"
+        android:padding="@dimen/cruce_tile_padding">
+
+        <LinearLayout
+            android:id="@+id/tileTopRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:id="@+id/tileIconContainer"
+                android:layout_width="@dimen/cruce_tile_icon_container"
+                android:layout_height="@dimen/cruce_tile_icon_container"
+                android:background="@drawable/bg_tile_icon_circle">
+
+                <ImageView
+                    android:id="@+id/tileIcon"
+                    android:layout_width="@dimen/cruce_tile_icon"
+                    android:layout_height="@dimen/cruce_tile_icon"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/tileBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_tile_badge"
+                android:gravity="center"
+                android:minWidth="28dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:textAppearance="@style/TextAppearance.Cruce.TileHelp"
+                android:textColor="@color/cruce_on_accent"
+                android:fontFamily="@font/nunito_bold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tileValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:textAppearance="@style/TextAppearance.Cruce.TileValue"
+                android:textColor="@color/cruce_text_primary"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/tileSpacer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="@dimen/cruce_space_sm" />
+
+        <TextView
+            android:id="@+id/tileOverline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/cruce_space_xs"
+            android:textAppearance="@style/TextAppearance.Cruce.Overline"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tileTag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/bg_tile_tag"
+            android:paddingStart="10dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="4dp"
+            android:textAppearance="@style/TextAppearance.Cruce.TileHelp"
+            android:textColor="@color/cruce_on_accent"
+            android:fontFamily="@font/nunito_bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tileTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.Cruce.TileTitle"
+            android:textColor="@color/cruce_text_primary" />
+
+        <TextView
+            android:id="@+id/tileSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="3"
+            android:textAppearance="@style/TextAppearance.Cruce.TileHelp"
+            android:textColor="@color/cruce_text_secondary"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tileAction"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/cruce_space_md"
+            android:background="@drawable/bg_tile_action_pill"
+            android:drawablePadding="6dp"
+            android:drawableTint="@color/cruce_primary"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/cruce_touch_min"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textAppearance="@style/TextAppearance.Cruce.Button"
+            android:textColor="@color/cruce_primary"
+            android:visibility="gone" />
+    </LinearLayout>
+</merge>

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mis compras (spec 003 B3): Pedidos · Favoritos · Chats de tienda. Lista lineal, sin hex. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cruce_background"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cruce_surface"
+        app:elevation="0dp">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:navigationContentDescription="Volver"
+            app:navigationIcon="@drawable/ic_bento_flecha_atras"
+            app:navigationIconTint="@color/cruce_text_primary"
+            app:title="Mis compras"
+            app:titleTextAppearance="@style/TextAppearance.Cruce.Title"
+            app:titleTextColor="@color/cruce_text_primary" />
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tabLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:tabGravity="fill"
+            app:tabIndicatorColor="@color/cruce_primary"
+            app:tabMode="fixed"
+            app:tabSelectedTextColor="@color/cruce_primary"
+            app:tabTextAppearance="@style/TextAppearance.Cruce.Label"
+            app:tabTextColor="@color/cruce_text_secondary">
+
+            <com.google.android.material.tabs.TabItem android:text="Pedidos" />
+            <com.google.android.material.tabs.TabItem android:text="Favoritos" />
+            <com.google.android.material.tabs.TabItem android:text="Chats" />
+        </com.google.android.material.tabs.TabLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <ProgressBar
+                android:id="@+id/pbLoading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginVertical="@dimen/cruce_space_xxl"
+                android:visibility="gone" />
+
+            <!-- Pedidos -->
+            <LinearLayout
+                android:id="@+id/llPedidosContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/cruce_screen_margin">
+
+                <com.cruceelmilagro.app.ui.components.ListaEstadosView
+                    android:id="@+id/estadosPedidos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvPedidos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false" />
+            </LinearLayout>
+
+            <!-- Favoritos -->
+            <LinearLayout
+                android:id="@+id/llFavoritosContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/cruce_screen_margin"
+                android:visibility="gone">
+
+                <com.cruceelmilagro.app.ui.components.ListaEstadosView
+                    android:id="@+id/estadosFavoritos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvFavoritos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false" />
+            </LinearLayout>
+
+            <!-- Chats de tienda -->
+            <LinearLayout
+                android:id="@+id/llChatsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/cruce_screen_margin"
+                android:visibility="gone">
+
+                <com.cruceelmilagro.app.ui.components.ListaEstadosView
+                    android:id="@+id/estadosChats"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvChats"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

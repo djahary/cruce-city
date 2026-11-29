@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tarjeta de lista del vendedor (spec 006 B7): superficie con borde fino y esquinas de tile, como las tarjetas del Inicio. Sin hex. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/cruce_surface" />
+    <stroke
+        android:width="@dimen/cruce_stroke_card"
+        android:color="@color/cruce_outline" />
+    <corners android:radius="@dimen/cruce_radius_tile" />
+</shape>

@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/cruce_surface_variant"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Title -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Personalizar Chat"
+            android:textColor="@color/cruce_text_primary"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Theme Selection Header -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="TEMAS PREESTABLECIDOS"
+            android:textColor="@color/cruce_primary"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.1"
+            android:layout_marginBottom="8dp" />
+
+        <RadioGroup
+            android:id="@+id/rgThemes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp">
+
+            <RadioButton
+                android:id="@+id/rbDefault"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Predeterminado (sigue el tema del teléfono)"
+                android:textColor="@color/cruce_text_primary"
+                android:buttonTint="@color/cruce_primary"
+                android:paddingStart="8dp" />
+
+            <RadioButton
+                android:id="@+id/rbSunset"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Sunset (Rojo y naranja)"
+                android:textColor="@color/cruce_text_primary"
+                android:buttonTint="@color/cruce_primary"
+                android:paddingStart="8dp" />
+
+            <RadioButton
+                android:id="@+id/rbForest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Forest (Verde)"
+                android:textColor="@color/cruce_text_primary"
+                android:buttonTint="@color/cruce_primary"
+                android:paddingStart="8dp" />
+
+            <RadioButton
+                android:id="@+id/rbMidnight"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Midnight (Azul profundo)"
+                android:textColor="@color/cruce_text_primary"
+                android:buttonTint="@color/cruce_primary"
+                android:paddingStart="8dp" />
+
+            <RadioButton
+                android:id="@+id/rbCustom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Fondo de Pantalla Personalizado"
+                android:textColor="@color/cruce_text_primary"
+                android:buttonTint="@color/cruce_primary"
+                android:paddingStart="8dp" />
+        </RadioGroup>
+
+        <!-- Divider -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/cruce_surface_variant"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Custom Wallpaper Options Container -->
+        <LinearLayout
+            android:id="@+id/llCustomWallpaperOptions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="FONDO PERSONALIZADO"
+                android:textColor="@color/cruce_primary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.1"
+                android:layout_marginBottom="12dp" />
+
+            <!-- Select Photo Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSelectWallpaper"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="Seleccionar Foto de la Galería"
+                android:textColor="@color/cruce_text_primary"
+                app:icon="@drawable/ic_camera"
+                app:iconTint="@color/cruce_text_primary"
+                android:backgroundTint="@color/cruce_surface_variant"
+                android:layout_marginBottom="16dp" />
+
+            <!-- Preview thumbnail Card -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cvWallpaperPreview"
+                android:layout_width="80dp"
+                android:layout_height="120dp"
+                android:layout_gravity="center_horizontal"
+                app:cardCornerRadius="8dp"
+                app:cardBackgroundColor="@color/cruce_surface_variant"
+                android:layout_marginBottom="16dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/ivWallpaperPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop" />
+            </androidx.cardview.widget.CardView>
+
+            <!-- Blur Slider -->
+            <TextView
+                android:id="@+id/tvBlurLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Difuminar imagen (Blur): 0"
+                android:textColor="@color/cruce_text_primary"
+                android:textSize="13sp"
+                android:layout_marginBottom="4dp" />
+
+            <SeekBar
+                android:id="@+id/sbBlur"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="25"
+                android:progress="0"
+                android:layout_marginBottom="16dp" />
+
+            <!-- Brightness / Opacity Slider -->
+            <TextView
+                android:id="@+id/tvDimLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Disminuir brillo (Opacidad): 0%"
+                android:textColor="@color/cruce_text_primary"
+                android:textSize="13sp"
+                android:layout_marginBottom="4dp" />
+
+            <SeekBar
+                android:id="@+id/sbDim"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="90"
+                android:progress="20"
+                android:layout_marginBottom="8dp" />
+        </LinearLayout>
+
+        <!-- Action Buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="end"
+            android:layout_marginTop="8dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancel"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Cancelar"
+                android:textColor="@color/cruce_error"
+                android:layout_marginEnd="8dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnApply"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Aplicar"
+                android:backgroundTint="@color/cruce_primary"
+                android:textColor="@color/cruce_on_primary" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

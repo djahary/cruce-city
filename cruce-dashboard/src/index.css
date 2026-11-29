@@ -1,0 +1,4 @@
+/* Punto de entrada de estilos del panel (spec 007). Los colores viven solo en styles/tokens.css. */
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/components.css';

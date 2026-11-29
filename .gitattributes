@@ -1,0 +1,2 @@
+# Finales de línea: la documentación SDD siempre se guarda en LF (decisión 0010)
+sdd/**/*.md text eol=lf

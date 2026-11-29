@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Encabezado del feed de noticias. Sin hex. (No hay pantalla «Ver todo»: el feed está aquí mismo.) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/cruce_screen_margin"
+    android:paddingTop="@dimen/cruce_space_xl"
+    android:paddingEnd="@dimen/cruce_screen_margin"
+    android:paddingBottom="@dimen/cruce_space_sm">
+
+    <TextView
+        android:id="@+id/tvNewsTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Últimas noticias"
+        android:textAppearance="@style/TextAppearance.Cruce.Title"
+        android:textColor="@color/cruce_text_primary" />
+
+    <TextView
+        android:id="@+id/tvNewsSubtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="Entérate de lo que sucede en tu localidad"
+        android:textAppearance="@style/TextAppearance.Cruce.BodySmall"
+        android:textColor="@color/cruce_text_secondary" />
+</LinearLayout>

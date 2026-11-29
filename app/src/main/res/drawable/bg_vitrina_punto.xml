@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Punto indicador de la vitrina: 8 dp visibles dentro de una zona táctil de 32 dp (se tiñe por código) -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="12dp"
+    android:insetTop="12dp"
+    android:insetRight="12dp"
+    android:insetBottom="12dp">
+    <shape android:shape="oval">
+        <solid android:color="@color/cruce_outline_strong" />
+    </shape>
+</inset>

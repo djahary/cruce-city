@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contenido de BentoTile para la variante calido: ícono a la izquierda y texto a la derecha. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <LinearLayout
+        android:id="@+id/tileContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="top"
+        android:orientation="horizontal"
+        android:padding="@dimen/cruce_tile_padding">
+
+        <FrameLayout
+            android:id="@+id/tileIconContainer"
+            android:layout_width="@dimen/cruce_tile_icon_container"
+            android:layout_height="@dimen/cruce_tile_icon_container"
+            android:layout_marginEnd="14dp"
+            android:background="@drawable/bg_tile_icon_circle">
+
+            <ImageView
+                android:id="@+id/tileIcon"
+                android:layout_width="@dimen/cruce_tile_icon"
+                android:layout_height="@dimen/cruce_tile_icon"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tileOverline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/cruce_space_xs"
+                android:textAppearance="@style/TextAppearance.Cruce.Overline"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tileTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Cruce.Body"
+                android:textColor="@color/cruce_text_primary"
+                android:fontFamily="@font/nunito_bold" />
+
+            <TextView
+                android:id="@+id/tileSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="@style/TextAppearance.Cruce.TileHelp"
+                android:textColor="@color/cruce_text_secondary"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</merge>

@@ -1,0 +1,1522 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==========================================================================
+    // CRUCE CITY — Reglas de Firestore (spec 009, S1)
+    //
+    // Principios:
+    //  - No hay modo invitado: toda lectura exige sesión de Firebase Auth.
+    //  - Los administradores se identifican con el custom claim `admin: true`
+    //    (se asigna con functions/scripts/set-admin.js). Nunca por un campo de
+    //    Firestore: `users.esAdmin` es solo una etiqueta visual.
+    //  - Cada vecino escribe solo lo suyo; el contenido administrado (noticias,
+    //    obras, promociones...) solo lo escribe el admin.
+    //  - Un vecino suspendido (`users/{uid}.suspendido`) no puede escribir.
+    //  - Lo que no está listado aquí queda denegado.
+    //
+    // Pruebas: functions/test/firestore.rules.test.js (npm run test:rules)
+    // Mapa de accesos: sdd/specs/009-seguridad/matriz-accesos.md
+    // ==========================================================================
+
+    // ----- Identidad ----------------------------------------------------------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    // Sesión iniciada con Google (spec 026, decisión 0020). Los ADMIN de los paneles entran con correo y contraseña y NO pasan por aquí:
+    // sus reglas usan isAdmin() (el claim), que no depende del proveedor.
+    function esGoogle() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    // Vecino «activo» = sesión con Google + PERFIL EXISTENTE + sin suspensión. El perfil solo nace con el lote completo del registro
+    // (users + privado/datos + dnis), así que sin perfil completo no hay active(). El admin se evalúa aparte con isAdmin().
+    // Costo de lecturas: igual que antes (exists + get del mismo documento users/{uid}).
+    function active() {
+      return esGoogle()
+        && exists(userPath(request.auth.uid))
+        && get(userPath(request.auth.uid)).data.get('suspendido', false) != true;
+    }
+
+    function userHasFlag(flag) {
+      return signedIn()
+        && exists(userPath(request.auth.uid))
+        && get(userPath(request.auth.uid)).data.get(flag, false) == true;
+    }
+
+    function isChofer() {
+      return userHasFlag('esChofer');
+    }
+
+    function isVendedor() {
+      return userHasFlag('esVendedor');
+    }
+
+    // ----- Utilidades ---------------------------------------------------------
+
+    // Solo cambian estas claves respecto al documento actual.
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // El id de los chats/llamadas es `{uidA}_{uidB}_{social|store}`: contiene los dos uids.
+    function idHasMe(chatId) {
+      return signedIn() && request.auth.uid in chatId.split('_');
+    }
+
+    function sameStr(field) {
+      return request.resource.data.get(field, '') == resource.data.get(field, '');
+    }
+
+    // Campos de rol y moderación: solo los cambia el admin.
+    function privilegedUnchanged() {
+      return request.resource.data.get('esVendedor', false) == resource.data.get('esVendedor', false)
+        && request.resource.data.get('esChofer', false) == resource.data.get('esChofer', false)
+        && request.resource.data.get('esAdmin', false) == resource.data.get('esAdmin', false)
+        && request.resource.data.get('suspendido', false) == resource.data.get('suspendido', false)
+        && sameStr('motivoSuspension')
+        && request.resource.data.get('venceTienda', null) == resource.data.get('venceTienda', null)
+        && request.resource.data.get('venceTaxi', null) == resource.data.get('venceTaxi', null)
+        && request.resource.data.get('enBaja', null) == resource.data.get('enBaja', null);
+    }
+
+    function noPrivilegesOnCreate() {
+      return request.resource.data.get('esVendedor', false) == false
+        && request.resource.data.get('esChofer', false) == false
+        && request.resource.data.get('esAdmin', false) == false
+        && request.resource.data.get('suspendido', false) == false
+        && !('motivoSuspension' in request.resource.data)
+        && !('venceTienda' in request.resource.data) && !('venceTaxi' in request.resource.data)
+        && request.resource.data.get('choferStatus', 'Pendiente') == 'Pendiente';
+    }
+
+    // El vecino puede pedir ser chofer ("Pendiente"); aprobar/rechazar es del admin.
+    function choferStatusOk() {
+      return sameStr('choferStatus') || request.resource.data.get('choferStatus', '') == 'Pendiente';
+    }
+
+    // ----- Privacidad de datos personales (spec 010, decisión 0014) -------------
+    // Tope de caracteres de una imagen en base64 (ImageHelper comprime a 600 px, JPEG 70 %: peor caso medido 272 000).
+    // Tres fotos = 900 000 < 1 MiB por documento. El MISMO número lo declara el cliente (ver spec 010 / 021 y T0.6).
+    function topeFoto(v) {
+      return v is string && v.size() <= 300000;
+    }
+
+    // `dni` y `telefono` ya no viven en el perfil público: se crean con el perfil solo si no vienen...
+    function perfilSinPrivados() {
+      return !request.resource.data.keys().hasAny(['dni', 'telefono', 'fcmToken', 'fotoPerfil', 'fotoPortada', 'fotoChofer']);
+    }
+
+    // ...y en una edición no se pueden añadir ni cambiar (se tolera borrarlos, o dejarlos igual, en documentos de prueba antiguos).
+    function privadoNoCambia(k) {
+      return !(k in request.resource.data)
+        || (k in resource.data && request.resource.data[k] == resource.data[k]);
+    }
+
+    function perfilUpdateSinPrivados() {
+      return privadoNoCambia('dni') && privadoNoCambia('telefono') && privadoNoCambia('fcmToken') && privadoNoCambia('fotoPerfil')
+        && privadoNoCambia('fotoPortada') && privadoNoCambia('fotoChofer');
+    }
+
+    // ----- Registro con Google y DNI único (spec 026; contrato: sdd/specs/026-registro-con-google/) --------------------------------
+    // El registro es UN LOTE de tres escrituras que se exigen entre sí (existsAfter): dnis/{dni}, users/{uid} y users/{uid}/privado/datos.
+    function dniPath(dni) {
+      return /databases/$(database)/documents/dnis/$(dni);
+    }
+
+    function datosPath(uid) {
+      return /databases/$(database)/documents/users/$(uid)/privado/datos;
+    }
+
+    function dniFormatoOk(v) {
+      return v is string && v.matches('^[0-9]{8}$');
+    }
+
+    // Teléfono DECLARADO (no verificado): celular de Perú, 9 dígitos que empiezan por 9.
+    function telefonoOk(v) {
+      return v is string && v.matches('^9[0-9]{8}$');
+    }
+
+    function correoGoogleOk(v) {
+      return v is string && v == request.auth.token.get('email', '') && request.auth.token.get('email_verified', false) == true;
+    }
+
+    // users/{uid}/privado/datos al REGISTRARSE: exactamente 5 campos. avisoVersion/avisoEn = consentimiento del aviso de privacidad.
+    function datosRegistroValidos() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['dni', 'telefono', 'correo', 'avisoVersion', 'avisoEn'])
+        && d.keys().hasAll(['dni', 'telefono', 'correo', 'avisoVersion', 'avisoEn'])
+        && dniFormatoOk(d.dni) && telefonoOk(d.telefono) && correoGoogleOk(d.correo)
+        && d.avisoVersion is int && d.avisoVersion >= 1 && d.avisoVersion <= 1000
+        && d.avisoEn == request.time;
+    }
+
+    // Edición por el dueño: el teléfono; el consentimiento solo SUBE de versión (con la hora del servidor); el DNI solo cambia si el
+    // admin lo LIBERÓ (borró dnis/{viejo}) y el mismo lote reclama el nuevo; el correo nunca.
+    function datosEdicionDueno(uid) {
+      let d = request.resource.data;
+      let p = resource.data;
+      return d.keys().hasOnly(['dni', 'telefono', 'correo', 'avisoVersion', 'avisoEn'])
+        && d.keys().hasAll(['dni', 'telefono', 'correo', 'avisoVersion', 'avisoEn'])
+        && d.correo == p.get('correo', null)
+        && telefonoOk(d.telefono)
+        && ((d.avisoVersion == p.get('avisoVersion', null) && d.avisoEn == p.get('avisoEn', null))
+            || (d.avisoVersion is int && d.avisoVersion > p.get('avisoVersion', 0) && d.avisoVersion <= 1000 && d.avisoEn == request.time))
+        && (d.dni == p.get('dni', null)
+            || (dniFormatoOk(d.dni) && dniLiberado(p.get('dni', '')) && existsAfter(dniPath(d.dni))
+                && getAfter(dniPath(d.dni)).data.get('uid', '') == uid));
+    }
+
+    // El DNI anterior ya no está reservado (el admin lo liberó)
+    function dniLiberado(viejo) {
+      return dniFormatoOk(viejo) && !exists(dniPath(viejo));
+    }
+
+    // Alta del perfil: Google, nombre válido, sin privilegios, y el lote deja escritos los datos privados y el DNI reservado a este uid.
+    function registroPerfilOk(uid) {
+      let d = request.resource.data;
+      let dp = datosPath(uid);
+      return esGoogle()
+        && d.get('uid', '') == uid
+        && d.get('nombre', '') is string && d.get('nombre', '').size() >= 2 && d.get('nombre', '').size() <= 80
+        && existsAfter(dp)
+        && dniFormatoOk(getAfter(dp).data.get('dni', ''))
+        && existsAfter(dniPath(getAfter(dp).data.get('dni', '')))
+        && getAfter(dniPath(getAfter(dp).data.get('dni', ''))).data.get('uid', '') == uid;
+    }
+
+    // dnis/{dni}: id = DNI, campos {uid, creadoEn}. Se crea al registrarse (la cuenta aún no tiene perfil) o al RECLAMAR un DNI nuevo
+    // cuando el admin liberó el anterior (el mismo lote cambia privado/datos.dni). Nadie lo actualiza; solo el admin lo borra.
+    function dniReservaValida(dni) {
+      let d = request.resource.data;
+      let dp = datosPath(request.auth.uid);
+      return esGoogle()
+        && dniFormatoOk(dni)
+        && d.keys().hasOnly(['uid', 'creadoEn']) && d.keys().hasAll(['uid', 'creadoEn'])
+        && d.uid == request.auth.uid && d.creadoEn == request.time
+        && existsAfter(dp) && getAfter(dp).data.get('dni', '') == dni
+        && ((!exists(userPath(request.auth.uid)) && existsAfter(userPath(request.auth.uid)))
+            || (exists(userPath(request.auth.uid)) && exists(dp) && dniLiberado(get(dp).data.get('dni', ''))));
+    }
+
+    // Corrección de un dato personal por el admin (solo el teléfono; un DNI mal escrito se corrige LIBERÁNDOLO)
+    function datosCorrigeAdmin() {
+      let d = request.resource.data;
+      return onlyChanges(['telefono']) && telefonoOk(d.telefono);
+    }
+
+    // ----- Dirección privada de las solicitudes de chofer y de vendedor (spec 027) ---------------------------------------------------
+    // documentos/direccion: el dueño escribe direccion (10–150) y referencia (0–100); SOLO un admin escribe verificadaPor/verificadaEn.
+    function direccionForma(d) {
+      return d.keys().hasOnly(['direccion', 'referencia']) && d.keys().hasAll(['direccion', 'referencia'])
+        && d.direccion is string && d.direccion.size() >= 10 && d.direccion.size() <= 150
+        && d.referencia is string && d.referencia.size() <= 100;
+    }
+
+    // El admin deja la marca en ESTA operación (uid propio y hora del servidor) sin tocar el texto
+    function direccionVerificaAdmin() {
+      let d = request.resource.data;
+      return onlyChanges(['verificadaPor', 'verificadaEn'])
+        && d.keys().hasAll(['direccion', 'referencia', 'verificadaPor', 'verificadaEn'])
+        && d.verificadaPor == request.auth.uid && d.verificadaEn == request.time;
+    }
+
+    // Para APROBAR: la marca de verificación tiene que quedar escrita en la MISMA operación (guarda de proceso, no barrera contra un admin)
+    function direccionVerificadaAhora(ruta) {
+      return existsAfter(ruta)
+        && getAfter(ruta).data.get('verificadaPor', '') == request.auth.uid
+        && getAfter(ruta).data.get('verificadaEn', null) == request.time;
+    }
+
+    function pasaAAprobado() {
+      return request.resource.data.get('estado', '').lower() == 'aprobado' && resource.data.get('estado', '').lower() != 'aprobado';
+    }
+
+    // solicitudes_chofer/{uid}/documentos/identidad
+    function identidadValida() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['dni', 'fotoDni', 'fotoLicencia'])
+        && d.keys().hasAll(['dni', 'fotoDni', 'fotoLicencia'])
+        && d.dni is string && d.dni.size() >= 1 && d.dni.size() <= 20
+        && topeFoto(d.fotoDni) && topeFoto(d.fotoLicencia);
+    }
+
+    // users/{uid}/dispositivo/fcm: {fcmToken, actualizadoEn (hora del servidor)}
+    function dispositivoValido() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['fcmToken', 'actualizadoEn']) && d.keys().hasAll(['fcmToken', 'actualizadoEn'])
+        && d.fcmToken is string && d.fcmToken.size() >= 20 && d.fcmToken.size() <= 4096
+        && d.actualizadoEn == request.time;
+    }
+
+    // Teléfono de cada parte copiado DENTRO de la operación (spec 010, opción A): solo lo fija su dueño. Vacío o ausente = sin teléfono
+    // (el modelo `Viaje` de Android escribe "" por defecto).
+    function telOk(v) {
+      return v is string && v.size() <= 20;
+    }
+
+    // Al crear: el campo viene vacío o lo escribe su dueño.
+    function telCreadoPor(campo, uid) {
+      return request.resource.data.get(campo, '') == ''
+        || (request.auth.uid == uid && telOk(request.resource.data.get(campo, '')));
+    }
+
+    // Al editar un PEDIDO: el campo no cambia o lo cambia su dueño (nadie fija ni borra el de la otra parte).
+    function telSoloDueno(campo, uid) {
+      return request.resource.data.get(campo, '') == resource.data.get(campo, '')
+        || (request.auth.uid == uid && telOk(request.resource.data.get(campo, '')));
+    }
+
+    // Al editar un VIAJE el teléfono del CHOFER, además, lo puede VACIAR el pasajero: el documento viajes/{uid} se reutiliza en cada
+    // solicitud y el pasajero arranca un viaje nuevo sin el teléfono del chofer anterior. Vaciar no fija un teléfono ajeno, y el
+    // chofer nunca puede borrar el del pasajero.
+    function telChoferViaje() {
+      return telSoloDueno('telefonoChofer', request.resource.data.get('uidChofer', ''))
+        || (request.resource.data.get('telefonoChofer', '') == '' && request.auth.uid == resource.data.get('uidPasajero', ''));
+    }
+
+    // El documento principal de la solicitud de chofer es público para vecinos: sin DNI ni fotos de documentos.
+    function solicitudChoferCreateOk() {
+      let d = request.resource.data;
+      return !d.keys().hasAny(['dni', 'fotoDni', 'fotoLicencia', 'direccion', 'referencia'])
+        && (!('fotoVehiculo' in d) || topeFoto(d.fotoVehiculo));
+    }
+
+    function solicitudChoferUpdateOk() {
+      let d = request.resource.data;
+      return privadoNoCambia('dni') && privadoNoCambia('fotoDni') && privadoNoCambia('fotoLicencia')
+        && privadoNoCambia('direccion') && privadoNoCambia('referencia')
+        && (!('fotoVehiculo' in d) || topeFoto(d.fotoVehiculo));
+    }
+
+    // ----- Imágenes fuera del documento principal (spec 022, decisión 0024; contrato: sdd/specs/022-miniaturas-y-salida-de-datos/) -------
+    // Cada imagen es un subdocumento {col}/{id}/imagenes/{imgId} = {version, data}. 'version' = 16 caracteres hexadecimales (los primeros 16 del
+    // SHA-256 de 'data'; las reglas solo comprueban el FORMATO, no tienen función hash) y debe ser la que el documento principal tiene tras el
+    // lote. Miniaturas (avatar, mini) <= 15 000 caracteres; completas (perfil, 1..3) <= 300 000. El principal solo cambia de versión si el MISMO
+    // lote deja escrita su miniatura con esa versión; un subdocumento solo se escribe si el principal queda con SU versión.
+    function hex16(v) {
+      return v is string && v.matches('^[0-9a-f]{16}$');
+    }
+
+    function imgPath(col, id, imgId) {
+      return /databases/$(database)/documents/$(col)/$(id)/imagenes/$(imgId);
+    }
+
+    function docPath(col, id) {
+      return /databases/$(database)/documents/$(col)/$(id);
+    }
+
+    function imagenForma(tope) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['version', 'data']) && d.keys().hasAll(['version', 'data'])
+        && hex16(d.version) && d.data is string && d.data.size() >= 1 && d.data.size() <= tope;
+    }
+
+    function imagenVersionPadre(col, id, campo) {
+      return existsAfter(docPath(col, id)) && getAfter(docPath(col, id)).data.get(campo, '') == request.resource.data.version;
+    }
+
+    // Versión de imagen del principal AL CREAR (sin el campo = sin imagen) o AL EDITAR (también vale dejarla igual o quitarla)
+    function versionImagenCrea(campo, mini) {
+      let d = request.resource.data;
+      return !(campo in d) || (hex16(d[campo]) && existsAfter(mini) && getAfter(mini).data.get('version', '') == d[campo]);
+    }
+
+    function versionImagenEdita(campo, mini) {
+      let d = request.resource.data;
+      return !(campo in d)
+        || (campo in resource.data && d[campo] == resource.data[campo])
+        || (hex16(d[campo]) && existsAfter(mini) && getAfter(mini).data.get('version', '') == d[campo]);
+    }
+
+    // Campos que antes llevaban la imagen en base64: solo vacío o una URL https de hasta 500 caracteres (al editar, también vale dejarlo como estaba)
+    function urlImagenCrea(campo) {
+      let d = request.resource.data;
+      return !(campo in d)
+        || (d[campo] is string && (d[campo] == '' || (d[campo].size() <= 500 && d[campo].matches('^https://[^ ]+$'))));
+    }
+
+    function urlImagenEdita(campo) {
+      return urlImagenCrea(campo) || privadoNoCambia(campo);
+    }
+
+    // numImagenes (decisión 0026, punto 6): cuántas imágenes completas (1..n) tiene el documento, de 0 a max (3 en productos y publicaciones; 1 en el
+    // resto). Va SIEMPRE junto con imagenesVersion (las dos o ninguna) y el lote deja escritas 1..n y NO escribe n+1: así el cliente no lee a ciegas.
+    function numForma(max) {
+      let n = request.resource.data.get('numImagenes', null);
+      return n is int && n >= 0 && n <= max;
+    }
+
+    function completasOk(col, id, max) {
+      let n = request.resource.data.get('numImagenes', 0);
+      return (n < 1 || existsAfter(imgPath(col, id, '1')))
+        && (n < 2 || existsAfter(imgPath(col, id, '2')))
+        && (n < 3 || existsAfter(imgPath(col, id, '3')))
+        && (n >= max || !existsAfter(imgPath(col, id, string(n + 1))));
+    }
+
+    function imagenesParCrea(col, id, max) {
+      let d = request.resource.data;
+      return (!('numImagenes' in d) && !('imagenesVersion' in d))
+        || (('numImagenes' in d) && ('imagenesVersion' in d) && numForma(max) && completasOk(col, id, max));
+    }
+
+    function imagenesParEdita(col, id, max) {
+      let d = request.resource.data;
+      return (!('numImagenes' in d) && !('imagenesVersion' in d))
+        || (('numImagenes' in d) && ('imagenesVersion' in d)
+            && d.numImagenes == resource.data.get('numImagenes', null) && d.imagenesVersion == resource.data.get('imagenesVersion', null))
+        || (('numImagenes' in d) && ('imagenesVersion' in d) && numForma(max) && completasOk(col, id, max));
+    }
+
+    // Un subdocumento 1..3 solo se escribe si el principal (tal como queda) declara esa cantidad
+    function imagenNumOk(imgId, col, id) {
+      return imgId == 'mini' ? true : int(imgId) <= getAfter(docPath(col, id)).data.get('numImagenes', 0);
+    }
+
+    function imagenesCrea(campoUrl, col, id, max) {
+      return urlImagenCrea(campoUrl) && versionImagenCrea('imagenesVersion', imgPath(col, id, 'mini')) && imagenesParCrea(col, id, max);
+    }
+
+    function imagenesEdita(campoUrl, col, id, max) {
+      return urlImagenEdita(campoUrl) && versionImagenEdita('imagenesVersion', imgPath(col, id, 'mini')) && imagenesParEdita(col, id, max);
+    }
+
+    function productoImagenesCrea(id) {
+      return !('imagenes' in request.resource.data) && versionImagenCrea('imagenesVersion', imgPath('productos', id, 'mini'))
+        && imagenesParCrea('productos', id, 3);
+    }
+
+    function productoImagenesEdita(id) {
+      return privadoNoCambia('imagenes') && versionImagenEdita('imagenesVersion', imgPath('productos', id, 'mini'))
+        && imagenesParEdita('productos', id, 3);
+    }
+
+    // ----- Eliminar mi cuenta (spec 028, decisión 0025) --------------------------------------------------------------------------------
+    // users/{uid}.enBaja (hora del servidor, una sola vez, con sesión de Google de hace <= 10 min) habilita los borrados del dueño. Solo el admin la quita.
+    function bajaPropia() {
+      return active() && get(userPath(request.auth.uid)).data.get('enBaja', null) != null;
+    }
+
+    function bajaMarca(uid) {
+      let d = request.resource.data;
+      return isOwner(uid) && active() && onlyChanges(['enBaja']) && !('enBaja' in resource.data)
+        && d.enBaja == request.time
+        && request.time.toMillis() - request.auth.token.get('auth_time', 0) * 1000 <= 600000;
+    }
+
+    function consentimientoPath(uid) {
+      return /databases/$(database)/documents/consentimientos/$(uid);
+    }
+
+    // La constancia del consentimiento sobrevive a la baja SIN DNI ni teléfono: copia fiel de avisoVersion/avisoEn + la fecha de baja
+    function consentimientoValido(uid) {
+      let d = request.resource.data;
+      let p = datosPath(uid);
+      return exists(p)
+        && d.keys().hasOnly(['avisoVersion', 'avisoEn', 'bajaEn']) && d.keys().hasAll(['avisoVersion', 'avisoEn', 'bajaEn'])
+        && d.avisoVersion == get(p).data.get('avisoVersion', null)
+        && d.avisoEn == get(p).data.get('avisoEn', null)
+        && d.bajaEn == request.time;
+    }
+
+    // Tras el lote final no queda el DNI reservado del vecino
+    function dniLibreDespues(uid) {
+      let p = datosPath(uid);
+      return !exists(p) || !dniFormatoOk(get(p).data.get('dni', '')) || !existsAfter(dniPath(get(p).data.get('dni', '')));
+    }
+
+    // ----- Registro de acciones de los administradores (spec 030, decisión 0025) ------------------------------------------------------
+    // Cada acción sensible de un admin deja una entrada auditoria/{adminUid}_{n}, escrita en el MISMO lote que la acción. Las reglas no pueden
+    // BUSCAR documentos, así que el número 'n' sale del contador del propio admin (auditoria_contador/{adminUid} = {n, ultimoEn}): sube de uno en
+    // uno y lleva la hora del servidor, por eso solo vale la entrada de ESTA operación. La acción comprueba: contador de este lote, entrada con
+    // ese número, hora igual, acción de la lista y vecino afectado ('' si no hay).
+    function auditContadorPath(uid) {
+      return /databases/$(database)/documents/auditoria_contador/$(uid);
+    }
+
+    function auditEntradaPath(uid, n) {
+      return /databases/$(database)/documents/auditoria/$(uid + '_' + string(n));
+    }
+
+    function auditado(acciones, afectado) {
+      let c = auditContadorPath(request.auth.uid);
+      return isAdmin() && existsAfter(c)
+        && getAfter(c).data.get('ultimoEn', null) == request.time
+        && getAfter(c).data.get('n', 0) is int
+        && existsAfter(auditEntradaPath(request.auth.uid, getAfter(c).data.get('n', 0)))
+        && getAfter(auditEntradaPath(request.auth.uid, getAfter(c).data.get('n', 0))).data.get('adminUid', '') == request.auth.uid
+        && getAfter(auditEntradaPath(request.auth.uid, getAfter(c).data.get('n', 0))).data.get('en', null) == request.time
+        && getAfter(auditEntradaPath(request.auth.uid, getAfter(c).data.get('n', 0))).data.get('accion', '') in acciones
+        && getAfter(auditEntradaPath(request.auth.uid, getAfter(c).data.get('n', 0))).data.get('uidAfectado', null) == afectado;
+    }
+
+    function accionesAuditoria() {
+      return ['solicitud_chofer_aprobada', 'solicitud_chofer_rechazada', 'solicitud_vendedor_aprobada', 'solicitud_vendedor_rechazada',
+              'pago_aprobado', 'pago_rechazado', 'pago_borrado', 'cuenta_suspendida', 'cuenta_reactivada', 'rol_cambiado', 'membresia_ajustada',
+              'baja_revertida', 'baja_completada', 'dni_liberado', 'telefono_corregido', 'contenido_borrado', 'reporte_resuelto',
+              'membresia_config_cambiada', 'version_publicada', 'auditoria_borrada', 'consentimiento_borrado', 'limpieza_vencidos'];
+    }
+
+    // Lo que puede acompañar a un cambio de rol, suspensión, vencimiento o baja en el perfil de un vecino
+    function accionesUsuario() {
+      return ['solicitud_chofer_aprobada', 'solicitud_chofer_rechazada', 'solicitud_vendedor_aprobada', 'solicitud_vendedor_rechazada',
+              'pago_aprobado', 'cuenta_suspendida', 'cuenta_reactivada', 'rol_cambiado', 'membresia_ajustada', 'baja_revertida'];
+    }
+
+    // ----- Limpieza de datos vencidos (spec 031, decisión 0028) y exigencias del PASO B --------------------------------------------------
+    // pasoB() es true en la candidata (paso B) y false en la copia de paso A (functions/scripts/generar-paso-a.js lo reemplaza): lo que cuelga de él SOLO
+    // vale en el paso B (la limpieza, la fecha de resolución, la constancia obligatoria y el cierre de los borrados sin plazo).
+    // Los plazos se comparan con request.time (el panel no decide qué venció). Un lote de limpieza lleva UNA entrada de auditoría con la acción
+    // limpieza_vencidos y uidAfectado '' (borra documentos de muchos vecinos). Plazos: constancia y pagos anonimizados 5 años (1826 días),
+    // captura de Yape 90 días, documentos del chofer y del vendedor 30 días, pedidos 1 año, reportes resueltos 180 días, auditoría 730 días.
+    function pasoB() {
+      return true;
+    }
+
+    function limpieza() {
+      return pasoB() && auditado(['limpieza_vencidos'], '');
+    }
+
+    // Fecha de resolución de un pago: resueltoEn (la escribe el admin al aprobar o rechazar); en los aprobados anteriores, aprobadoEn
+    function pagoResueltoEn() {
+      return resource.data.get('resueltoEn', resource.data.get('aprobadoEn', request.time));
+    }
+
+    // Documentos del chofer o del vendedor (identidad y dirección): se borran 30 días después de que su solicitud quedó rechazada o el rol dado de baja
+    function documentosVencidos(col, id) {
+      let p = get(docPath(col, id)).data;
+      return p.get('estado', '').lower() in ['rechazado', 'baja']
+        && p.get('resueltoEn', request.time) < request.time - duration.value(30, 'd');
+    }
+
+    // El vecino NO toca resueltoEn de su propia solicitud (paso B): solo el admin fija desde cuándo cuentan los 30 días
+    function resueltoEnIntacto() {
+      return !pasoB() || request.resource.data.get('resueltoEn', null) == resource.data.get('resueltoEn', null);
+    }
+
+    // Rechazar o dar de baja un rol deja la fecha de resolución (de ahí cuentan los 30 días); solo en el paso B
+    function resolucionConFecha() {
+      return !pasoB()
+        || !(request.resource.data.get('estado', '').lower() in ['rechazado', 'baja'])
+        || request.resource.data.get('resueltoEn', null) == request.time;
+    }
+
+    function auditEntradaValida(id) {
+      let d = request.resource.data;
+      let c = auditContadorPath(request.auth.uid);
+      return isAdmin()
+        && d.keys().hasOnly(['adminUid', 'accion', 'ruta', 'uidAfectado', 'resumen', 'en'])
+        && d.keys().hasAll(['adminUid', 'accion', 'ruta', 'uidAfectado', 'resumen', 'en'])
+        && d.adminUid == request.auth.uid && d.en == request.time
+        && d.accion in accionesAuditoria()
+        && d.ruta is string && d.ruta.size() >= 1 && d.ruta.size() <= 200
+        && d.uidAfectado is string && d.uidAfectado.size() <= 128
+        && d.resumen is string && d.resumen.size() <= 200 && textoSinContacto(d.resumen)
+        && existsAfter(c) && getAfter(c).data.get('ultimoEn', null) == request.time
+        && id == request.auth.uid + '_' + string(getAfter(c).data.get('n', 0));
+    }
+
+    // ----- Viaje dirigido (spec 029, decisión 0024): choferPreferido = '' (abierto) o el uid de un chofer ACTIVO ahora, distinto del pasajero ---
+    function viajeDirigidoOk() {
+      let p = request.resource.data.get('choferPreferido', '');
+      return p is string
+        && (p == ''
+            || (p != request.auth.uid
+                && exists(/databases/$(database)/documents/choferes_activos/$(p))
+                && request.resource.data.get('uidChofer', '') == ''
+                && request.resource.data.get('estado', '') == 'Solicitado'));
+    }
+
+    // La foto del chofer NO viaja en choferes_activos (cambia cada 3–5 s y se reenviaría a todos los que miran el mapa)
+    function sinFotoChofer() {
+      return !request.resource.data.keys().hasAny(['fotoPerfil', 'foto', 'avatar', 'imagen', 'miniatura', 'fotoVersion']);
+    }
+
+    // ----- Membresía de tienda y taxi (spec 023) --------------------------------
+    // Vigencia de un rol = libre() || vencimiento > ahora - gracia. Las listas solo pasan si la consulta del cliente lleva el
+    // filtro `vencimiento > ahora - gracia + margen` (el límite debe ser >= la hora del servidor): las reglas NO son filtros.
+    // Prototipo probado (145 casos): sdd/specs/023-membresia/prototipo/. Contrato: sdd/specs/023-membresia/spec.md.
+    function cfgPath() {
+      return /databases/$(database)/documents/appConfig/membresia;
+    }
+
+    function cfgOk() {
+      return exists(cfgPath());
+    }
+
+    function cfg() {
+      return get(cfgPath()).data;
+    }
+
+    function gracia() {
+      return duration.value(cfg().get('graciaDias', 0), 'd');
+    }
+
+    // Nadie queda suspendido: sin configuración, con el interruptor apagado o antes de la fecha de inicio de cobro.
+    function libre() {
+      return !cfgOk()
+        || cfg().get('habilitada', false) != true
+        || request.time < cfg().get('cobroDesde', timestamp.date(9999, 12, 31));
+    }
+
+    function miPerfil() {
+      return get(userPath(request.auth.uid)).data;
+    }
+
+    // Sin vencimiento en el perfil = 1970 (vencido en cuanto empiece el cobro).
+    function venceTienda() {
+      return miPerfil().get('venceTienda', timestamp.value(0));
+    }
+
+    function venceTaxi() {
+      return miPerfil().get('venceTaxi', timestamp.value(0));
+    }
+
+    function taxiVigente() {
+      return libre() || venceTaxi() > request.time - gracia();
+    }
+
+    // Vencimiento efectivo (para avisos) = max(cobroDesde, vence del rol): en el mes gratis avisa «gratis hasta…».
+    function efectivo(v) {
+      return v > cfg().cobroDesde ? v : cfg().cobroDesde;
+    }
+
+    // Aviso de vencimiento a 7 o 3 días, creado por la propia app en su bandeja: id `venc7_{rol}_{ms}` / `venc3_{rol}_{ms}`.
+    function avisoOk(userId, id) {
+      let p = id.split('_');
+      let d = request.resource.data;
+      return isOwner(userId) && p.size() == 3 && p[0] in ['venc7', 'venc3'] && p[1] in ['tienda', 'taxi']
+        && cfgOk() && cfg().get('habilitada', false) == true
+        && d.keys().hasOnly(['titulo', 'descripcion', 'timestamp', 'tipo', 'leida'])
+        && d.tipo == 'membresia' && d.leida == false
+        && int(p[2]) == (p[1] == 'tienda' ? efectivo(venceTienda()) : efectivo(venceTaxi())).toMillis()
+        && request.time < (p[1] == 'tienda' ? efectivo(venceTienda()) : efectivo(venceTaxi()))
+        && request.time >= (p[1] == 'tienda' ? efectivo(venceTienda()) : efectivo(venceTaxi()))
+                           - duration.value(p[0] == 'venc7' ? 7 : 3, 'd');
+    }
+
+    // Pago de membresía (id = número de operación). El recibo es solo interno: no hay campo de comprobante SUNAT.
+    function pagoNuevo(op) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['uid', 'nombre', 'rol', 'codigo', 'monto', 'operacion', 'captura', 'estado', 'creadoEn'])
+        && d.keys().hasAll(['uid', 'nombre', 'rol', 'codigo', 'monto', 'operacion', 'captura', 'estado', 'creadoEn'])
+        && d.uid == request.auth.uid && d.operacion == op && op.matches('^[0-9]{8}$')
+        && d.nombre is string && d.nombre.size() >= 2 && d.nombre.size() <= 80
+        && d.estado == 'Pendiente' && d.creadoEn == request.time
+        && d.codigo is string && d.codigo.matches('^CC-[0-9A-Z]{5}$')
+        && topeFoto(d.captura)
+        && ((d.rol == 'tienda' && isVendedor() && d.monto == cfg().precioTienda)
+            || (d.rol == 'taxi' && isChofer() && d.monto == cfg().precioTaxi));
+    }
+
+    // ==========================================================================
+    // USUARIOS
+    // ==========================================================================
+    match /users/{userId} {
+      // Perfil PÚBLICO, visible para vecinos con sesión. El DNI y el teléfono viven en users/{uid}/privado/datos (spec 010):
+      // este documento ya no admite esos campos. Spec 022: tampoco 'fotoPerfil' (base64); la foto vive en users/{uid}/imagenes/*.
+      allow read: if signedIn();
+
+      // Alta: solo con Google y en el lote del registro (ver registroPerfilOk); el admin puede crear perfiles.
+      allow create: if perfilSinPrivados()
+        && versionImagenCrea('fotoVersion', imgPath('users', userId, 'avatar'))
+        && versionImagenCrea('portadaVersion', imgPath('users', userId, 'portada'))
+        && versionImagenCrea('choferVersion', imgPath('users', userId, 'chofer'))
+        && (isAdmin() || (isOwner(userId) && noPrivilegesOnCreate() && registroPerfilOk(userId)));
+
+      // Spec 030: un cambio de rol, suspensión, vencimiento o baja hecho por el admin exige su entrada de auditoría en el mismo lote.
+      // Spec 028: el dueño pone la marca enBaja (una vez, sesión reciente) con bajaMarca().
+      allow update: if perfilUpdateSinPrivados()
+        && versionImagenEdita('fotoVersion', imgPath('users', userId, 'avatar'))
+        && versionImagenEdita('portadaVersion', imgPath('users', userId, 'portada'))
+        && versionImagenEdita('choferVersion', imgPath('users', userId, 'chofer'))
+        && ((isAdmin() && (privilegedUnchanged() || auditado(accionesUsuario(), userId)))
+            || (isOwner(userId) && active() && privilegedUnchanged() && choferStatusOk())
+            || bajaMarca(userId));
+
+      // Spec 028: el dueño borra su perfil en el LOTE FINAL (con enBaja, constancia del consentimiento y sin datos privados ni DNI tras el lote).
+      // Completar baja (admin): en el paso B la transacción DEBE dejar la constancia del consentimiento (0027, punto 4): nunca se pierde la prueba de la aceptación.
+      allow delete: if (isAdmin() && auditado(['baja_completada'], userId) && (!pasoB() || existsAfter(consentimientoPath(userId))))
+        || (isOwner(userId) && bajaPropia() && existsAfter(consentimientoPath(userId))
+            && !existsAfter(datosPath(userId)) && dniLibreDespues(userId));
+
+      // Datos personales (spec 026): solo el dueño y el admin leen. Se CREAN una vez, en el lote del registro (con Google y sin perfil
+      // todavía). El dueño edita el teléfono (y sube la versión del aviso; el DNI solo si el admin lo liberó). El admin CORRIGE el teléfono
+      // (solo ese campo, con su entrada de auditoría) y puede borrar al completar una baja.
+      match /privado/datos {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && esGoogle() && !exists(userPath(userId)) && datosRegistroValidos()
+          && existsAfter(userPath(userId))
+          && existsAfter(dniPath(request.resource.data.dni))
+          && getAfter(dniPath(request.resource.data.dni)).data.get('uid', '') == userId;
+        allow update: if (isOwner(userId) && active() && datosEdicionDueno(userId))
+          || (isAdmin() && datosCorrigeAdmin() && auditado(['telefono_corregido'], userId));
+        allow delete: if (isAdmin() && auditado(['baja_completada'], userId))
+          || (isOwner(userId) && bajaPropia() && !existsAfter(userPath(userId)));
+      }
+
+      // Token de notificaciones (FCM) del dispositivo (decisión 0023: sale del perfil público, que lo leen todos los vecinos). Solo el dueño lo
+      // escribe y lee; las Functions lo leen con el SDK de administración (no pasan por las reglas). El perfil público ya NO admite 'fcmToken'.
+      match /dispositivo/fcm {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && active() && dispositivoValido();
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+
+      // Imágenes del perfil (spec 022, decisión 0026): 'avatar' (miniatura ~96 px, <= 15 000) y 'perfil' (completa, <= 300 000), con fotoVersion;
+      // 'portada' (Comunidad) con portadaVersion y 'chofer' (panel del chofer) con choferVersion, cada una <= 300 000 y con su propia versión. Las lee
+      // cualquier sesión (como el perfil); las escribe el dueño o el admin y solo si el perfil queda con su versión en el mismo lote.
+      match /imagenes/{imgId} {
+        allow read: if signedIn();
+        allow create, update: if imgId in ['avatar', 'perfil', 'portada', 'chofer'] && (isAdmin() || (isOwner(userId) && active()))
+          && imagenForma(imgId == 'avatar' ? 15000 : 300000)
+          && imagenVersionPadre('users', userId, imgId in ['avatar', 'perfil'] ? 'fotoVersion' : (imgId == 'portada' ? 'portadaVersion' : 'choferVersion'));
+        allow delete: if isOwner(userId)
+          || (isAdmin() && auditado(['contenido_borrado', 'baja_completada'], userId));
+      }
+
+      // Notificaciones internas. Los vecinos crean notificaciones para otros
+      // (llamadas, chat, pedidos); solo el dueño las lee, marca leídas y borra.
+      match /notificaciones/{notifId} {
+        allow read: if isOwner(userId) || isAdmin();
+        // Todo tipo sigue como antes, salvo `membresia` (spec 023): solo el admin o el dueño con un aviso de vencimiento válido.
+        allow create: if isAdmin()
+          || (active() && request.resource.data.get('tipo', '') != 'membresia')
+          || (active() && avisoOk(userId, notifId));
+        allow update: if isAdmin() || (isOwner(userId) && onlyChanges(['leida']));
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+
+      // Solicitudes de amistad: se escriben en las dos bandejas (la propia y la
+      // del otro, esta última con el id = mi uid).
+      match /solicitudes/{otroUid} {
+        allow read: if isOwner(userId) || isOwner(otroUid) || isAdmin();
+        allow write: if isAdmin() || (active() && (isOwner(userId) || isOwner(otroUid)));
+      }
+
+      // Amigos: lista visible para vecinos con sesión (perfil social).
+      match /amigos/{otroUid} {
+        allow read: if signedIn();
+        allow write: if isAdmin() || (active() && (isOwner(userId) || isOwner(otroUid)));
+      }
+
+      // Invitaciones a llamadas grupales: las crea quien invita (fromUid propio).
+      match /callInvites/{inviteId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create, update: if isAdmin() || isOwner(userId)
+          || (active() && request.resource.data.get('fromUid', '') == request.auth.uid);
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+
+      // Publicaciones guardadas: solo del dueño.
+      match /guardados/{postId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+    }
+
+    // Constancia del consentimiento del aviso de privacidad (spec 028, decisión 0025): SOBREVIVE a la baja, sin DNI ni teléfono. La escribe el
+    // dueño en el lote final de su baja (o el admin al completarla); solo el admin la lee; solo se borra al vencer el plazo, con auditoría.
+    match /consentimientos/{uid} {
+      allow read: if isAdmin();
+      allow create, update: if (isAdmin() || (isOwner(uid) && bajaPropia())) && consentimientoValido(uid);
+      // Paso B: solo se borra VENCIDA (5 años desde la baja; 1826 días), con su entrada (limpieza_vencidos en lote o consentimiento_borrado a mano).
+      allow delete: if (!pasoB() && isAdmin() && auditado(['consentimiento_borrado'], uid))
+        || (pasoB() && isAdmin() && resource.data.get('bajaEn', request.time) < request.time - duration.value(1826, 'd')
+            && (limpieza() || auditado(['consentimiento_borrado'], uid)));
+    }
+
+    // ==========================================================================
+    // SOLICITUDES (vendedor / chofer / publicidad)
+    // ==========================================================================
+    // DNI único (spec 026): un documento por DNI, {uid, creadoEn}. Los vecinos NO lo leen (la app no consulta si un DNI existe: ante un
+    // rechazo del lote muestra un mensaje general). Solo el admin lo lee y lo borra («Liberar DNI»); nadie lo actualiza.
+    match /dnis/{dni} {
+      allow read: if isAdmin();
+      allow create: if dniReservaValida(dni);
+      allow update: if false;
+      // «Liberar DNI» (con auditoría) o, en la baja (spec 028), el dueño en el lote final.
+      allow delete: if (isAdmin() && auditado(['dni_liberado', 'baja_completada'], resource.data.get('uid', '')))
+        || (esGoogle() && resource.data.get('uid', '') == request.auth.uid && bajaPropia() && !existsAfter(userPath(request.auth.uid)));
+    }
+
+    // Solicitud de vendedor (privada: solo el dueño y el admin). Spec 027: se crea JUNTO con su dirección (documentos/direccion), y el
+    // admin solo la APRUEBA si en la misma operación deja la marca «verificada en persona». La dirección no va en este documento.
+    match /solicitudes_vendedor/{solicitudId} {
+      allow read: if isAdmin() || isOwner(solicitudId) || isOwner(resource.data.get('uid', ''));
+      allow create: if active() && request.resource.data.get('uid', '') == request.auth.uid
+        && !request.resource.data.keys().hasAny(['direccion', 'referencia'])
+        && existsAfter(/databases/$(database)/documents/solicitudes_vendedor/$(solicitudId)/documentos/direccion);
+      // Spec 030: aprobar o rechazar (cambiar el estado) exige la entrada de auditoría en el mismo lote.
+      allow update: if (isAdmin()
+            && (sameStr('estado') || auditado(['solicitud_vendedor_aprobada', 'solicitud_vendedor_rechazada', 'rol_cambiado'], resource.data.get('uid', '')))
+            && resolucionConFecha()
+            && (!pasaAAprobado() || direccionVerificadaAhora(/databases/$(database)/documents/solicitudes_vendedor/$(solicitudId)/documentos/direccion)))
+        || (active() && resource.data.get('uid', '') == request.auth.uid && resueltoEnIntacto()
+            && request.resource.data.get('uid', '') == request.auth.uid
+            && !request.resource.data.keys().hasAny(['direccion', 'referencia'])
+            && (sameStr('estado') || request.resource.data.get('estado', '').lower() == 'pendiente'));
+      // El id es el uid del solicitante: el dueño puede repetir el borrado (la baja se reanuda) aunque el documento ya no exista.
+      // Rechazar a un vendedor (adenda 0026, punto 15) BORRA la solicitud y su dirección con la acción solicitud_vendedor_rechazada.
+      allow delete: if (isAdmin() && auditado(['solicitud_vendedor_rechazada', 'contenido_borrado', 'baja_completada'], resource.data.get('uid', '')))
+        || ((isOwner(solicitudId) || isOwner(resource.data.get('uid', ''))) && bajaPropia());
+
+      match /documentos/direccion {
+        allow read: if isOwner(solicitudId) || isAdmin();
+        allow create: if isOwner(solicitudId) && active() && direccionForma(request.resource.data);
+        allow update: if (isOwner(solicitudId) && active() && direccionForma(request.resource.data) && !('verificadaPor' in resource.data))
+          || (isAdmin() && (direccionVerificaAdmin() || direccionForma(request.resource.data)));
+        allow delete: if (isAdmin() && documentosVencidos('solicitudes_vendedor', solicitudId) && limpieza())
+          || (isAdmin() && auditado(['solicitud_vendedor_rechazada', 'contenido_borrado', 'baja_completada'], get(docPath('solicitudes_vendedor', solicitudId)).data.get('uid', '')))
+          || ((isOwner(solicitudId) || isOwner(get(docPath('solicitudes_vendedor', solicitudId)).data.get('uid', ''))) && bajaPropia());
+      }
+    }
+
+    // El documento tiene como id el uid del chofer. La app lee solicitudes ajenas
+    // para mostrar placa/modelo del chofer (también contienen dni y fotos: spec 010).
+    // Documento principal: datos del vehículo y estado, visibles para vecinos (lista de choferes, hoja del viaje).
+    // Sin DNI ni fotos de documentos: esos van en documentos/identidad (spec 010).
+    match /solicitudes_chofer/{choferId} {
+      allow read: if signedIn();
+      // Spec 027: se crea JUNTO con su dirección privada (documentos/direccion) y el admin solo la APRUEBA si en la misma operación deja la
+      // marca «Dirección verificada en persona». El documento público no admite dirección ni referencia.
+      allow create: if active() && isOwner(choferId)
+        && request.resource.data.get('uid', choferId) == request.auth.uid
+        && solicitudChoferCreateOk()
+        && existsAfter(/databases/$(database)/documents/solicitudes_chofer/$(choferId)/documentos/direccion);
+      // Spec 030: aprobar o rechazar (cambiar el estado) exige la entrada de auditoría en el mismo lote.
+      allow update: if solicitudChoferUpdateOk()
+        && ((isAdmin()
+              && (sameStr('estado') || auditado(['solicitud_chofer_aprobada', 'solicitud_chofer_rechazada', 'rol_cambiado'], resource.data.get('uid', choferId)))
+              && resolucionConFecha()
+              && (!pasaAAprobado() || direccionVerificadaAhora(/databases/$(database)/documents/solicitudes_chofer/$(choferId)/documentos/direccion)))
+            || (active() && isOwner(choferId) && resueltoEnIntacto()
+                && (sameStr('estado') || request.resource.data.get('estado', '').lower() == 'pendiente')));
+      allow delete: if (isAdmin() && auditado(['contenido_borrado', 'baja_completada'], resource.data.get('uid', choferId)))
+        || (isOwner(choferId) && bajaPropia());
+
+      // Dirección del chofer: solo el dueño y el admin (nunca otro vecino). Igual que la del vendedor. Spec 031 (paso B): se borra 30 días después de rechazada o dada de baja.
+      match /documentos/direccion {
+        allow read: if isOwner(choferId) || isAdmin();
+        allow create: if isOwner(choferId) && active() && direccionForma(request.resource.data);
+        allow update: if (isOwner(choferId) && active() && direccionForma(request.resource.data) && !('verificadaPor' in resource.data))
+          || (isAdmin() && (direccionVerificaAdmin() || direccionForma(request.resource.data)));
+        allow delete: if (isAdmin() && documentosVencidos('solicitudes_chofer', choferId) && limpieza())
+          || (isAdmin() && auditado(['contenido_borrado', 'baja_completada'], choferId)) || (isOwner(choferId) && bajaPropia());
+      }
+
+      // Documentos personales del chofer: solo el dueño y el admin los leen; el dueño los crea y edita; el admin borra (con auditoría).
+      match /documentos/identidad {
+        allow read: if isOwner(choferId) || isAdmin();
+        allow create: if isOwner(choferId) && active() && identidadValida();
+        allow update: if isOwner(choferId) && active() && identidadValida();
+        allow delete: if (isAdmin() && documentosVencidos('solicitudes_chofer', choferId) && limpieza())
+          || (isAdmin() && auditado(['contenido_borrado', 'baja_completada'], choferId)) || (isOwner(choferId) && bajaPropia());
+      }
+    }
+
+    match /solicitudes_publicidad/{solicitudId} {
+      allow read: if isAdmin() || isOwner(resource.data.get('uidVendedor', ''));
+      allow create: if active() && request.resource.data.get('uidVendedor', '') == request.auth.uid;
+      // El vendedor solo sube el comprobante de pago (estado "pagado").
+      allow update: if isAdmin()
+        || (active() && isOwner(resource.data.get('uidVendedor', ''))
+            && onlyChanges(['comprobante', 'estado', 'yapeNumero'])
+            && (sameStr('estado') || request.resource.data.get('estado', '') == 'pagado'));
+      allow delete: if isAdmin() || (isOwner(resource.data.get('uidVendedor', '')) && bajaPropia());
+    }
+
+    // ==========================================================================
+    // CONTENIDO ADMINISTRADO (solo el admin escribe)
+    // ==========================================================================
+    // Anuncios de vendedores (los escribe el admin): se ocultan igual que los productos cuando el vendedor vence (spec 023).
+    match /publicidad/{anuncioId} {
+      allow get: if signedIn()
+        && (isAdmin() || isOwner(resource.data.uidVendedor) || libre()
+            || resource.data.vendedorVenceEl > request.time - gracia());
+      allow list: if signedIn()
+        && (isAdmin() || resource.data.uidVendedor == request.auth.uid || libre()
+            || resource.data.vendedorVenceEl > request.time - gracia());
+      // Spec 022: 'imagen' solo URL https; el base64 va en imagenes/1 (con miniatura 'mini' y su versión en el mismo lote).
+      allow create: if isAdmin() && imagenesCrea('imagen', 'publicidad', anuncioId, 1);
+      allow update: if isAdmin() && imagenesEdita('imagen', 'publicidad', anuncioId, 1);
+      // Spec 028: el vendedor que se da de baja borra los anuncios de su tienda.
+      allow delete: if isAdmin() || (isOwner(resource.data.get('uidVendedor', '')) && bajaPropia());
+
+      match /imagenes/{imgId} {
+        allow read: if signedIn();
+        allow create, update: if isAdmin() && imgId in ['mini', '1'] && imagenForma(imgId == 'mini' ? 15000 : 300000)
+          && imagenVersionPadre('publicidad', anuncioId, 'imagenesVersion') && imagenNumOk(imgId, 'publicidad', anuncioId);
+        allow delete: if isAdmin()
+          || (isOwner(get(docPath('publicidad', anuncioId)).data.get('uidVendedor', '')) && bajaPropia());
+      }
+    }
+
+    // Banners del admin: los ligados a una tienda llevan su vencimiento; los demás, el sentinela 9999-12-31 (spec 023).
+    match /promociones/{promocionId} {
+      // Spec 028: el vendedor ligado al banner (targetId) lo ve siempre, también con la membresía vencida: tiene que poder encontrarlo para
+      // borrarlo al darse de baja (la prueba de residuos lo detectó). Para las listas, el filtro es targetId == uid (acceso directo: así lo analiza).
+      allow get: if signedIn()
+        && (isAdmin() || libre() || isOwner(resource.data.targetId) || resource.data.vendedorVenceEl > request.time - gracia());
+      allow list: if signedIn()
+        && (isAdmin() || libre() || resource.data.targetId == request.auth.uid || resource.data.vendedorVenceEl > request.time - gracia());
+      allow create: if isAdmin() && imagenesCrea('imagen', 'promociones', promocionId, 1);
+      allow update: if isAdmin() && imagenesEdita('imagen', 'promociones', promocionId, 1);
+      // Spec 028: el vendedor que se da de baja borra los banners ligados a su tienda (targetId = su uid).
+      allow delete: if isAdmin() || (isOwner(resource.data.get('targetId', '')) && bajaPropia());
+
+      match /imagenes/{imgId} {
+        allow read: if signedIn();
+        allow create, update: if isAdmin() && imgId in ['mini', '1'] && imagenForma(imgId == 'mini' ? 15000 : 300000)
+          && imagenVersionPadre('promociones', promocionId, 'imagenesVersion') && imagenNumOk(imgId, 'promociones', promocionId);
+        allow delete: if isAdmin()
+          || (isOwner(get(docPath('promociones', promocionId)).data.get('targetId', '')) && bajaPropia());
+      }
+    }
+
+    match /noticias/{noticiaId} {
+      allow read: if signedIn();
+      allow create: if isAdmin() && imagenesCrea('imagenUrl', 'noticias', noticiaId, 1);
+      allow update: if isAdmin() && imagenesEdita('imagenUrl', 'noticias', noticiaId, 1);
+      allow delete: if isAdmin();
+
+      match /imagenes/{imgId} {
+        allow read: if signedIn();
+        allow create, update: if isAdmin() && imgId in ['mini', '1'] && imagenForma(imgId == 'mini' ? 15000 : 300000)
+          && imagenVersionPadre('noticias', noticiaId, 'imagenesVersion') && imagenNumOk(imgId, 'noticias', noticiaId);
+        allow delete: if isAdmin();
+      }
+
+      // Spec 028: los comentarios de noticias guardan 'uidAutor' (= quien escribe) para poder borrarlos al darse de baja.
+      match /comentarios/{comentarioId} {
+        allow read: if signedIn();
+        allow create: if isAdmin() || (active() && request.resource.data.get('uidAutor', '') == request.auth.uid);
+        allow update: if isAdmin();
+        allow delete: if (isAdmin() && auditado(['contenido_borrado'], resource.data.get('uidAutor', '')))
+          || (isOwner(resource.data.get('uidAutor', '')) && bajaPropia());
+      }
+    }
+
+    // Obras (spec 022, decisión 0026): imágenes como las noticias (mini y 1, con imagenesVersion y numImagenes); 'imageUrl' solo URL o vacío (adenda 0026, punto 16: es el nombre que escriben los tres clientes).
+    match /obras/{obraId} {
+      allow read: if signedIn();
+      allow create: if isAdmin() && imagenesCrea('imageUrl', 'obras', obraId, 1);
+      allow update: if isAdmin() && imagenesEdita('imageUrl', 'obras', obraId, 1);
+      allow delete: if isAdmin();
+
+      match /imagenes/{imgId} {
+        allow read: if signedIn();
+        allow create, update: if isAdmin() && imgId in ['mini', '1'] && imagenForma(imgId == 'mini' ? 15000 : 300000)
+          && imagenVersionPadre('obras', obraId, 'imagenesVersion') && imagenNumOk(imgId, 'obras', obraId);
+        allow delete: if isAdmin();
+      }
+    }
+
+    // Aviso de versión de la app (spec 024, decisión 0015 §3 y §7). Contrato: sdd/specs/024-actualizacion-propia/spec.md
+    // («Contrato de campos (fuente única)»). Es el ÚNICO documento de appConfig que se lee SIN sesión (para poder forzar una
+    // actualización aunque el login falle); no lleva datos personales. Solo `get`: listar la colección sigue pidiendo sesión.
+    // Escribe solo el admin y con la FORMA del contrato (se valida el documento resultante). OJO: el comodín de abajo excluye
+    // `version` de la escritura; si no, el admin podría saltarse la forma (las reglas de varias coincidencias se suman con OR).
+    // Valores de los 7 campos del contrato (los comparten `appConfig/version` y el historial `versiones_publicadas`).
+    function versionDatos(d) {
+      return d.versionCode is int && d.versionCode >= 1 && d.versionCode <= 2100000000
+        && d.versionName is string && d.versionName.size() >= 1 && d.versionName.size() <= 30
+        && d.apkUrl is string && d.apkUrl.size() <= 500 && d.apkUrl.matches('^https://[^ ]+$')
+        && d.sha256 is string && d.sha256.matches('^[0-9a-f]{64}$')
+        && d.minimaVersionCode is int && d.minimaVersionCode >= 0 && d.minimaVersionCode <= d.versionCode
+        && d.notas is string && d.notas.size() <= 2000
+        && d.tamanoBytes is int && d.tamanoBytes > 0 && d.tamanoBytes <= 2147483648;
+    }
+
+    function versionValida() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['versionCode', 'versionName', 'apkUrl', 'sha256', 'minimaVersionCode', 'notas', 'tamanoBytes'])
+        && d.keys().hasAll(['versionCode', 'versionName', 'apkUrl', 'sha256', 'minimaVersionCode', 'notas', 'tamanoBytes'])
+        && versionDatos(d);
+    }
+
+    match /appConfig/version {
+      allow get: if true;
+      allow create, update: if isAdmin() && versionValida() && auditado(['version_publicada'], '');
+      allow delete: if isAdmin() && auditado(['version_publicada'], '');
+    }
+
+    // Historial de lo publicado (spec 024, plan web §2.6, decisión 0017 §3): registro que SOLO SE AÑADE. Lectura y creación solo del
+    // admin; nadie edita ni borra (ni el admin). Cada entrada lleva los 7 campos del contrato + `accion`, `publicadaEn` (hora del
+    // servidor) y `adminUid` (el uid de quien publica). Debe COINCIDIR con `appConfig/version` tal como queda tras la operación
+    // (`getAfter`): el panel escribe ambos en la misma transacción, y así el historial nunca afirma algo que no se publicó.
+    // Las reglas no pueden FORZAR la atomicidad (ver spec 024 «Contrato de campos»): garantizan la coincidencia.
+    function historialCoincide(d) {
+      let p = /databases/$(database)/documents/appConfig/version;
+      return existsAfter(p)
+        && d.versionCode == getAfter(p).data.get('versionCode', null)
+        && d.versionName == getAfter(p).data.get('versionName', null)
+        && d.apkUrl == getAfter(p).data.get('apkUrl', null)
+        && d.sha256 == getAfter(p).data.get('sha256', null)
+        && d.minimaVersionCode == getAfter(p).data.get('minimaVersionCode', null)
+        && d.notas == getAfter(p).data.get('notas', null)
+        && d.tamanoBytes == getAfter(p).data.get('tamanoBytes', null);
+    }
+
+    function versionPublicadaValida() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['versionCode', 'versionName', 'apkUrl', 'sha256', 'minimaVersionCode', 'notas', 'tamanoBytes', 'accion', 'publicadaEn', 'adminUid'])
+        && d.keys().hasAll(['versionCode', 'versionName', 'apkUrl', 'sha256', 'minimaVersionCode', 'notas', 'tamanoBytes', 'accion', 'publicadaEn', 'adminUid'])
+        && versionDatos(d)
+        && d.accion in ['publicada', 'obligatoria', 'obligacion_quitada', 'corregida']
+        && d.publicadaEn == request.time
+        && d.adminUid == request.auth.uid
+        && historialCoincide(d);
+    }
+
+    match /versiones_publicadas/{entradaId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && versionPublicadaValida();
+      allow update, delete: if false;
+    }
+
+    match /appConfig/{configId} {
+      allow read: if signedIn();
+      // Spec 030: cambiar la configuración de la membresía exige la entrada de auditoría en el mismo lote.
+      allow write: if isAdmin() && configId != 'version'
+        && (configId != 'membresia' || auditado(['membresia_config_cambiada'], ''));
+    }
+
+    // Directorio de la app (spec 018, decisión 0012 §2). Lectura con sesión; escritura solo admin y con la FORMA del contrato:
+    //   autoridades/{id} -> cargo, nombreApellido            (texto de 2 a 80 caracteres)
+    //   lideres/{id}     -> calle, nombreApellido, celular   (textos de 2 a 80; celular = 9 dígitos que empieza por 9)
+    // Ni un campo más ni uno menos. Se valida el documento RESULTANTE (request.resource.data), así que vale igual para
+    // add/set y para update (los clientes escriben los campos completos con updateDoc / update). Los clientes (web y móvil)
+    // ya recortan espacios antes de enviar; aquí solo se exige el largo.
+    function dirTexto(v) {
+      return v is string && v.size() >= 2 && v.size() <= 80;
+    }
+
+    function dirCelular(v) {
+      return v is string && v.matches('^9[0-9]{8}$');
+    }
+
+    function autoridadValida() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['cargo', 'nombreApellido'])
+        && d.keys().hasAll(['cargo', 'nombreApellido'])
+        && dirTexto(d.cargo) && dirTexto(d.nombreApellido);
+    }
+
+    function liderValido() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['calle', 'nombreApellido', 'celular'])
+        && d.keys().hasAll(['calle', 'nombreApellido', 'celular'])
+        && dirTexto(d.calle) && dirTexto(d.nombreApellido) && dirCelular(d.celular);
+    }
+
+    match /autoridades/{id} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin() && autoridadValida();
+      allow delete: if isAdmin();
+    }
+
+    match /lideres/{id} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin() && liderValido();
+      allow delete: if isAdmin();
+    }
+
+    // Popup de promociones: store/metadata/promociones_popup/{id}
+    match /store/{docId}/{subcoleccion}/{itemId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // ==========================================================================
+    // TIENDA
+    // ==========================================================================
+    match /productos/{productoId} {
+      // Membresía (spec 023): el vecino solo ve productos de vendedores vigentes (`vendedorVenceEl`); el dueño y el admin, todos.
+      allow get: if signedIn()
+        && (isAdmin() || isOwner(resource.data.uidVendedor) || libre()
+            || resource.data.vendedorVenceEl > request.time - gracia());
+      allow list: if signedIn()
+        && (isAdmin() || resource.data.uidVendedor == request.auth.uid || libre()
+            || resource.data.vendedorVenceEl > request.time - gracia());
+      // El producto nace con el vencimiento del perfil de su vendedor (no se inventa). Spec 022: sin 'imagenes' (base64) en el principal.
+      allow create: if productoImagenesCrea(productoId)
+        && (isAdmin()
+            || (active() && isVendedor() && request.resource.data.get('uidVendedor', '') == request.auth.uid
+                && request.resource.data.get('vendedorVenceEl', null) == venceTienda()));
+      // Cualquier vecino suma vistas y favoritos; el resto lo edita el vendedor dueño (sin alargar el vencimiento: lo deja o lo
+      // sincroniza con el de su perfil, que solo escribe el admin).
+      allow update: if productoImagenesEdita(productoId)
+        && (isAdmin()
+            || (active() && onlyChanges(['vistas', 'likes', 'likedBy']))
+            || (active() && isOwner(resource.data.get('uidVendedor', '')) && sameStr('uidVendedor')
+                && (request.resource.data.get('vendedorVenceEl', null) == resource.data.get('vendedorVenceEl', null)
+                    || request.resource.data.get('vendedorVenceEl', null) == venceTienda())));
+      allow delete: if (isAdmin() && auditado(['contenido_borrado'], resource.data.get('uidVendedor', '')))
+        || (active() && isOwner(resource.data.get('uidVendedor', '')));
+
+      // Spec 022: mini (<= 15 000) y 1..3 (<= 300 000). Se leen con la MISMA condición que el producto; escribe el vendedor dueño o el admin.
+      match /imagenes/{imgId} {
+        allow read: if signedIn()
+          && (isAdmin() || isOwner(get(docPath('productos', productoId)).data.get('uidVendedor', '')) || libre()
+              || get(docPath('productos', productoId)).data.get('vendedorVenceEl', timestamp.value(0)) > request.time - gracia());
+        allow create, update: if imgId in ['mini', '1', '2', '3']
+          && (isAdmin()
+              || (active() && isVendedor() && isOwner(getAfter(docPath('productos', productoId)).data.get('uidVendedor', ''))))
+          && imagenForma(imgId == 'mini' ? 15000 : 300000)
+          && imagenVersionPadre('productos', productoId, 'imagenesVersion') && imagenNumOk(imgId, 'productos', productoId);
+        allow delete: if (isAdmin() && auditado(['contenido_borrado'], get(docPath('productos', productoId)).data.get('uidVendedor', '')))
+          || (active() && isOwner(get(docPath('productos', productoId)).data.get('uidVendedor', '')));
+      }
+    }
+
+    match /resenas_tiendas/{resenaId} {
+      allow read: if signedIn();
+      allow create: if active() && request.resource.data.get('uidUsuario', '') == request.auth.uid;
+      // El vendedor solo agrega su respuesta.
+      allow update: if isAdmin()
+        || (active() && isOwner(resource.data.get('uidUsuario', '')) && sameStr('uidUsuario'))
+        || (active() && isOwner(resource.data.get('uidVendedor', '')) && onlyChanges(['respuestaVendedor']));
+      allow delete: if isAdmin() || isOwner(resource.data.get('uidUsuario', ''));
+    }
+
+    // Antes sin regla: las reseñas de productos fallaban por permisos.
+    match /resenas_productos/{resenaId} {
+      allow read: if signedIn();
+      allow create: if active() && request.resource.data.get('uidUsuario', '') == request.auth.uid;
+      allow update: if isAdmin()
+        || (active() && isOwner(resource.data.get('uidUsuario', '')) && sameStr('uidUsuario'));
+      allow delete: if isAdmin() || isOwner(resource.data.get('uidUsuario', ''));
+    }
+
+    match /pedidos/{pedidoId} {
+      allow read: if isAdmin()
+        || isOwner(resource.data.get('uidComprador', ''))
+        || isOwner(resource.data.get('uidVendedor', ''));
+      // Lo crea el comprador (carrito) o el vendedor desde el chat de la tienda.
+      allow create: if active()
+        && (request.resource.data.get('uidComprador', '') == request.auth.uid
+            || request.resource.data.get('uidVendedor', '') == request.auth.uid)
+        && telCreadoPor('telefonoComprador', request.resource.data.get('uidComprador', ''))
+        && telCreadoPor('telefonoVendedor', request.resource.data.get('uidVendedor', ''));
+      // Comprador o vendedor cambian el estado; las partes del pedido no se reasignan.
+      allow update: if isAdmin()
+        || (active()
+            && (isOwner(resource.data.get('uidComprador', '')) || isOwner(resource.data.get('uidVendedor', '')))
+            && sameStr('uidComprador') && sameStr('uidVendedor')
+            && telSoloDueno('telefonoComprador', resource.data.get('uidComprador', ''))
+            && telSoloDueno('telefonoVendedor', resource.data.get('uidVendedor', '')));
+      // Spec 031: en el paso B el admin solo borra pedidos de más de 1 año (campo `timestamp`, milisegundos de la creación), con la entrada limpieza_vencidos.
+      allow delete: if (!pasoB() && isAdmin())
+        || (isAdmin() && resource.data.get('timestamp', request.time.toMillis()) < request.time.toMillis() - 31536000000 && limpieza());
+    }
+
+    // Consultas de grupo sobre `privado` (búsqueda del panel por DNI o teléfono): solo admin.
+    match /{path=**}/privado/{docId} {
+      allow read: if isAdmin();
+    }
+
+    // ==========================================================================
+    // COMUNIDAD
+    // ==========================================================================
+    match /publicaciones/{postId} {
+      allow read: if signedIn();
+      allow create: if active() && request.resource.data.get('uidAutor', '') == request.auth.uid
+        && imagenesCrea('imagenUrl', 'publicaciones', postId, 3);
+      // El autor edita todo; cualquier vecino solo toca contadores y reacciones.
+      allow update: if imagenesEdita('imagenUrl', 'publicaciones', postId, 3)
+        && (isAdmin()
+            || (active() && isOwner(resource.data.get('uidAutor', '')) && sameStr('uidAutor'))
+            || (active() && onlyChanges(['likes', 'likedBy', 'commentCount', 'shareCount', 'reportes'])));
+      allow delete: if (isAdmin() && auditado(['contenido_borrado'], resource.data.get('uidAutor', '')))
+        || isOwner(resource.data.get('uidAutor', ''));
+
+      match /imagenes/{imgId} {
+        allow read: if signedIn();
+        allow create, update: if imgId in ['mini', '1', '2', '3']
+          && (isAdmin() || (active() && isOwner(getAfter(docPath('publicaciones', postId)).data.get('uidAutor', ''))))
+          && imagenForma(imgId == 'mini' ? 15000 : 300000)
+          && imagenVersionPadre('publicaciones', postId, 'imagenesVersion') && imagenNumOk(imgId, 'publicaciones', postId);
+        allow delete: if (isAdmin() && auditado(['contenido_borrado'], get(docPath('publicaciones', postId)).data.get('uidAutor', '')))
+          || isOwner(get(docPath('publicaciones', postId)).data.get('uidAutor', ''));
+      }
+
+      match /comentarios/{comentarioId} {
+        allow read: if signedIn();
+        allow create: if active() && request.resource.data.get('uidAutor', '') == request.auth.uid;
+        allow update: if isAdmin()
+          || (active() && isOwner(resource.data.get('uidAutor', '')) && sameStr('uidAutor'))
+          || (active() && onlyChanges(['likes', 'likedBy']));
+        // El autor; el admin (con auditoría); y, en su baja, el autor de la publicación sobre los comentarios que cuelgan de ella (spec 028).
+        allow delete: if (isAdmin() && auditado(['contenido_borrado'], resource.data.get('uidAutor', '')))
+          || isOwner(resource.data.get('uidAutor', ''))
+          || (bajaPropia() && isOwner(get(docPath('publicaciones', postId)).data.get('uidAutor', '')));
+      }
+    }
+
+    // Consultas de grupo sobre `comentarios` (spec 028: el vecino busca los suyos con where uidAutor == uid al darse de baja).
+    // Requiere el índice de colección-grupo comentarios.uidAutor (firestore.indexes.json, fieldOverrides).
+    match /{path=**}/comentarios/{comentarioId} {
+      allow read: if signedIn();
+    }
+
+    match /compartidos/{sharedId} {
+      allow read: if signedIn();
+      allow create: if active() && request.resource.data.get('uidUsuario', '') == request.auth.uid;
+      allow update, delete: if isAdmin() || isOwner(resource.data.get('uidUsuario', ''));
+    }
+
+    // ==========================================================================
+    // CHATS Y LLAMADAS
+    // ==========================================================================
+    // La app lista chats con whereArrayContains('participants', uid): la lectura
+    // debe poder demostrarse con `resource.data.participants`.
+    // Paso B (decisión 0029, punto 5): los administradores NO leen los chats ni sus mensajes (el aviso lo dice así a los vecinos). En el paso A (pasoB() = false)
+    // la lectura del admin sigue como hoy.
+    match /chats/{chatId} {
+      allow read: if (!pasoB() && isAdmin())
+        || (signedIn() && request.auth.uid in resource.data.get('participants', []))
+        || idHasMe(chatId);
+      allow create: if active()
+        && (idHasMe(chatId) || request.auth.uid in request.resource.data.get('participants', []));
+      allow update, delete: if active()
+        && (idHasMe(chatId) || request.auth.uid in resource.data.get('participants', []));
+
+      match /messages/{messageId} {
+        allow read: if (!pasoB() && isAdmin()) || idHasMe(chatId)
+          || (signedIn() && exists(/databases/$(database)/documents/chats/$(chatId))
+              && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.get('participants', []));
+        allow write: if active()
+          && (idHasMe(chatId)
+              || (exists(/databases/$(database)/documents/chats/$(chatId))
+                  && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.get('participants', [])));
+      }
+    }
+
+    // Participantes de una llamada (1:1 y grupal). Un invitado ya borró su
+    // invitación cuando se registra aquí, así que no se exige pertenecer al canal:
+    // quien protege el canal es el token de Agora (getAgoraToken, S4).
+    match /calls/{callId} {
+      allow read: if signedIn();
+      allow write: if active();
+    }
+
+    // ==========================================================================
+    // iTAXI
+    // ==========================================================================
+    // El id del viaje es el uid del pasajero. El chofer reescribe el documento
+    // al contraofertar, aceptar o finalizar.
+    match /viajes/{viajeId} {
+      // El pasajero escucha su viaje (id = su uid) ANTES de que exista: no se puede depender de resource.data.
+      // Spec 029: un viaje dirigido (choferPreferido = uid) solo lo ve ese chofer; la consulta de los choferes debe llevar
+      // whereIn("choferPreferido", ["", miUid]) (las reglas no son filtros). Se lee el campo SIN valor por defecto a propósito: con .get() el
+      // análisis de las consultas no lo ve (el emulador deja pasar la lista sin filtro). Efecto: un viaje que NO trae el campo (de una app vieja)
+      // no lo ve ningún chofer; por eso la 029 sale con versión mínima obligatoria (spec 024) y todo viaje nuevo escribe choferPreferido: "".
+      allow read: if isAdmin()
+        || isOwner(viajeId)
+        || (resource != null
+            && (isOwner(resource.data.get('uidPasajero', ''))
+                || isOwner(resource.data.get('uidChofer', ''))))
+        || (isChofer() && taxiVigente() && resource.data.choferPreferido in ['', request.auth.uid]);
+      allow create: if active() && isOwner(viajeId)
+        && request.resource.data.get('uidPasajero', '') == request.auth.uid
+        && telCreadoPor('telefonoPasajero', request.resource.data.get('uidPasajero', ''))
+        && telCreadoPor('telefonoChofer', request.resource.data.get('uidChofer', ''))
+        && viajeDirigidoOk();
+      // choferPreferido: solo lo cambia el PASAJERO (a '' = «enviar a todos», o a otro chofer activo); un chofer no lo toca.
+      allow update: if isAdmin()
+        || (active() && sameStr('uidPasajero')
+            // Cada teléfono solo lo fija su dueño: el del pasajero, él; el del chofer, quien queda como chofer del viaje.
+            && telSoloDueno('telefonoPasajero', resource.data.get('uidPasajero', ''))
+            && telChoferViaje()
+            && (sameStr('choferPreferido')
+                || (isOwner(resource.data.get('uidPasajero', '')) && viajeDirigidoOk()))
+            && (isOwner(resource.data.get('uidPasajero', ''))
+                || isOwner(resource.data.get('uidChofer', ''))
+                // Chofer que toma o contraoferta un viaje que nadie tiene aún (o que ya es suyo), si no es dirigido a otro chofer.
+                || (isChofer() && taxiVigente()
+                    && resource.data.get('choferPreferido', '') in ['', request.auth.uid]
+                    && resource.data.get('uidChofer', '') in ['', request.auth.uid]
+                    && request.resource.data.get('uidChofer', '') in ['', request.auth.uid])));
+      // El id del viaje es el uid del pasajero: borrarlo también cuando ya no existe (la baja, spec 028, se repite al reanudar) no tiene riesgo.
+      allow delete: if isAdmin() || isOwner(viajeId) || isOwner(resource.data.get('uidPasajero', ''));
+    }
+
+    // Choferes transmitiendo ubicación: el id es el uid del chofer.
+    // Membresía (spec 023): el chofer solo se ACTIVA vigente y copia su vencimiento (`venceEl`); los pasajeros solo listan vigentes.
+    // Cada `set()` de posición debe incluir `venceEl` (el mismo valor); si no cambia, la regla no consulta el perfil.
+    match /choferes_activos/{choferId} {
+      allow get: if signedIn()
+        && (isOwner(choferId) || isAdmin() || libre() || resource.data.venceEl > request.time - gracia());
+      allow list: if signedIn()
+        && (isAdmin() || libre() || resource.data.venceEl > request.time - gracia());
+      // Spec 029: sin campos de foto (la foto del chofer se lee de users/{uid}/imagenes/avatar, una vez por versión).
+      allow create: if active() && isOwner(choferId) && isChofer() && taxiVigente()
+        && request.resource.data.get('venceEl', null) == venceTaxi()
+        && sinFotoChofer();
+      allow update: if active() && isOwner(choferId) && sinFotoChofer()
+        && (request.resource.data.get('venceEl', null) == resource.data.get('venceEl', null)
+            || request.resource.data.get('venceEl', null) == venceTaxi());
+      allow delete: if isOwner(choferId) || isAdmin();
+    }
+
+    match /ratings/{ratingId} {
+      allow read: if signedIn();
+      allow create: if active() && request.resource.data.get('uidPasajero', '') == request.auth.uid;
+      allow update: if isAdmin();
+      // Spec 028: en su baja, el pasajero o el chofer borra las calificaciones donde participó.
+      allow delete: if isAdmin()
+        || ((isOwner(resource.data.get('uidPasajero', '')) || isOwner(resource.data.get('uidChofer', ''))) && bajaPropia());
+    }
+
+    // ==========================================================================
+    // REPORTES Y NOTIFICACIONES GLOBALES
+    // ==========================================================================
+    // Reportes de chat: el vecino solo crea; los lee el admin. (Antes sin regla.)
+    match /reportes/{reporteId} {
+      // Spec 028: quien denunció puede ver y listar SUS denuncias (con where reportedBy == uid): necesita encontrarlas para borrarlas al darse de baja.
+      allow get: if isAdmin() || isOwner(resource.data.get('reportedBy', ''));
+      allow list: if isAdmin() || resource.data.reportedBy == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if (isAdmin() && auditado(['contenido_borrado'], resource.data.get('reportedBy', '')))
+        || (isOwner(resource.data.get('reportedBy', '')) && bajaPropia());
+      allow create: if active() && request.resource.data.get('reportedBy', '') == request.auth.uid;
+    }
+
+    // ----- Reportes de problemas de la app (spec 025; contrato: sdd/specs/025-reportes-de-problemas/plan-seguridad.md) -----------
+    // Colección SEPARADA de `reportes` (que es de contenido de la Comunidad). Canal único: la app, con sesión.
+    //   reportes_app/{id}                 el reporte (11 campos exactos; el vecino lo crea, el admin solo avanza su estado)
+    //   reportes_app/{id}/adjuntos/captura  la captura opcional (base64 sin prefijo ≤ 200 000), aparte para no bajarla al listar
+    //   reportes_app_limite/{uid}         freno por vecino: 10 minutos entre reportes y 5 por ventana móvil de 24 h; se escribe en el MISMO lote que el reporte
+    function ordenReporte(e) {
+      return e == 'nuevo' ? 0 : (e == 'visto' ? 1 : (e == 'resuelto' ? 2 : -1));
+    }
+
+    // Texto libre que lee el admin: sin teléfonos (9 o más dígitos seguidos) ni correos (ni arrobas). `(?s)`: el punto cruza saltos de línea.
+    function textoSinContacto(t) {
+      return !t.matches('(?s).*[0-9]{9,}.*') && !t.matches('(?s).*@.*');
+    }
+
+    // Captura de un reporte: ≤ 200 000 caracteres (decisión 0018; la compresión de la app llega hasta que entre).
+    function topeCapturaReporte(v) {
+      return v is string && v.size() <= 200000;
+    }
+
+    // Límite por vecino con VENTANA MÓVIL de 24 h (decisión 0018, adenda): `desde` = inicio de la ventana (hora del servidor, nunca del
+    // cliente) y `n` = reportes dentro de ella. Sin fechas de calendario ni zonas horarias: no depende de la hora del día ni del reloj del teléfono.
+    //  · primera vez, o ventana vencida (ahora ≥ desde + 24 h): ventana NUEVA → desde = ahora, n = 1;
+    //  · dentro de la ventana: desde igual al anterior, n = anterior + 1 y n ≤ 5 (el 6.º se rechaza);
+    //  · siempre más de 10 minutos desde el reporte anterior. Un contador que salta, retrocede o se repite se rechaza.
+    // El cliente decide la rama con su reloj; si se equivoca (cerca del borde de las 24 h) la escritura se rechaza y reintenta con la otra.
+    function limiteNuevo(d) {
+      return d.keys().hasOnly(['ultimoEn', 'desde', 'n']) && d.keys().hasAll(['ultimoEn', 'desde', 'n'])
+        && d.ultimoEn == request.time
+        && d.desde == request.time
+        && d.n is int && d.n == 1;
+    }
+
+    function limiteSigue(d, p) {
+      return d.keys().hasOnly(['ultimoEn', 'desde', 'n']) && d.keys().hasAll(['ultimoEn', 'desde', 'n'])
+        && d.ultimoEn == request.time
+        && d.n is int
+        && request.time > p.get('ultimoEn', timestamp.value(0)) + duration.value(10, 'm')
+        && (request.time < p.get('desde', timestamp.value(0)) + duration.value(24, 'h')
+            ? (d.desde == p.get('desde', null) && d.n == p.get('n', 0) + 1 && d.n <= 5)
+            : (d.desde == request.time && d.n == 1));
+    }
+
+    function reporteAppValido(id) {
+      let d = request.resource.data;
+      let lim = /databases/$(database)/documents/reportes_app_limite/$(request.auth.uid);
+      let adj = /databases/$(database)/documents/reportes_app/$(id)/adjuntos/captura;
+      return d.keys().hasOnly(['uid', 'nombre', 'categoria', 'descripcion', 'appVersionName', 'appVersionCode', 'androidSdk', 'modelo', 'tieneCaptura', 'estado', 'creadoEn'])
+        && d.keys().hasAll(['uid', 'nombre', 'categoria', 'descripcion', 'appVersionName', 'appVersionCode', 'androidSdk', 'modelo', 'tieneCaptura', 'estado', 'creadoEn'])
+        && d.uid == request.auth.uid
+        && d.nombre is string && d.nombre.size() >= 1 && d.nombre.size() <= 80 && d.nombre == miPerfil().get('nombre', '')
+        && d.categoria in ['instalacion_actualizacion', 'iniciar_sesion', 'membresia', 'tienda', 'itaxi', 'comunidad', 'otra']
+        && d.descripcion is string && d.descripcion.size() >= 10 && d.descripcion.size() <= 500 && textoSinContacto(d.descripcion)
+        && d.appVersionName is string && d.appVersionName.size() >= 1 && d.appVersionName.size() <= 30
+        && d.appVersionCode is int && d.appVersionCode >= 1 && d.appVersionCode <= 2100000000
+        && d.androidSdk is int && d.androidSdk >= 21 && d.androidSdk <= 99
+        && d.modelo is string && d.modelo.size() >= 1 && d.modelo.size() <= 80
+        && d.tieneCaptura is bool && (d.tieneCaptura ? existsAfter(adj) : !existsAfter(adj))
+        && d.estado == 'nuevo' && d.creadoEn == request.time
+        // freno: el lote escribe el límite (mismo instante, día y contador correctos); ver limiteNuevo / limiteSigue
+        && existsAfter(lim)
+        && ((!exists(lim) && limiteNuevo(getAfter(lim).data))
+            || (exists(lim) && limiteSigue(getAfter(lim).data, get(lim).data)));
+    }
+
+    // El admin solo AVANZA el estado (nuevo → visto → resuelto, sin volver atrás), dejando quién y cuándo.
+    function reporteAvanza() {
+      let d = request.resource.data;
+      return onlyChanges(['estado', 'actualizadoEn', 'actualizadoPor'])
+        && d.keys().hasAll(['actualizadoEn', 'actualizadoPor'])
+        && d.estado in ['visto', 'resuelto']
+        && ordenReporte(d.estado) > ordenReporte(resource.data.estado)
+        && d.actualizadoEn == request.time && d.actualizadoPor == request.auth.uid;
+    }
+
+    function capturaValida(id) {
+      let d = request.resource.data;
+      let rep = /databases/$(database)/documents/reportes_app/$(id);
+      return d.keys().hasOnly(['captura']) && d.keys().hasAll(['captura'])
+        && topeCapturaReporte(d.captura) && d.captura.size() > 0
+        && existsAfter(rep) && getAfter(rep).data.uid == request.auth.uid && getAfter(rep).data.tieneCaptura == true;
+    }
+
+    match /reportes_app/{reporteId} {
+      allow read: if isAdmin() || isOwner(resource.data.get('uid', ''));
+      allow create: if active() && reporteAppValido(reporteId);
+      // Spec 030: pasar a «resuelto» exige la entrada de auditoría en el mismo lote («visto» no).
+      allow update: if isAdmin() && reporteAvanza()
+        && (request.resource.data.estado != 'resuelto' || auditado(['reporte_resuelto'], resource.data.get('uid', '')));
+      // Spec 031 (paso B): un reporte RESUELTO se borra a los 180 días de resuelto (actualizadoEn), con la entrada limpieza_vencidos.
+      allow delete: if (isAdmin() && pasoB() && resource.data.get('estado', '') == 'resuelto'
+            && resource.data.get('actualizadoEn', request.time) < request.time - duration.value(180, 'd') && limpieza())
+        || (isAdmin() && auditado(['contenido_borrado', 'baja_completada'], resource.data.get('uid', '')))
+        || (isOwner(resource.data.get('uid', '')) && bajaPropia());
+
+      match /adjuntos/{adjuntoId} {
+        allow read: if isAdmin()
+          || isOwner(get(/databases/$(database)/documents/reportes_app/$(reporteId)).data.get('uid', ''));
+        allow create: if active() && adjuntoId == 'captura' && capturaValida(reporteId);
+        allow update: if false;
+        // El admin borra la captura al resolver (misma operación y misma entrada) o al limpiar; el dueño, en su baja.
+        allow delete: if (isAdmin() && auditado(['reporte_resuelto', 'contenido_borrado', 'baja_completada'],
+                                                get(/databases/$(database)/documents/reportes_app/$(reporteId)).data.get('uid', '')))
+          || (isOwner(get(/databases/$(database)/documents/reportes_app/$(reporteId)).data.get('uid', '')) && bajaPropia());
+      }
+    }
+
+    match /reportes_app_limite/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if active() && isOwner(uid) && limiteNuevo(request.resource.data);
+      allow update: if active() && isOwner(uid) && limiteSigue(request.resource.data, resource.data);
+      allow delete: if isAdmin() || (isOwner(uid) && bajaPropia());
+    }
+
+    // Difusión global desde el panel (la dispara una Cloud Function). Los
+    // vecinos no leen esta colección: leen su subcolección users/{uid}/notificaciones.
+    // `ultima_alerta` era el documento que escribía la página "Monitoreo Calles IoT" (spec 014):
+    // queda denegado para todos, incluido el admin.
+    match /notificaciones/{notifId} {
+      allow read, write: if isAdmin() && notifId != 'ultima_alerta';
+    }
+
+    // Retiradas (denegadas por defecto):
+    //  - `carritos`, `posts_comunidad`, `directorio`: ningún cliente las usa (decisión 0005, D3).
+    //  - `alertas_seguridad`: práctica con ESP32 retirada (spec 014, decisión 0006).
+
+    // ==========================================================================
+    // MEMBRESÍA DE TIENDA Y TAXI (spec 023) — sin Cloud Functions
+    // ==========================================================================
+    // Pago = recibo (solo interno, sin campo SUNAT). id = número de operación: `create` una sola vez = anti-duplicado.
+    match /membresia_pagos/{operacion} {
+      allow read: if isAdmin() || isOwner(resource.data.get('uid', ''));
+      allow create: if active() && cfgOk() && pagoNuevo(operacion);
+      // El admin resuelve (solo desde Pendiente; el monto no cambia) y asigna el número de recibo (entero >= 1). Spec 030: con su entrada de auditoría.
+      allow update: if isAdmin() && resource.data.estado == 'Pendiente'
+        && request.resource.data.estado in ['Aprobado', 'Rechazado']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+             ['estado', 'motivo', 'reciboNumero', 'aprobadoEn', 'periodoDesde', 'periodoHasta', 'aprobadoPor', 'beneficiario', 'resueltoEn'])
+        // Paso B (spec 031): el admin deja la fecha de resolución (de ahí cuentan los 90 días de la captura de Yape)
+        && (!pasoB() || request.resource.data.get('resueltoEn', null) == request.time)
+        && (request.resource.data.estado == 'Rechazado'
+            || (request.resource.data.get('reciboNumero', 0) is int && request.resource.data.get('reciboNumero', 0) >= 1))
+        && auditado(['pago_aprobado', 'pago_rechazado'], resource.data.get('uid', ''));
+      // Su dueño reenvía un pago Rechazado (misma operación, nueva captura): vuelve a Pendiente.
+      allow update: if active() && isOwner(resource.data.get('uid', '')) && resource.data.estado == 'Rechazado'
+        && request.resource.data.estado == 'Pendiente'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'captura', 'creadoEn'])
+        && topeFoto(request.resource.data.captura)
+        && request.resource.data.creadoEn == request.time;
+      // Spec 028: en su baja el dueño ANONIMIZA un pago aprobado (queda sin captura y con el nombre «Cuenta eliminada»; se conserva monto, periodo,
+      // código y recibo para la contabilidad).
+      allow update: if isOwner(resource.data.get('uid', '')) && bajaPropia() && resource.data.get('estado', '') == 'Aprobado'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'captura'])
+        && request.resource.data.get('nombre', '') == 'Cuenta eliminada'
+        && !('captura' in request.resource.data);
+      // Spec 031 (paso B): pasados 90 días de aprobar o rechazar, el admin QUITA la captura de Yape (solo ese campo; un lote lleva una entrada limpieza_vencidos).
+      allow update: if isAdmin() && pasoB() && resource.data.get('estado', '') in ['Aprobado', 'Rechazado']
+        && pagoResueltoEn() < request.time - duration.value(90, 'd')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['captura']) && !('captura' in request.resource.data)
+        && limpieza();
+      // El admin puede borrar un pago (retención, con auditoría); el dueño, en su baja, los que no se aprobaron. Spec 031 (paso B, decisión 0029): TODO pago
+      // resuelto (aprobado o rechazado, anonimizado o no) se borra a los 5 años de resuelto, con el lote de limpieza.
+      allow delete: if (isAdmin() && pasoB() && resource.data.get('estado', '') in ['Aprobado', 'Rechazado']
+            && pagoResueltoEn() < request.time - duration.value(1826, 'd') && limpieza())
+        || (isAdmin() && auditado(['pago_borrado', 'baja_completada'], resource.data.get('uid', '')))
+        || (isOwner(resource.data.get('uid', '')) && bajaPropia() && resource.data.get('estado', '') != 'Aprobado');
+    }
+
+    // Historial de ajustes manuales y regalos de bienvenida: solo el admin crea; nadie edita ni borra.
+    match /membresia_ajustes/{ajusteId} {
+      allow read: if isAdmin() || isOwner(resource.data.get('uid', ''));
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['uid', 'rol', 'tipo', 'dias', 'motivo', 'venceAnterior', 'venceNuevo', 'adminUid', 'fecha'])
+        && request.resource.data.tipo in ['manual', 'regalo']
+        && request.resource.data.motivo is string && request.resource.data.motivo.size() >= 3
+        && request.resource.data.fecha == request.time
+        // Regalo de bienvenida: id fijo (create-only => una sola vez por cuenta y rol), días = diasGratisNuevas, solo con el cobro activo.
+        && (request.resource.data.tipo != 'regalo'
+            || (ajusteId == 'regalo_' + request.resource.data.uid + '_' + request.resource.data.rol
+                && request.resource.data.rol in ['tienda', 'taxi']
+                && request.resource.data.dias == cfg().get('diasGratisNuevas', 7)
+                && !libre()));
+      allow update, delete: if false;
+    }
+
+    // Datos de cobro (QR de Yape, sin números): los ven vendedores, choferes y admin; solo el admin los escribe.
+    match /membresia_cobro/{docId} {
+      allow read: if signedIn() && (isAdmin() || isVendedor() || isChofer());
+      // Spec 030: cambiar los datos de cobro (a dónde paga la gente) exige la entrada de auditoría en el mismo lote.
+      allow write: if isAdmin() && topeFoto(request.resource.data.get('qrYape', '')) && auditado(['membresia_config_cambiada'], '');
+    }
+
+    // ==========================================================================
+    // REGISTRO DE ACCIONES DE LOS ADMINISTRADORES (spec 030)
+    // ==========================================================================
+    // auditoria/{adminUid}_{n}: la crea el admin (con su uid y la hora del servidor), nadie la modifica y solo se borra pasados 2 años.
+    // El contador auditoria_contador/{adminUid} = {n, ultimoEn} sube de uno en uno y vive en el MISMO lote que la entrada (ver auditado()).
+    match /auditoria/{entradaId} {
+      allow read: if isAdmin();
+      allow create: if auditEntradaValida(entradaId);
+      allow update: if false;
+      allow delete: if isAdmin() && resource.data.get('en', request.time) < request.time - duration.value(730, 'd')
+        && auditado(['auditoria_borrada', 'limpieza_vencidos'], '');
+    }
+
+    match /auditoria_contador/{uid} {
+      allow read: if isAdmin() && isOwner(uid);
+      allow create: if isAdmin() && isOwner(uid)
+        && request.resource.data.keys().hasOnly(['n', 'ultimoEn']) && request.resource.data.keys().hasAll(['n', 'ultimoEn'])
+        && request.resource.data.n == 1 && request.resource.data.ultimoEn == request.time
+        && existsAfter(auditEntradaPath(uid, 1));
+      allow update: if isAdmin() && isOwner(uid)
+        && request.resource.data.keys().hasOnly(['n', 'ultimoEn']) && request.resource.data.keys().hasAll(['n', 'ultimoEn'])
+        && request.resource.data.n is int && request.resource.data.n == resource.data.n + 1 && request.resource.data.ultimoEn == request.time
+        && existsAfter(auditEntradaPath(uid, request.resource.data.n));
+      allow delete: if false;
+    }
+
+    // Contador de recibos (se muestra como R-000123): solo el admin.
+    match /membresia_admin/{docId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

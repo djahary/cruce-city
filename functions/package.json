@@ -1,0 +1,36 @@
+{
+  "name": "cruce-city-functions",
+  "description": "Cloud Functions for Cruce City App",
+  "scripts": {
+    "serve": "firebase emulators:start --only functions",
+    "shell": "firebase functions:shell",
+    "start": "npm run shell",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log",
+    "test:rules": "firebase emulators:exec --only firestore,auth --project demo-crucecity \"node --test --test-concurrency=1 test/*.test.js\"",
+    "set-admin": "node scripts/set-admin.js",
+    "emuladores:pruebas": "firebase emulators:start --config firebase.pruebas.json --only firestore,auth --project demo-crucecity",
+    "test:rules:vivas": "node scripts/pruebas-vivas.js",
+    "verificar:privacidad": "node scripts/verificar-privacidad.js",
+    "verificar:membresia": "node scripts/verificar-membresia.js",
+    "emuladores": "firebase emulators:start --only firestore,auth --project crucecity",
+    "emuladores:seed": "node scripts/seed-emuladores.js",
+    "medir:lecturas": "node scripts/medir-lecturas-reglas.js",
+    "respaldo": "node scripts/respaldo-firestore.js",
+    "limpiar:produccion": "node scripts/limpiar-produccion.js",
+    "paso-b:preparar": "node scripts/preparar-paso-b.js"
+  },
+  "engines": {
+    "node": "20"
+  },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^11.8.0",
+    "firebase-functions": "^4.3.1"
+  },
+  "private": true,
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^3.0.4",
+    "firebase": "^10.14.1"
+  }
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Estado vacío del feed de noticias (y de error de carga: el adaptador cambia los textos). Sin hex. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.Cruce.EmptyState"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <ImageView
+        android:layout_width="112dp"
+        android:layout_height="112dp"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/romeo_pensando" />
+
+    <TextView
+        android:id="@+id/tvEmptyNewsTitle"
+        style="@style/Widget.Cruce.EmptyState.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Aún no hay noticias aquí" />
+
+    <TextView
+        android:id="@+id/tvEmptyNewsMessage"
+        style="@style/Widget.Cruce.EmptyState.Message"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Cuando se publique una noticia de esta localidad, la verás en este lugar." />
+</LinearLayout>

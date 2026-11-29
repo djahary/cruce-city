@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Filtro de ubicación de las noticias: chips compactos sobre el feed (decisión 0009 §2.3). Sin hex. -->
+<HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false"
+    android:paddingStart="@dimen/cruce_screen_margin"
+    android:paddingEnd="@dimen/cruce_screen_margin"
+    android:paddingBottom="@dimen/cruce_space_sm"
+    android:scrollbars="none">
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupLocation"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipCruce"
+            style="@style/Widget.Cruce.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Cruce el Milagro" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipPacasmayo"
+            style="@style/Widget.Cruce.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Pacasmayo" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipSanPedro"
+            style="@style/Widget.Cruce.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="San Pedro de Lloc" />
+    </com.google.android.material.chip.ChipGroup>
+</HorizontalScrollView>

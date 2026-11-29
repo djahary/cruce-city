@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tema de la app (modo claro). Spec 002: todo sale de tokens (colors.xml, dimens.xml, type.xml).
+    Sin hexadecimales aquí. values-night/themes.xml tiene la misma estructura con padre oscuro.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.CruceElMilagro" parent="Theme.Material3.Light.NoActionBar">
+        <!-- Marca -->
+        <item name="colorPrimary">@color/cruce_primary</item>
+        <item name="colorOnPrimary">@color/cruce_on_primary</item>
+        <item name="colorPrimaryContainer">@color/cruce_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/cruce_on_primary_container</item>
+
+        <!-- Secundario: la barra inferior, los chips y los botones tonales usan SecondaryContainer;
+             se pinta con el contenedor primario para que lo activo se vea verde azulado. -->
+        <item name="colorSecondary">@color/cruce_accent</item>
+        <item name="colorOnSecondary">@color/cruce_on_accent</item>
+        <item name="colorSecondaryContainer">@color/cruce_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/cruce_on_primary_container</item>
+
+        <!-- Terciario: acento cálido -->
+        <item name="colorTertiary">@color/cruce_accent</item>
+        <item name="colorOnTertiary">@color/cruce_on_accent</item>
+        <item name="colorTertiaryContainer">@color/cruce_accent_container</item>
+        <item name="colorOnTertiaryContainer">@color/cruce_text_primary</item>
+
+        <!-- Error -->
+        <item name="colorError">@color/cruce_error</item>
+        <item name="colorOnError">@color/cruce_on_error</item>
+        <item name="colorErrorContainer">@color/cruce_error_container</item>
+        <item name="colorOnErrorContainer">@color/cruce_text_primary</item>
+
+        <!-- Fondos y superficies -->
+        <item name="android:colorBackground">@color/cruce_background</item>
+        <item name="android:windowBackground">@color/cruce_background</item>
+        <item name="colorOnBackground">@color/cruce_text_primary</item>
+        <item name="colorSurface">@color/cruce_surface</item>
+        <item name="colorOnSurface">@color/cruce_text_primary</item>
+        <item name="colorSurfaceVariant">@color/cruce_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/cruce_text_secondary</item>
+        <item name="colorSurfaceInverse">@color/cruce_surface_inverse</item>
+        <item name="colorOnSurfaceInverse">@color/cruce_on_surface_inverse</item>
+        <item name="colorOutline">@color/cruce_outline_strong</item>
+        <item name="colorOutlineVariant">@color/cruce_outline</item>
+
+        <!-- Texto del tema (los layouts usan ?android:attr/textColorPrimary/Secondary) -->
+        <item name="android:textColorPrimary">@color/cruce_text_primary</item>
+        <item name="android:textColorSecondary">@color/cruce_text_secondary</item>
+        <item name="android:textColorHint">@color/cruce_text_hint</item>
+
+        <!-- Tipografía: Nunito -->
+        <!-- OJO: no declarar android:fontFamily a nivel de tema: pisa el fontFamily de cualquier textAppearance (los títulos perdían su peso).
+             La familia por defecto entra por el textAppearance del tema. -->
+        <item name="android:textAppearance">@style/TextAppearance.Cruce</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.Cruce.Display</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.Cruce.Display</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Cruce.Display</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Cruce.Display</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Cruce.Title</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Cruce.Subtitle</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Cruce.Title</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Cruce.Subtitle</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Cruce.Label</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Cruce.Body</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Cruce.BodySmall</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Cruce.Label</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Cruce.Label</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Cruce.Label</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Cruce.Label</item>
+
+        <!-- Formas: chips 16 dp, tarjetas y hojas 20 dp -->
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Cruce.Chip</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Cruce.Card</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Cruce.Card</item>
+
+        <!-- Estilos por defecto de los componentes (Widget.Cruce.*): las pantallas actuales los heredan sin editar layouts -->
+        <item name="materialButtonStyle">@style/Widget.Cruce.Button</item>
+        <item name="materialCardViewStyle">@style/Widget.Cruce.Card</item>
+        <item name="textInputStyle">@style/Widget.Cruce.TextInput</item>
+        <item name="bottomNavigationStyle">@style/Widget.Cruce.BottomNav</item>
+        <item name="badgeStyle">@style/Widget.Cruce.Badge</item>
+
+        <!-- Barra de estado: verde azulado con íconos blancos (cabeceras con foto oscura del Inicio) -->
+        <item name="android:statusBarColor">@color/cruce_primary</item>
+        <!-- Barra de navegación del sistema (coincide con la barra inferior de la app); íconos oscuros.
+             windowLightNavigationBar existe desde API 27; en API 26 se ignora. -->
+        <item name="android:navigationBarColor">@color/cruce_surface</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
+
+    <!-- Tema de la actividad de recorte (com.canhub.cropper): barra superior con ícono y texto legibles. -->
+    <style name="Theme.Cruce.Cropper" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/cruce_primary</item>
+        <item name="colorPrimaryDark">@color/cruce_primary</item>
+        <item name="colorAccent">@color/cruce_primary</item>
+        <item name="colorControlNormal">@color/cruce_on_primary</item>
+        <item name="actionMenuTextColor">@color/cruce_on_primary</item>
+        <item name="android:textColorPrimary">@color/cruce_on_primary</item>
+        <item name="android:statusBarColor">@color/cruce_primary</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+
+    <!-- Hoja inferior con fondo transparente (el fondo lo pone cada layout, p. ej. @drawable/bg_bottom_sheet) -->
+    <style name="CustomBottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/CustomBottomSheetStyle</item>
+    </style>
+
+    <style name="CustomBottomSheetStyle" parent="Widget.Design.BottomSheet.Modal">
+        <item name="android:background">@android:color/transparent</item>
+    </style>
+</resources>
