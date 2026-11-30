@@ -42,7 +42,6 @@
   --b1: #CCFBF1;
   --b2: #FEF3C7;
   --b3: #FFFBF5;
-  --celeste: #0B9ED8;
   --celeste-suave: rgba(11, 158, 216, .14);
   --pie: #0B4F4A;
   --sobre-pie: #FFFBF5;
@@ -91,8 +90,7 @@
     --b1: #123F3C;
     --b2: #3B1D06;
     --b3: #1F252B;
-    --celeste: #38BDF8;
-    --celeste-suave: rgba(56, 189, 248, .14);
+      --celeste-suave: rgba(56, 189, 248, .14);
     --pie: #0E3A37;
     --sobre-pie: #FAFAF9;
     --enlace-pie: #99F6E4;

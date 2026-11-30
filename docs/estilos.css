@@ -105,10 +105,9 @@ h2 { font-size: 1.625rem; line-height: 1.15; margin: 0 0 .75rem; font-weight: 90
 .escena--tienda .peek { transform: rotate(3deg); }
 .escena--tienda .peek img { height: 13.5rem; object-position: center top; }
 .ilu { display: block; order: -1; width: min(17rem, 82%); height: auto; aspect-ratio: 1 / 1; object-fit: contain; margin-bottom: .75rem; }
-.escena--com { height: 11rem; }
-.escena--com .peek { bottom: -1rem; transform: translateX(-50%) rotate(-2.5deg); }
+.escena--com { height: auto; display: flex; flex-direction: column; align-items: center; padding-top: .5rem; }
+.escena--com .peek { position: relative; left: auto; bottom: auto; width: min(17.5rem, 86%); margin-bottom: -1rem; transform: rotate(-2.5deg); }
 .escena--com .peek img { height: auto; background: var(--fondo); }
-.gente { fill: var(--celeste); }
 
 .tambien { background: var(--fondo); }
 .tambien .ancho { padding-top: 1.75rem; padding-bottom: .5rem; }
@@ -201,7 +200,8 @@ mark.pendiente { background: var(--pendiente-fondo); color: var(--pendiente-text
   .escena--itaxi .peek img, .escena--tienda .peek img { height: 15rem; }
   .ilu { order: 0; width: 14rem; margin-bottom: 0; }
   .escena--tienda .ilu { order: 1; }
-  .escena--com { height: 13rem; }
+  .escena--com { flex-direction: row; align-items: flex-end; justify-content: center; gap: 1rem; }
+  .escena--com .peek { width: 15rem; margin-bottom: -1rem; }
   .escena--com .peek img { height: auto; }
   .guia ol.pasos > li { grid-template-columns: 1fr 9rem; }
   .mini { width: 8.75rem; justify-self: end; }
