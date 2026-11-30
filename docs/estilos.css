@@ -40,6 +40,8 @@ h1 { margin: 0 0 .4rem; font-size: 2.625rem; line-height: 1.02; font-weight: 900
 .boton:hover, .boton:active { box-shadow: var(--sombra-boton-sobre); transform: translateY(-2px); }
 .datos { margin: 0; font-size: .9375rem; line-height: 1.4; }
 .datos strong { font-weight: 900; }
+.datos .otras { display: block; margin-top: .375rem; font-size: .875rem; }
+.datos .otras a { color: inherit; font-weight: 700; }
 .curva { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 3rem; display: block; z-index: 6; }
 .curva path { fill: var(--fondo); }
 

@@ -1,5 +1,5 @@
 // Completa la página con la versión publicada leyendo `version.json` (lo genera el script publicar-version, spec 024).
-// La página funciona sin esto: si falta el archivo, está mal formado o no hay JavaScript, queda el enlace a la página de Releases
+// La página funciona sin esto: si falta el archivo, está mal formado o no hay JavaScript, el botón ya trae el enlace directo al APK de la versión vigente
 // (nunca un botón roto). Todo se escribe con textContent (nunca HTML) y el enlace solo se acepta si es https.
 (function () {
   'use strict';
@@ -80,5 +80,5 @@
   fetch('version.json', { cache: 'no-cache' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) { if (valido(d)) aplicar(d); })
-    .catch(function () { /* sin version.json: queda el enlace a Releases */ });
+    .catch(function () { /* sin version.json: queda el enlace directo del HTML */ });
 })();
