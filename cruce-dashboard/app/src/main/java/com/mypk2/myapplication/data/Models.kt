@@ -362,13 +362,14 @@ data class Viaje(
 }
 
 // ---------- Directorio (spec 018; contrato en plan-admin-movil.md §2) ----------
-/** `autoridades/{id}`: solo `cargo` y `nombreApellido`, los mismos nombres que lee la app de vecinos. */
-data class Autoridad(val id: String, val cargo: String, val nombreApellido: String) {
+/** `autoridades/{id}`: `cargo`, `nombreApellido` y `celular` OPCIONAL (decisión 0033; "" = sin número), los mismos nombres que lee la app de vecinos. */
+data class Autoridad(val id: String, val cargo: String, val nombreApellido: String, val celular: String = "") {
     companion object {
         fun from(d: DocumentSnapshot) = Autoridad(
             id = d.id,
             cargo = d.getString("cargo") ?: "",
-            nombreApellido = d.getString("nombreApellido") ?: ""
+            nombreApellido = d.getString("nombreApellido") ?: "",
+            celular = d.getString("celular") ?: ""
         )
     }
 }

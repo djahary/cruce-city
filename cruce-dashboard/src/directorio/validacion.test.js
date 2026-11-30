@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  LARGO_MAX, normalizarCelular, validarTexto, validarCelular, validarAutoridad, validarLider,
+  LARGO_MAX, normalizarCelular, validarTexto, validarCelular, validarCelularOpcional, validarAutoridad, validarLider,
 } from './validacion.js';
 
 test('texto: acepta y recorta espacios sobrantes', () => {
@@ -59,11 +59,41 @@ test('celular: vacío, 8 y 10 dígitos, no empieza por 9, letras y signos se rec
   assert.match(validarCelular('９８７６５４３２１').error, /solo números/, 'dígitos de ancho completo no valen');
 });
 
-test('autoridad: devuelve solo los campos del contrato, ya normalizados', () => {
-  const r = validarAutoridad({ cargo: ' Alcalde ', nombreApellido: ' Juan Pérez ', extra: 'x', celular: '987654321' });
+test('autoridad: devuelve solo los campos del contrato, ya normalizados (el celular es opcional)', () => {
+  const r = validarAutoridad({ cargo: ' Alcalde ', nombreApellido: ' Juan Pérez ', extra: 'x' });
   assert.equal(r.ok, true);
   assert.deepEqual(r.valores, { cargo: 'Alcalde', nombreApellido: 'Juan Pérez' });
+  assert.equal('celular' in r.valores, false, 'sin celular no hay campo (nunca "")');
   assert.deepEqual(r.errores, {});
+});
+
+test('autoridad con celular (decisión 0033): se normaliza y se incluye', () => {
+  const r = validarAutoridad({ cargo: 'Alcalde', nombreApellido: 'Juan Pérez', celular: ' 987 654-321 ', extra: 'x' });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.valores, { cargo: 'Alcalde', nombreApellido: 'Juan Pérez', celular: '987654321' });
+});
+
+test('autoridad: celular vacío, solo espacios o guiones = sin campo; undefined y null también', () => {
+  for (const v of ['', '   ', ' - ', undefined, null]) {
+    const r = validarAutoridad({ cargo: 'Alcalde', nombreApellido: 'Juan Pérez', celular: v });
+    assert.equal(r.ok, true, JSON.stringify(v));
+    assert.equal('celular' in r.valores, false, JSON.stringify(v));
+  }
+});
+
+test('autoridad: celular mal escrito se rechaza con la misma regla de los líderes (8 dígitos, no empieza con 9, letras)', () => {
+  for (const [v, patron] of [['98765432', /9 números/], ['9876543210', /9 números/], ['887654321', /empezar con 9/], ['98765432a', /solo números/], ['+51987654321', /solo números/]]) {
+    const r = validarAutoridad({ cargo: 'Alcalde', nombreApellido: 'Juan Pérez', celular: v });
+    assert.equal(r.ok, false, v);
+    assert.match(r.errores.celular, patron, v);
+    assert.deepEqual(Object.keys(r.errores), ['celular']);
+  }
+});
+
+test('validarCelularOpcional: vacío = ok sin valor; con texto delega en validarCelular', () => {
+  assert.deepEqual(validarCelularOpcional(''), { ok: true, valor: undefined });
+  assert.deepEqual(validarCelularOpcional('987654321'), { ok: true, valor: '987654321' });
+  assert.equal(validarCelularOpcional('12').ok, false);
 });
 
 test('autoridad: un error por campo', () => {

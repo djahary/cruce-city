@@ -31,12 +31,19 @@ class ImagenesUploader(private val contexto: Context, private val db: FirebaseFi
         object SinConfirmar : Resultado2()
     }
 
-    private suspend fun miniatura(uri: Uri, lado: Int): String? = withContext(Dispatchers.IO) {
-        ImageHelper.uriToBase64(contexto, uri, ladoMayor = lado, tope = Imagenes.MINIATURA_MAX_CHARS, soloReducir = true)
+    /** Miniatura de listas y tarjetas (`mini`): 480 px, calidad 75, ≤ 60 000 caracteres (decisión 0032). */
+    private suspend fun miniatura(uri: Uri): String? = withContext(Dispatchers.IO) {
+        ImageHelper.uriToBase64(contexto, uri, EscaleraCompresion.MINIATURA)
     }
 
+    /** Avatar de la cabecera del perfil: 320 px, calidad 80, ≤ 40 000 caracteres (decisión 0032). */
+    private suspend fun avatar(uri: Uri): String? = withContext(Dispatchers.IO) {
+        ImageHelper.uriToBase64(contexto, uri, EscaleraCompresion.AVATAR)
+    }
+
+    /** Foto completa del detalle: 1080 → 960 → 800 px, calidad 80 → 50, ≤ 300 000 caracteres (decisión 0032). */
     private suspend fun completa(uri: Uri): String? = withContext(Dispatchers.IO) {
-        ImageHelper.uriToBase64(contexto, uri, ladoMayor = 600, tope = Imagenes.COMPLETA_MAX_CHARS, soloReducir = true)
+        ImageHelper.uriToBase64(contexto, uri, EscaleraCompresion.COMPLETA)
     }
 
     private fun aResultado(r: Resultado, escribir: (Resultado.Ok) -> Unit): Resultado2? = when (r) {
@@ -45,9 +52,9 @@ class ImagenesUploader(private val contexto: Context, private val db: FirebaseFi
         Resultado.SinImagen -> Resultado2.SinFoto
     }
 
-    /** Avatar (miniatura ~96 px) y foto grande de `users/{uid}`; la versión va en el mismo lote. */
+    /** Avatar (320 px) y foto grande de `users/{uid}`; la versión va en el mismo lote. */
     suspend fun subirAvatar(uid: String, uri: Uri): Resultado2 {
-        val avatar = miniatura(uri, LADO_AVATAR) ?: return Resultado2.NoCabe("avatar")
+        val avatar = avatar(uri) ?: return Resultado2.NoCabe("avatar")
         val perfil = completa(uri) ?: return Resultado2.NoCabe("perfil")
         val plan = PlanImagenes.usuario(avatar, perfil)
         return escribir(db.collection("users").document(uid), plan)
@@ -82,7 +89,7 @@ class ImagenesUploader(private val contexto: Context, private val db: FirebaseFi
 
     private suspend fun planDeDocumento(uris: List<Uri>, maximo: Int, anteriores: Int): Resultado.Ok? {
         if (uris.isEmpty()) return null
-        val mini = miniatura(uris.first(), LADO_MINI) ?: return null
+        val mini = miniatura(uris.first()) ?: return null
         val completas = uris.take(maximo).map { completa(it) ?: return null }
         return PlanImagenes.documento(mini, completas, maximo, anteriores) as? Resultado.Ok
     }
@@ -108,8 +115,9 @@ class ImagenesUploader(private val contexto: Context, private val db: FirebaseFi
         }
 
     companion object {
-        const val LADO_AVATAR = 96
-        const val LADO_MINI = 200
+        const val LADO_AVATAR = 320
+        const val LADO_MINI = 480
+        const val LADO_COMPLETA = 1080
         private const val TIEMPO_MS = 30_000L
     }
 }

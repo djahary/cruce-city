@@ -65,8 +65,8 @@ class ImagenesTest {
     }
 
     // ---------- contrato ----------
-    @Test fun topesDelContrato15000LaMiniaturaY300000LaCompleta() {
-        assertEquals(15_000, ContratoImagenes.TOPE_MINIATURA)
+    @Test fun topesDelContrato60000LaMiniaturaY300000LaCompleta() {
+        assertEquals(60_000, ContratoImagenes.TOPE_MINIATURA)
         assertEquals(300_000, ContratoImagenes.TOPE_COMPLETA)
         assertEquals(500, ContratoImagenes.TOPE_URL)
     }
@@ -139,9 +139,9 @@ class ImagenesTest {
         assertEquals(listOf("mini"), cero.subdocumentos.map { it.id })
     }
 
-    @Test fun planTopes15000y15001Y300000y300001YMaximoPorTipo() {
-        assertTrue(PlanImagenes.planDeEscritura("noticias", "A".repeat(15_000)).ok)
-        assertFalse(PlanImagenes.planDeEscritura("noticias", "A".repeat(15_001)).ok)
+    @Test fun planTopes60000y60001Y300000y300001YMaximoPorTipo() {
+        assertTrue(PlanImagenes.planDeEscritura("noticias", "A".repeat(60_000)).ok)
+        assertFalse(PlanImagenes.planDeEscritura("noticias", "A".repeat(60_001)).ok)
         assertTrue(PlanImagenes.planDeEscritura("noticias", mini, listOf("A".repeat(300_000))).ok)
         assertFalse(PlanImagenes.planDeEscritura("noticias", mini, listOf("A".repeat(300_001))).ok)
         assertFalse("noticias admite 1", PlanImagenes.planDeEscritura("noticias", mini, listOf(completa, completa)).ok)
@@ -226,7 +226,9 @@ class ImagenesTest {
         assumeTrue("no está firestore.rules en este equipo; no verificado", f != null)
         val reglas = f!!.readText()
         assumeTrue("estas reglas todavía no traen la 022 (paso A sin aplicar); no verificado", reglas.contains("imagenesVersion"))
-        assertNotNull(Regex("15000").find(reglas))
+        // decisión 0032: mini 60000 y avatar 40000; con las reglas de antes (15000) esta prueba se omite
+        assumeTrue("estas reglas todavía son las de antes de la 0032; no verificado", reglas.contains("60000"))
+        assertNotNull(Regex("60000").find(reglas))
         assertNotNull(Regex("300000").find(reglas))
         assertNotNull("patrón de versión de 16 hex", Regex("\\[0-9a-f\\]\\{16\\}").find(reglas))
     }

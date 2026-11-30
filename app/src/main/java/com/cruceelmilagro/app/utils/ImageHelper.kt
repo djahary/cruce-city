@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import com.cruceelmilagro.app.data.imagenes.EscaleraCompresion
 import android.util.Base64
 import android.widget.ImageView
 import com.bumptech.glide.Glide
@@ -153,6 +154,42 @@ object ImageHelper {
 
             val scaledBitmap = Bitmap.createScaledBitmap(originalBitmap, newWidth, newHeight, true)
             codificarConTope(scaledBitmap, tope)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    /**
+     * Convierte una Uri en base64 con una [EscaleraCompresion] (decisión 0032): empieza por su lado y su calidad de diseño y solo baja si no
+     * cabe en su tope (primero la calidad, después el lado). Nunca agranda. Conserva el aspecto. `null` si ni en el último escalón cabe.
+     */
+    fun uriToBase64(context: Context, uri: Uri, escalera: EscaleraCompresion): String? {
+        return try {
+            val inputStream: InputStream? = context.contentResolver.openInputStream(uri)
+            val original = BitmapFactory.decodeStream(inputStream)
+            inputStream?.close()
+            if (original == null) return null
+
+            val ladoOriginal = maxOf(original.width, original.height)
+            var bitmap = original
+            var ladoActual = ladoOriginal
+            for ((lado, calidad) in escalera.intentos(ladoOriginal)) {
+                if (lado != ladoActual) {
+                    val ratio = lado.toFloat() / ladoOriginal
+                    val nuevo = Bitmap.createScaledBitmap(
+                        original, (original.width * ratio).toInt().coerceAtLeast(1), (original.height * ratio).toInt().coerceAtLeast(1), true
+                    )
+                    if (bitmap !== original) bitmap.recycle()
+                    bitmap = nuevo
+                    ladoActual = lado
+                }
+                val salida = ByteArrayOutputStream()
+                bitmap.compress(Bitmap.CompressFormat.JPEG, calidad, salida)
+                val base64 = Base64.encodeToString(salida.toByteArray(), Base64.NO_WRAP)
+                if (base64.length <= escalera.tope) return base64
+            }
+            null
         } catch (e: Exception) {
             e.printStackTrace()
             null

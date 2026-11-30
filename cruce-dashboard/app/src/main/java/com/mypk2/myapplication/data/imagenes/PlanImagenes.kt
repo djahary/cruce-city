@@ -33,7 +33,7 @@ object PlanImagenes {
 
     private fun error(e: String) = Plan(false, listOf(e))
 
-    /** Plan de escritura de un documento de `tipo`: `mini` (base64 sin prefijo, ≤ 15 000) y `completas` (0 a max, ≤ 300 000 cada una). */
+    /** Plan de escritura de un documento de `tipo`: `mini` (base64 sin prefijo, ≤ 60 000) y `completas` (0 a max, ≤ 300 000 cada una). */
     fun planDeEscritura(tipo: String, mini: String?, completas: List<String> = emptyList()): Plan {
         val t = TIPOS[tipo] ?: return error("Este tipo de documento no admite imágenes.")
         if (!esBase64(mini)) return error("No se pudo preparar la miniatura de la foto.")

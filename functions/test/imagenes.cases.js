@@ -1,7 +1,7 @@
 // Casos de reglas de las IMÁGENES FUERA DEL DOCUMENTO PRINCIPAL (spec 022, decisiones 0024 y 0025). Los consume functions/test/firestore.rules.test.js.
 // Formato: [grupo, descripción, quién, operación, ruta, datos, 'ok' | 'no', datosExtra]
 // Contrato: sdd/specs/022-miniaturas-y-salida-de-datos/plan-seguridad.md
-//   {col}/{id}/imagenes/{imgId} = {version, data}; version = 16 hex igual a la del principal TRAS el lote; miniatura (avatar | mini) <= 15 000,
+//   {col}/{id}/imagenes/{imgId} = {version, data}; version = 16 hex igual a la del principal TRAS el lote; miniatura: avatar <= 40 000 y mini <= 60 000 (decisión 0032; antes 15 000),
 //   completa (perfil | 1..3) <= 300 000; el principal solo cambia de versión si el mismo lote deja escrita su miniatura con esa versión.
 const { firestore } = require('firebase/compat/app');
 
@@ -45,6 +45,7 @@ for (const [col, campo, mini, fulls, dueno, otro] of PADRES) {
   const conV = (v = H1, extra = {}) => ({ [padre]: { ...doc, ...par(v, fulls.length) }, ...extra });
   const conMini = (v = H1, n = 0) => ({ [padre]: { ...doc, ...par(v, n) }, [sub(mini)]: IMG(v) });
   const g = `${G} · ${col}`;
+  const TOPE = col === 'users' ? 40000 : 60000; // tope de la miniatura de esta colección (decisión 0032)
   const solo = col === 'noticias' || col === 'promociones' || col === 'publicidad' || col === 'obras'; // las escribe solo el admin
   const ex = col === 'productos' ? OTRO_VEND : {};
   const full = fulls[0];
@@ -71,8 +72,11 @@ for (const [col, campo, mini, fulls, dueno, otro] of PADRES) {
       [g, `Versión ${n} NO`, dueno, 'tx', padre, [[padre, par(v), 'update'], [sub(mini), IMG(v)]], 'no', ex])),
     [g, 'Versión que no es texto NO', dueno, 'tx', padre, [[padre, par(1234567890123456), 'update'], [sub(mini), IMG(1234567890123456)]], 'no', ex],
     // ---- Topes ----
-    [g, 'Miniatura de 15 000 caracteres vale', dueno, 'set', sub(mini), IMG(H1, T(15000)), 'ok', { ...conV(), ...ex }],
-    [g, 'Miniatura de 15 001 caracteres NO', dueno, 'set', sub(mini), IMG(H1, T(15001)), 'no', { ...conV(), ...ex }],
+    [g, `Miniatura de ${TOPE} caracteres (el tope) vale`, dueno, 'set', sub(mini), IMG(H1, T(TOPE)), 'ok', { ...conV(), ...ex }],
+    [g, `Miniatura de ${TOPE + 1} caracteres (tope + 1) NO`, dueno, 'set', sub(mini), IMG(H1, T(TOPE + 1)), 'no', { ...conV(), ...ex }],
+    [g, 'Miniatura de 15 001 caracteres vale ahora (el tope viejo ya no rige)', dueno, 'set', sub(mini), IMG(H1, T(15001)), 'ok', { ...conV(), ...ex }],
+    [g, 'La miniatura viaja en un lote con el principal en el tope', dueno, 'tx', padre, [[padre, par(H1, 0), 'update'], [sub(mini), IMG(H1, T(TOPE))]], 'ok', ex],
+    [g, 'La miniatura en un lote con el principal en tope + 1 NO (se rechaza TODO el lote)', dueno, 'tx', padre, [[padre, par(H1, 0), 'update'], [sub(mini), IMG(H1, T(TOPE + 1))]], 'no', ex],
     [g, 'Imagen completa de 300 000 caracteres vale', dueno, 'set', sub(full), IMG(H1, T(300000)), 'ok', { ...conMini(H1, fulls.length), ...ex }],
     [g, 'Imagen completa de 300 001 caracteres NO', dueno, 'set', sub(full), IMG(H1, T(300001)), 'no', { ...conMini(H1, fulls.length), ...ex }],
     [g, 'Imagen sin contenido (data vacío) NO', dueno, 'set', sub(mini), IMG(H1, ''), 'no', { ...conV(), ...ex }],

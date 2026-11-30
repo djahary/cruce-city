@@ -209,7 +209,8 @@ class ProductoDetalleFragment : Fragment() {
             try {
                 // Fetch real product details from Firestore!
                 val doc = firestore.collection("productos").document(idProducto).get().await()
-                val prod = doc.toObject(Producto::class.java)
+                // `fromDocument`, no `toObject`: la versión y el número de fotos van con @Exclude y solo `fromDocument` las lee (sin ellas el detalle no pinta ninguna foto)
+                val prod = Producto.fromDocument(doc)
                 
                 if (prod != null) {
                     currentProductName = prod.nombre

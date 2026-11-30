@@ -208,7 +208,7 @@ async function main() {
 
   // ---- Imágenes fuera del documento principal (spec 022, decisión 0024) ----
   // El principal lleva solo la versión (los 16 primeros caracteres hexadecimales del SHA-256 de la imagen) y cada imagen vive en
-  // {col}/{id}/imagenes/{imgId} = {version, data}. Miniaturas (avatar, mini) ≤ 15 000 caracteres; completas (perfil, 1..3) ≤ 300 000.
+  // {col}/{id}/imagenes/{imgId} = {version, data}. Miniaturas: avatar ≤ 40 000 y mini ≤ 60 000 caracteres (decisión 0032; la semilla usa cadenas mucho menores); completas (perfil, 1..3) ≤ 300 000.
   // Todas usan FOTO_DEMO (~8 000 caracteres, de prueba).
   if (NUEVA) {
   const versionDe = (b64) => require('crypto').createHash('sha256').update(b64).digest('hex').slice(0, 16);

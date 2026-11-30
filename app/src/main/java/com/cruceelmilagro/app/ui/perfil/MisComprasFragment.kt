@@ -196,7 +196,7 @@ class MisComprasFragment : Fragment() {
                     // Spec 023: si la tienda venció las reglas niegan la lectura de ese producto: se omite, no es un error de la lista
                     try {
                         val doc = db.collection("productos").document(id).get().await()
-                        if (doc.exists()) doc.toObject(Producto::class.java)?.let { resolved.add(it) }
+                        if (doc.exists()) Producto.fromDocument(doc)?.let { resolved.add(it) }
                     } catch (e: com.google.firebase.firestore.FirebaseFirestoreException) {
                         if (e.code != com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED) throw e
                     }

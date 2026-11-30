@@ -21,8 +21,9 @@ const SECCIONES = {
     campos: [
       { campo: 'cargo', etiqueta: 'Cargo', ayuda: 'Ej.: Teniente Gobernador' },
       { campo: 'nombreApellido', etiqueta: 'Nombre y apellido', ayuda: 'Ej.: Juan Pérez Rojas' },
+      { campo: 'celular', etiqueta: 'Celular (opcional)', ayuda: 'Si lo dejas vacío, la app no muestra número. 9 números y empieza con 9. Ej.: 987654321', tipo: 'tel', modo: 'numeric', largo: 20, opcional: true },
     ],
-    columnas: [{ campo: 'cargo', titulo: 'Cargo' }, { campo: 'nombreApellido', titulo: 'Nombre y apellido' }],
+    columnas: [{ campo: 'cargo', titulo: 'Cargo' }, { campo: 'nombreApellido', titulo: 'Nombre y apellido' }, { campo: 'celular', titulo: 'Celular', opcional: true }],
     validar: validarAutoridad,
     orden: (a, b) => ORDEN.compare(a.cargo, b.cargo) || porNombre(a, b),
     quien: (it) => it.nombreApellido || it.cargo || 'esta autoridad',
@@ -108,7 +109,7 @@ const FormularioContacto = ({ clave, item, onCerrar }) => {
       }
     >
       <form id="form-directorio" ref={formRef} onSubmit={enviar} noValidate>
-        <p className="cell-muted modal-lead">Todos los campos son obligatorios.</p>
+        <p className="cell-muted modal-lead">{seccion.campos.some((c) => c.opcional) ? 'Todos los campos son obligatorios, menos el celular.' : 'Todos los campos son obligatorios.'}</p>
         {seccion.campos.map(({ campo, etiqueta, ayuda, tipo = 'text', modo, largo = 80 }) => (
           <Field key={campo} label={etiqueta} hint={ayuda} error={errores[campo]}>
             <input
@@ -270,7 +271,7 @@ const Directorio = () => {
                 <tr key={item.id}>
                   {seccion.columnas.map((col, i) => (
                     <td key={col.campo} className={i === 0 ? 'cell-strong' : undefined}>
-                      {item[col.campo] || <span className="cell-muted">Sin dato</span>}
+                      {item[col.campo] || <span className="cell-muted">{col.opcional ? 'Sin celular' : 'Sin dato'}</span>}
                     </td>
                   ))}
                   <td>

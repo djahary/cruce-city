@@ -58,6 +58,7 @@ import androidx.compose.material3.AlertDialog
 import com.mypk2.myapplication.data.membresia.MembresiaOperaciones
 import com.mypk2.myapplication.data.membresia.RolMembresia
 import com.mypk2.myapplication.ui.components.PrimaryButton
+import com.mypk2.myapplication.data.ChoferesActivos
 import com.mypk2.myapplication.data.DocumentosChofer
 import com.mypk2.myapplication.data.PrivadoRepo
 import com.mypk2.myapplication.data.auditoria.ResultadoAccion
@@ -102,7 +103,8 @@ fun ITaxiScreen() {
         val r1 = db.collection("choferes_activos").addSnapshotListener { snap, _ ->
             if (snap != null) {
                 choferes.clear()
-                choferes.addAll(snap.documents.map { ChoferActivo.from(it) }.filter { it.online })
+                // Sin uid repetido: la LazyColumn usa el uid como clave y una repetida cierra la app (ChoferesActivos.unicos).
+                choferes.addAll(ChoferesActivos.unicos(snap.documents.map { ChoferActivo.from(it) }.filter { it.online }))
             }
         }
         val r2 = db.collection("viajes").addSnapshotListener { snap, _ ->

@@ -52,8 +52,8 @@ test('esVersionValida: 16 hex en minúsculas', () => {
 });
 
 // ───────── contrato ─────────
-test('topes del contrato: 15 000 la miniatura y 300 000 la completa', () => {
-  assert.equal(TOPE_MINIATURA, 15000);
+test('topes del contrato (decisión 0032): 60 000 la miniatura y 300 000 la completa', () => {
+  assert.equal(TOPE_MINIATURA, 60000);
   assert.equal(TOPE_COMPLETA, 300000);
 });
 
@@ -118,9 +118,10 @@ test('planDeEscritura: producto con tres completas, y solo miniatura (numImagene
   assert.deepEqual(cero.subdocumentos.map((s) => s.id), ['mini']);
 });
 
-test('planDeEscritura: topes (15 000 / 15 001 y 300 000 / 300 001) y máximo por tipo', async () => {
-  assert.equal((await planDeEscritura('noticias', { mini: 'A'.repeat(15000) })).ok, true);
-  assert.equal((await planDeEscritura('noticias', { mini: 'A'.repeat(15001) })).ok, false);
+test('planDeEscritura: topes (60 000 / 60 001 y 300 000 / 300 001) y máximo por tipo', async () => {
+  assert.equal((await planDeEscritura('noticias', { mini: 'A'.repeat(60000) })).ok, true);
+  assert.equal((await planDeEscritura('noticias', { mini: 'A'.repeat(60001) })).ok, false);
+  assert.equal((await planDeEscritura('noticias', { mini: 'A'.repeat(15001) })).ok, true, 'ya no es el tope viejo');
   assert.equal((await planDeEscritura('noticias', { mini: MINI, completas: ['A'.repeat(300000)] })).ok, true);
   assert.equal((await planDeEscritura('noticias', { mini: MINI, completas: ['A'.repeat(300001)] })).ok, false);
   assert.equal((await planDeEscritura('noticias', { mini: MINI, completas: [COMPLETA, COMPLETA] })).ok, false, 'noticias admite 1');
@@ -225,11 +226,11 @@ test('caché: guarda, devuelve, descarta la menos usada y no persiste nada', () 
 });
 
 // ───────── paridad con las reglas candidatas (solo lectura; se omite visiblemente si no están) ─────────
-const CANDIDATA = fileURLToPath(new URL('../../../sdd/specs/026-registro-con-google/firestore.rules.candidata', import.meta.url));
-test('topes, versión y tipos coinciden con las reglas candidatas', { skip: existsSync(CANDIDATA) ? false : 'no está firestore.rules.candidata en este equipo; no verificado' }, () => {
+const CANDIDATA = fileURLToPath(new URL('../../../firestore.rules', import.meta.url)); // el archivo vivo (la candidata de la 026 ya es histórico: decisión 0032)
+test('topes, versión y tipos coinciden con firestore.rules', { skip: existsSync(CANDIDATA) ? false : 'no está firestore.rules en este equipo; no verificado' }, () => {
   const reglas = readFileSync(CANDIDATA, 'utf8');
   assert.match(reglas, /d\.data\.size\(\) <= tope/);
-  assert.match(reglas, /imgId == 'mini' \? 15000 : 300000/);
+  assert.match(reglas, /imgId == 'mini' \? 60000 : 300000/);
   assert.match(reglas, /imagenesVersion/);
   assert.match(reglas, /numImagenes/);
   assert.match(reglas, /d\.keys\(\)\.hasOnly\(\['version', 'data'\]\)/);

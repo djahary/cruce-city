@@ -34,10 +34,10 @@ object PlanImagenes {
 
     private fun sub(version: String, data: String) = mapOf("version" to version, "data" to data)
 
-    /** Avatar del vecino: `avatar` (miniatura ≤ 15 000, obligatoria) y `perfil` (completa ≤ 300 000, opcional). Versión = `avatar|perfil`. */
+    /** Avatar del vecino: `avatar` (miniatura ≤ 40 000, obligatoria) y `perfil` (completa ≤ 300 000, opcional). Versión = `avatar|perfil`. */
     fun usuario(avatar: String, perfil: String?): Resultado {
         if (avatar.isEmpty()) return Resultado.SinImagen
-        if (avatar.length > Imagenes.MINIATURA_MAX_CHARS) return Resultado.ExcedeTope("avatar")
+        if (avatar.length > Imagenes.AVATAR_MAX_CHARS) return Resultado.ExcedeTope("avatar")
         if (perfil != null && perfil.length > Imagenes.COMPLETA_MAX_CHARS) return Resultado.ExcedeTope("perfil")
         val v = if (perfil == null) VersionImagen.de(avatar) else VersionImagen.de(avatar, perfil)
         val subs = linkedMapOf("avatar" to sub(v, avatar))
@@ -55,7 +55,7 @@ object PlanImagenes {
     }
 
     /**
-     * Productos, publicaciones, noticias, obras, promociones y anuncios: `mini` (≤ 15 000) y de 1 a [maximo] completas (≤ 300 000 cada una).
+     * Productos, publicaciones, noticias, obras, promociones y anuncios: `mini` (≤ 60 000) y de 1 a [maximo] completas (≤ 300 000 cada una).
      * Versión = `mini|1|…|n`. `numImagenes` = cuántas completas hay. [anteriores] = cuántas había antes: las que sobren se borran en el mismo lote.
      */
     fun documento(mini: String, completas: List<String>, maximo: Int, anteriores: Int = 0): Resultado {

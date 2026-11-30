@@ -48,6 +48,14 @@ class ImagenYConfigTest {
         assertNull(ImagenTope.elegir(TOPE_IMAGEN) { _, _ -> TOPE_IMAGEN + 1 })
     }
 
+    @Test fun laMiniaturaEmpiezaEnCalidad75ConTopeDe60000() {
+        val m = com.mypk2.myapplication.data.imagenes.Miniatura
+        assertEquals(480, m.LADO)
+        assertEquals(60_000, com.mypk2.myapplication.data.imagenes.ContratoImagenes.TOPE_MINIATURA)
+        assertEquals(75, ImagenTope.elegir(60_000, m.CALIDADES) { _, _ -> 60_000 }!!.calidad)
+        assertNull(ImagenTope.elegir(60_000, m.CALIDADES) { _, _ -> 60_001 })
+    }
+
     @Test fun ningunaCombinacionCabeDaNulo() {
         var intentos = 0
         assertNull(ImagenTope.elegir(1000) { _, _ -> intentos++; 5_000 })

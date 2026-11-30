@@ -151,12 +151,12 @@ fun DirectorioScreen() {
                         onReintentar = { intento++ },
                     ) { a: Autoridad ->
                         val quien = a.nombreApellido.ifBlank { a.cargo }
-                        ContactoCard(titulo = a.cargo, subtitulo = a.nombreApellido, dato = null) {
+                        ContactoCard(titulo = a.cargo, subtitulo = a.nombreApellido, dato = a.celular.takeIf { it.isNotBlank() }?.let(::formatoCelular)) {
                             AccionesContacto(
                                 quien = quien,
                                 onEditar = {
                                     errorServidor = null
-                                    formulario = FormularioContacto(false, a.id, a.cargo, a.nombreApellido, "")
+                                    formulario = FormularioContacto(false, a.id, a.cargo, a.nombreApellido, a.celular)
                                 },
                                 onEliminar = { errorServidor = null; eliminacion = Eliminacion(false, a.id, quien) }
                             )
@@ -199,8 +199,8 @@ fun DirectorioScreen() {
                     val r = when {
                         f.esLider && f.id == null -> DirectorioRepo.crearLider(primero, nombre, celular)
                         f.esLider -> DirectorioRepo.actualizarLider(f.id!!, primero, nombre, celular)
-                        f.id == null -> DirectorioRepo.crearAutoridad(primero, nombre)
-                        else -> DirectorioRepo.actualizarAutoridad(f.id, primero, nombre)
+                        f.id == null -> DirectorioRepo.crearAutoridad(primero, nombre, celular)
+                        else -> DirectorioRepo.actualizarAutoridad(f.id, primero, nombre, celular)
                     }
                     ocupado = false
                     val exito = if (f.id == null) "Contacto guardado" else "Cambios guardados"
@@ -362,7 +362,7 @@ private fun FormularioDirectorio(
 
     val errPrimero = DirectorioValidacion.validarNombre(primero, if (form.esLider) "la calle" else "el cargo")
     val errNombre = DirectorioValidacion.validarNombre(nombre, "el nombre y apellido")
-    val errCelular = if (form.esLider) DirectorioValidacion.validarCelular(celular) else null
+    val errCelular = if (form.esLider) DirectorioValidacion.validarCelular(celular) else DirectorioValidacion.validarCelularOpcional(celular)
 
     fun guardar() {
         intentoGuardar = true
@@ -390,17 +390,15 @@ private fun FormularioDirectorio(
                 CampoDirectorio(
                     valor = nombre, onCambio = { nombre = it }, etiqueta = "Nombre y apellido",
                     error = errNombre.takeIf { intentoGuardar }, enabled = !guardando,
-                    teclado = if (form.esLider) siguiente else siguiente.copy(imeAction = ImeAction.Done),
+                    teclado = siguiente
+                )
+                CampoDirectorio(
+                    valor = celular, onCambio = { celular = it },
+                    etiqueta = if (form.esLider) "Celular (9 dígitos)" else "Celular (opcional, 9 dígitos)",
+                    error = errCelular.takeIf { intentoGuardar }, enabled = !guardando,
+                    teclado = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
                     acciones = KeyboardActions(onDone = { guardar() })
                 )
-                if (form.esLider) {
-                    CampoDirectorio(
-                        valor = celular, onCambio = { celular = it }, etiqueta = "Celular (9 dígitos)",
-                        error = errCelular.takeIf { intentoGuardar }, enabled = !guardando,
-                        teclado = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
-                        acciones = KeyboardActions(onDone = { guardar() })
-                    )
-                }
                 if (errorServidor != null) MensajeDeError(errorServidor)
             }
         },

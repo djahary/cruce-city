@@ -466,7 +466,7 @@ class PerfilTiendaFragment : Fragment() {
                     if (limite != null) baseQuery.whereGreaterThan("vendedorVenceEl", limite) else baseQuery
                 }
 
-                val products = prodsSnap.toObjects(Producto::class.java)
+                val products = prodsSnap.documents.mapNotNull { Producto.fromDocument(it) }   // `fromDocument`: lee la versión y el número de fotos (van con @Exclude)
                 binding.pbLoading.visibility = View.GONE
 
                 if (products.isEmpty()) {

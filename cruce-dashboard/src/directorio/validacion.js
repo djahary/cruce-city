@@ -1,6 +1,7 @@
 // Validación del Directorio (spec 018). Misma tabla que el admin móvil (plan-admin-movil.md §2, decisión 0012):
 //   cargo, calle, nombreApellido → obligatorio, sin espacios sobrantes (trim), 2–80 caracteres
-//   celular                      → obligatorio, 9 dígitos y empieza por 9 (celular de Perú)
+//   celular (líder)              → obligatorio, 9 dígitos y empieza por 9 (celular de Perú)
+//   celular (autoridad)          → OPCIONAL (decisión 0033): vacío = sin campo (no se guarda ""); si se escribe, la misma regla de 9 dígitos con 9
 // Se normaliza ANTES de guardar: trim en los textos; sin espacios ni guiones en el celular.
 // Módulo puro: sin React ni Firebase, para poder probarlo con `npm test`.
 
@@ -29,22 +30,26 @@ export const validarCelular = (valor) => {
   return { ok: true, valor: limpio };
 };
 
+/** Celular opcional (autoridades): vacío → `{ ok: true, valor: undefined }` (sin campo); si hay algo, debe cumplir `validarCelular`. */
+export const validarCelularOpcional = (valor) => (normalizarCelular(valor) === '' ? { ok: true, valor: undefined } : validarCelular(valor));
+
 // Une los resultados de cada campo: { ok, valores (solo los campos del contrato, normalizados), errores }.
 const unir = (resultados) => {
   const valores = {};
   const errores = {};
   for (const [campo, r] of Object.entries(resultados)) {
-    if (r.ok) valores[campo] = r.valor;
+    if (r.ok) { if (r.valor !== undefined) valores[campo] = r.valor; }
     else errores[campo] = r.error;
   }
   return { ok: Object.keys(errores).length === 0, valores, errores };
 };
 
-/** autoridades/{id} → { cargo, nombreApellido } */
+/** autoridades/{id} → { cargo, nombreApellido } y, solo si se escribió, { celular } (opcional, decisión 0033) */
 export const validarAutoridad = (datos) =>
   unir({
     cargo: validarTexto(datos?.cargo, 'el cargo'),
     nombreApellido: validarTexto(datos?.nombreApellido, 'el nombre y apellido'),
+    celular: validarCelularOpcional(datos?.celular),
   });
 
 /** lideres/{id} → { calle, nombreApellido, celular } */

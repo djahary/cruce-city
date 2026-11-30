@@ -31,9 +31,9 @@ object ImagenTope {
      * La primera combinación (tamaño de mayor a menor y, dentro de cada tamaño, calidad de mayor a menor) cuyo largo en base64
      * es ≤ `tope`; nulo si ninguna cabe. `largo(escala, calidad)` comprime de verdad y devuelve los caracteres resultantes.
      */
-    fun elegir(tope: Int, largo: (escala: Float, calidad: Int) -> Int): Eleccion? {
-        for (escala in ESCALAS) {
-            for (calidad in CALIDADES) {
+    fun elegir(tope: Int, calidades: IntArray = CALIDADES, escalas: FloatArray = ESCALAS, largo: (escala: Float, calidad: Int) -> Int): Eleccion? {
+        for (escala in escalas) {
+            for (calidad in calidades) {
                 val n = largo(escala, calidad)
                 if (n <= tope) return Eleccion(escala, calidad, n)
             }
@@ -56,10 +56,10 @@ object ImagenTope {
     }
 
     /** Comprime con JPEG hasta que el base64 (sin prefijo) mida ≤ `tope` caracteres, o devuelve [Resultado.NoCabe]. */
-    fun comprimirHastaTope(bitmap: Bitmap, tope: Int = TOPE_IMAGEN): Resultado {
+    fun comprimirHastaTope(bitmap: Bitmap, tope: Int = TOPE_IMAGEN, calidades: IntArray = CALIDADES): Resultado {
         val base = limitado(bitmap)
         var ultimo: ByteArray? = null
-        val e = elegir(tope) { escala, calidad ->
+        val e = elegir(tope, calidades) { escala, calidad ->
             val b = if (escala == 1f) base else Bitmap.createScaledBitmap(
                 base, (base.width * escala).toInt().coerceAtLeast(1), (base.height * escala).toInt().coerceAtLeast(1), true
             )

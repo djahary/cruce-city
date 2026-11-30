@@ -2,6 +2,7 @@ package com.mypk2.myapplication.data
 
 import android.util.Log
 import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.MetadataChanges
@@ -83,24 +84,16 @@ object DirectorioRepo {
         }
 
     // ---------- Autoridades ----------
-    suspend fun crearAutoridad(cargo: String, nombreApellido: String): ResultadoEscritura =
-        escribir {
-            db.collection(COL_AUTORIDADES).add(
-                mapOf(
-                    "cargo" to DirectorioValidacion.normalizarTexto(cargo),
-                    "nombreApellido" to DirectorioValidacion.normalizarTexto(nombreApellido)
-                )
-            )
-        }
+    /** Crea una autoridad; `celular` es opcional (decisión 0033): vacío = el documento no lleva el campo. */
+    suspend fun crearAutoridad(cargo: String, nombreApellido: String, celular: String = ""): ResultadoEscritura =
+        escribir { db.collection(COL_AUTORIDADES).add(DirectorioValidacion.datosAutoridad(cargo, nombreApellido, celular)) }
 
-    suspend fun actualizarAutoridad(id: String, cargo: String, nombreApellido: String): ResultadoEscritura =
+    /** Actualiza una autoridad; con `celular` vacío QUITA el campo (`FieldValue.delete()`), nunca guarda "". */
+    suspend fun actualizarAutoridad(id: String, cargo: String, nombreApellido: String, celular: String = ""): ResultadoEscritura =
         escribir {
-            db.collection(COL_AUTORIDADES).document(id).update(
-                mapOf(
-                    "cargo" to DirectorioValidacion.normalizarTexto(cargo),
-                    "nombreApellido" to DirectorioValidacion.normalizarTexto(nombreApellido)
-                )
-            )
+            val datos: MutableMap<String, Any> = DirectorioValidacion.datosAutoridad(cargo, nombreApellido, celular).toMutableMap()
+            if ("celular" !in datos) datos["celular"] = FieldValue.delete()
+            db.collection(COL_AUTORIDADES).document(id).update(datos)
         }
 
     suspend fun eliminarAutoridad(id: String): ResultadoEscritura =

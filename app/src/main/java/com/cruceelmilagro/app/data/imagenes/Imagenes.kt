@@ -30,8 +30,12 @@ data class ImagenRemota(val ruta: String, val version: String) {
 }
 
 object Imagenes {
-    /** Miniaturas (`avatar`, `mini`): ≤ 15 000 caracteres; completas (`perfil`, `1`…`3`, `portada`, `chofer`): ≤ 300 000. */
-    const val MINIATURA_MAX_CHARS = 15_000
+    /**
+     * Decisión 0032 (fotos más nítidas): `mini` ≤ 60 000 caracteres, `avatar` ≤ 40 000; completas (`perfil`, `1`…`3`, `portada`, `chofer`): ≤ 300 000.
+     * Son los topes de `firestore.rules` (`imagenForma`).
+     */
+    const val MINIATURA_MAX_CHARS = 60_000
+    const val AVATAR_MAX_CHARS = 40_000
     const val COMPLETA_MAX_CHARS = 300_000
 
     /** Cuántas completas admite cada documento (reglas: 3 en productos y publicaciones; 1 en el resto). */

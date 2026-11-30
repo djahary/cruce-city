@@ -72,7 +72,8 @@ class ImagenesTest {
     }
 
     @Test fun losTopesSonLosDelContrato() {
-        assertEquals(15_000, Imagenes.MINIATURA_MAX_CHARS)
+        assertEquals(60_000, Imagenes.MINIATURA_MAX_CHARS)
+        assertEquals(40_000, Imagenes.AVATAR_MAX_CHARS)
         assertEquals(300_000, Imagenes.COMPLETA_MAX_CHARS)
         assertEquals(3, Imagenes.MAX_PRODUCTO)
         assertEquals(3, Imagenes.MAX_PUBLICACION)

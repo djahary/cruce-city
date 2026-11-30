@@ -7,7 +7,8 @@ package com.mypk2.myapplication.data
  * | Campo                                  | Regla                                                       |
  * |----------------------------------------|-------------------------------------------------------------|
  * | `cargo`, `calle`, `nombreApellido`     | obligatorio, sin espacios sobrantes, 2–80 caracteres        |
- * | `celular`                              | obligatorio, 9 dígitos y empieza por 9 (celular de Perú)    |
+ * | `celular` (líderes)                    | obligatorio, 9 dígitos y empieza por 9 (celular de Perú)    |
+ * | `celular` (autoridades, decisión 0033) | OPCIONAL: vacío = sin campo; si se escribe, la misma regla  |
  *
  * Cada `validar…` devuelve `null` si el dato sirve, o un mensaje corto en español sencillo para mostrar junto al campo.
  * Se valida el dato ya normalizado ([normalizarTexto], [normalizarTelefono]): lo mismo que se guarda.
@@ -34,6 +35,23 @@ object DirectorioValidacion {
             v.length < TEXTO_MIN -> "Escribe al menos $TEXTO_MIN letras."
             v.length > TEXTO_MAX -> "Máximo $TEXTO_MAX caracteres."
             else -> null
+        }
+    }
+
+    /** Celular opcional de una autoridad (decisión 0033): vacío sirve (no se guarda el campo); si se escribe, mismas reglas que el de un líder. */
+    fun validarCelularOpcional(valor: String): String? =
+        if (normalizarTelefono(valor).isEmpty()) null else validarCelular(valor)
+
+    /**
+     * Datos de una autoridad para ESCRIBIR: `cargo` y `nombreApellido` siempre; `celular` solo si no está vacío
+     * (nunca se guarda ""; las reglas exigen 9 dígitos si el campo viene).
+     */
+    fun datosAutoridad(cargo: String, nombreApellido: String, celular: String): Map<String, String> {
+        val tel = normalizarTelefono(celular)
+        return buildMap {
+            put("cargo", normalizarTexto(cargo))
+            put("nombreApellido", normalizarTexto(nombreApellido))
+            if (tel.isNotEmpty()) put("celular", tel)
         }
     }
 

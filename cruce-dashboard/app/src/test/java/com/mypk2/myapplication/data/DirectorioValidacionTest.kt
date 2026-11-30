@@ -73,6 +73,29 @@ class DirectorioValidacionTest {
         assertEquals("Usa solo números.", DirectorioValidacion.validarCelular("+51987654321"))
     }
 
+    // ---------- Celular opcional de la autoridad (decisión 0033) ----------
+    @Test fun celularOpcionalVacioSirve() {
+        assertNull(DirectorioValidacion.validarCelularOpcional(""))
+        assertNull(DirectorioValidacion.validarCelularOpcional("   "))
+        assertNull(DirectorioValidacion.validarCelularOpcional(" - "))
+    }
+
+    @Test fun celularOpcionalSiSeEscribeValeLoMismoQueUnLider() {
+        assertNull(DirectorioValidacion.validarCelularOpcional("987 654-321"))
+        assertEquals("El celular tiene 9 números.", DirectorioValidacion.validarCelularOpcional("98765432"))
+        assertEquals("El celular empieza con 9.", DirectorioValidacion.validarCelularOpcional("887654321"))
+        assertEquals("Usa solo números.", DirectorioValidacion.validarCelularOpcional("98765432a"))
+    }
+
+    @Test fun datosDeAutoridadSinCelularNoLlevanElCampo() {
+        assertEquals(mapOf("cargo" to "Alcalde", "nombreApellido" to "Rosa Díaz"), DirectorioValidacion.datosAutoridad(" Alcalde ", "Rosa Díaz ", ""))
+        assertEquals(setOf("cargo", "nombreApellido"), DirectorioValidacion.datosAutoridad("Alcalde", "Rosa Díaz", "  - ").keys)
+    }
+
+    @Test fun datosDeAutoridadConCelularLoGuardanNormalizado() {
+        assertEquals("987654321", DirectorioValidacion.datosAutoridad("Alcalde", "Rosa Díaz", "987 654-321")["celular"])
+    }
+
     @Test fun telefonoCortoComo105YaNoEsValidoComoCelular() {
         // Decisión 0013: no hay teléfonos de emergencia; un número de 3 dígitos no es un celular.
         assertNotNull(DirectorioValidacion.validarCelular("105"))

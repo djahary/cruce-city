@@ -306,7 +306,7 @@ service cloud.firestore {
     // ----- Imágenes fuera del documento principal (spec 022, decisión 0024; contrato: sdd/specs/022-miniaturas-y-salida-de-datos/) -------
     // Cada imagen es un subdocumento {col}/{id}/imagenes/{imgId} = {version, data}. 'version' = 16 caracteres hexadecimales (los primeros 16 del
     // SHA-256 de 'data'; las reglas solo comprueban el FORMATO, no tienen función hash) y debe ser la que el documento principal tiene tras el
-    // lote. Miniaturas (avatar, mini) <= 15 000 caracteres; completas (perfil, 1..3) <= 300 000. El principal solo cambia de versión si el MISMO
+    // lote. Miniatura (mini) <= 60 000 y avatar <= 40 000 caracteres (decisión 0032: antes 15 000); completas (perfil, 1..3) <= 300 000. El principal solo cambia de versión si el MISMO
     // lote deja escrita su miniatura con esa versión; un subdocumento solo se escribe si el principal queda con SU versión.
     function hex16(v) {
       return v is string && v.matches('^[0-9a-f]{16}$');
@@ -678,13 +678,13 @@ service cloud.firestore {
         allow delete: if isOwner(userId) || isAdmin();
       }
 
-      // Imágenes del perfil (spec 022, decisión 0026): 'avatar' (miniatura ~96 px, <= 15 000) y 'perfil' (completa, <= 300 000), con fotoVersion;
+      // Imágenes del perfil (spec 022, decisión 0026): 'avatar' (miniatura ~320 px, <= 40 000; decisión 0032) y 'perfil' (completa, <= 300 000), con fotoVersion;
       // 'portada' (Comunidad) con portadaVersion y 'chofer' (panel del chofer) con choferVersion, cada una <= 300 000 y con su propia versión. Las lee
       // cualquier sesión (como el perfil); las escribe el dueño o el admin y solo si el perfil queda con su versión en el mismo lote.
       match /imagenes/{imgId} {
         allow read: if signedIn();
         allow create, update: if imgId in ['avatar', 'perfil', 'portada', 'chofer'] && (isAdmin() || (isOwner(userId) && active()))
-          && imagenForma(imgId == 'avatar' ? 15000 : 300000)
+          && imagenForma(imgId == 'avatar' ? 40000 : 300000)
           && imagenVersionPadre('users', userId, imgId in ['avatar', 'perfil'] ? 'fotoVersion' : (imgId == 'portada' ? 'portadaVersion' : 'choferVersion'));
         allow delete: if isOwner(userId)
           || (isAdmin() && auditado(['contenido_borrado', 'baja_completada'], userId));
@@ -859,7 +859,7 @@ service cloud.firestore {
 
       match /imagenes/{imgId} {
         allow read: if signedIn();
-        allow create, update: if isAdmin() && imgId in ['mini', '1'] && imagenForma(imgId == 'mini' ? 15000 : 300000)
+        allow create, update: if isAdmin() && imgId in ['mini', '1'] && imagenForma(imgId == 'mini' ? 60000 : 300000)
           && imagenVersionPadre('publicidad', anuncioId, 'imagenesVersion') && imagenNumOk(imgId, 'publicidad', anuncioId);
         allow delete: if isAdmin()
           || (isOwner(get(docPath('publicidad', anuncioId)).data.get('uidVendedor', '')) && bajaPropia());
@@ -881,7 +881,7 @@ service cloud.firestore {
 
       match /imagenes/{imgId} {
         allow read: if signedIn();
-        allow create, update: if isAdmin() && imgId in ['mini', '1'] && imagenForma(imgId == 'mini' ? 15000 : 300000)
+        allow create, update: if isAdmin() && imgId in ['mini', '1'] && imagenForma(imgId == 'mini' ? 60000 : 300000)
           && imagenVersionPadre('promociones', promocionId, 'imagenesVersion') && imagenNumOk(imgId, 'promociones', promocionId);
         allow delete: if isAdmin()
           || (isOwner(get(docPath('promociones', promocionId)).data.get('targetId', '')) && bajaPropia());
@@ -896,7 +896,7 @@ service cloud.firestore {
 
       match /imagenes/{imgId} {
         allow read: if signedIn();
-        allow create, update: if isAdmin() && imgId in ['mini', '1'] && imagenForma(imgId == 'mini' ? 15000 : 300000)
+        allow create, update: if isAdmin() && imgId in ['mini', '1'] && imagenForma(imgId == 'mini' ? 60000 : 300000)
           && imagenVersionPadre('noticias', noticiaId, 'imagenesVersion') && imagenNumOk(imgId, 'noticias', noticiaId);
         allow delete: if isAdmin();
       }
@@ -920,7 +920,7 @@ service cloud.firestore {
 
       match /imagenes/{imgId} {
         allow read: if signedIn();
-        allow create, update: if isAdmin() && imgId in ['mini', '1'] && imagenForma(imgId == 'mini' ? 15000 : 300000)
+        allow create, update: if isAdmin() && imgId in ['mini', '1'] && imagenForma(imgId == 'mini' ? 60000 : 300000)
           && imagenVersionPadre('obras', obraId, 'imagenesVersion') && imagenNumOk(imgId, 'obras', obraId);
         allow delete: if isAdmin();
       }
@@ -1069,7 +1069,7 @@ service cloud.firestore {
       allow delete: if (isAdmin() && auditado(['contenido_borrado'], resource.data.get('uidVendedor', '')))
         || (active() && isOwner(resource.data.get('uidVendedor', '')));
 
-      // Spec 022: mini (<= 15 000) y 1..3 (<= 300 000). Se leen con la MISMA condición que el producto; escribe el vendedor dueño o el admin.
+      // Spec 022: mini (<= 60 000; decisión 0032) y 1..3 (<= 300 000). Se leen con la MISMA condición que el producto; escribe el vendedor dueño o el admin.
       match /imagenes/{imgId} {
         allow read: if signedIn()
           && (isAdmin() || isOwner(get(docPath('productos', productoId)).data.get('uidVendedor', '')) || libre()
@@ -1077,7 +1077,7 @@ service cloud.firestore {
         allow create, update: if imgId in ['mini', '1', '2', '3']
           && (isAdmin()
               || (active() && isVendedor() && isOwner(getAfter(docPath('productos', productoId)).data.get('uidVendedor', ''))))
-          && imagenForma(imgId == 'mini' ? 15000 : 300000)
+          && imagenForma(imgId == 'mini' ? 60000 : 300000)
           && imagenVersionPadre('productos', productoId, 'imagenesVersion') && imagenNumOk(imgId, 'productos', productoId);
         allow delete: if (isAdmin() && auditado(['contenido_borrado'], get(docPath('productos', productoId)).data.get('uidVendedor', '')))
           || (active() && isOwner(get(docPath('productos', productoId)).data.get('uidVendedor', '')));
@@ -1149,7 +1149,7 @@ service cloud.firestore {
         allow read: if signedIn();
         allow create, update: if imgId in ['mini', '1', '2', '3']
           && (isAdmin() || (active() && isOwner(getAfter(docPath('publicaciones', postId)).data.get('uidAutor', ''))))
-          && imagenForma(imgId == 'mini' ? 15000 : 300000)
+          && imagenForma(imgId == 'mini' ? 60000 : 300000)
           && imagenVersionPadre('publicaciones', postId, 'imagenesVersion') && imagenNumOk(imgId, 'publicaciones', postId);
         allow delete: if (isAdmin() && auditado(['contenido_borrado'], get(docPath('publicaciones', postId)).data.get('uidAutor', '')))
           || isOwner(get(docPath('publicaciones', postId)).data.get('uidAutor', ''));

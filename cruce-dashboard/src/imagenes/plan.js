@@ -6,7 +6,7 @@ import { versionDeDocumento } from './version.js';
 const errorDe = (e) => ({ ok: false, errores: [e] });
 
 /**
- * Plan de escritura de imágenes de un documento de `tipo`: `mini` (base64 sin prefijo, ≤ 15 000) y `completas` (0 a max, ≤ 300 000 cada una).
+ * Plan de escritura de imágenes de un documento de `tipo`: `mini` (base64 sin prefijo, ≤ 60 000) y `completas` (0 a max, ≤ 300 000 cada una).
  * Devuelve `{ ok, errores, principal: { imagenesVersion, numImagenes }, subdocumentos: [{ id, data: { version, data } }] }`.
  * Los textos de error son para la persona que administra (español, sin códigos).
  */

@@ -27,9 +27,9 @@ class PlanImagenesTest {
         assertEquals(listOf("perfil"), p.borrar)
     }
 
-    @Test fun losTopesDeAvatarYPerfil_15000y300000() {
-        assertTrue(PlanImagenes.usuario("a".repeat(15_000), "p".repeat(300_000)) is Resultado.Ok)
-        assertEquals("avatar", (PlanImagenes.usuario("a".repeat(15_001), null) as Resultado.ExcedeTope).que)
+    @Test fun losTopesDeAvatarYPerfil_40000y300000() {
+        assertTrue(PlanImagenes.usuario("a".repeat(40_000), "p".repeat(300_000)) is Resultado.Ok)
+        assertEquals("avatar", (PlanImagenes.usuario("a".repeat(40_001), null) as Resultado.ExcedeTope).que)
         assertEquals("perfil", (PlanImagenes.usuario("a", "p".repeat(300_001)) as Resultado.ExcedeTope).que)
         assertTrue(PlanImagenes.usuario("", null) is Resultado.SinImagen)
     }
@@ -60,8 +60,12 @@ class PlanImagenesTest {
         assertEquals(emptyList<String>(), ok(PlanImagenes.documento(mini, listOf(grande), 3, anteriores = 1)).borrar)
     }
 
+    @Test fun laMiniaturaAdmiteHasta60000Caracteres() {
+        assertTrue(PlanImagenes.documento("m".repeat(60_000), listOf(grande), 3) is Resultado.Ok)
+    }
+
     @Test fun nadaSeEscribeSiAlgoNoEntra() {
-        assertEquals("mini", (PlanImagenes.documento("m".repeat(15_001), listOf(grande), 3) as Resultado.ExcedeTope).que)
+        assertEquals("mini", (PlanImagenes.documento("m".repeat(60_001), listOf(grande), 3) as Resultado.ExcedeTope).que)
         assertEquals("imagen 2", (PlanImagenes.documento(mini, listOf(grande, "x".repeat(300_001)), 3) as Resultado.ExcedeTope).que)
         assertTrue(PlanImagenes.documento(mini, listOf(grande, grande, grande, grande), 3) is Resultado.ExcedeTope)
         assertTrue(PlanImagenes.documento(mini, listOf(grande, grande), Imagenes.MAX_NOTICIA) is Resultado.ExcedeTope)

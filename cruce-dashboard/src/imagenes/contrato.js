@@ -3,7 +3,7 @@
 //   subdocumento `…/imagenes/{id}` = exactamente { version, data }; `version` = 16 hex del SHA-256 (ver version.js);
 //   el principal lleva `imagenesVersion` y `numImagenes` (las dos o ninguna) y el lote deja escritas `mini` y `1..n` (y no `n+1`).
 
-export const TOPE_MINIATURA = 15000;
+export const TOPE_MINIATURA = 60000; // decisión 0032 (antes 15 000)
 export const TOPE_COMPLETA = 300000;
 export const PATRON_VERSION = /^[0-9a-f]{16}$/;
 export const TOPE_URL = 500;

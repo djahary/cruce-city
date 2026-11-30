@@ -1,6 +1,13 @@
 // Spec 022 · prepara en el navegador la miniatura y la imagen completa de una foto elegida (canvas). Solo navegador: no se ejecuta al importar.
-// Miniatura ≈ 200 px, JPEG ~60 %, ≤ 15 000 caracteres; completa ≤ 300 000 (lado mayor 800 px, calidad bajando). Base64 SIN prefijo.
+// Decisión 0032 (fotos más nítidas): miniatura 480 px, JPEG 75 %, ≤ 60 000 caracteres; completa ≤ 300 000 (escalera de lado mayor 1080 → 960 → 800 px, calidad 80 → 50 %).
+// Si una foto no cabe, baja primero la calidad y luego el lado. Base64 SIN prefijo.
 import { TOPE_COMPLETA, TOPE_MINIATURA, quitarPrefijo } from './contrato.js';
+
+// Escaleras (lado mayor en px y calidad JPEG): se prueba cada lado con todas las calidades antes de bajar al siguiente lado.
+export const LADOS_MINI = [480, 400, 320, 240, 160];
+export const CALIDADES_MINI = [0.75, 0.65, 0.55, 0.45];
+export const LADOS_COMPLETA = [1080, 960, 800, 640, 512, 400];
+export const CALIDADES_COMPLETA = [0.8, 0.7, 0.6, 0.5];
 
 const cargarImagen = (archivo) => new Promise((ok, falla) => {
   const url = URL.createObjectURL(archivo);
@@ -41,8 +48,8 @@ const hastaTope = (img, tope, lados, calidades) => {
  */
 export const prepararImagenes = async (archivo) => {
   const img = await cargarImagen(archivo);
-  const completa = hastaTope(img, TOPE_COMPLETA, [800, 640, 512, 400], [0.7, 0.6, 0.5, 0.4]);
-  const mini = hastaTope(img, TOPE_MINIATURA, [200, 160, 128, 96], [0.6, 0.5, 0.4, 0.3]);
+  const completa = hastaTope(img, TOPE_COMPLETA, LADOS_COMPLETA, CALIDADES_COMPLETA);
+  const mini = hastaTope(img, TOPE_MINIATURA, LADOS_MINI, CALIDADES_MINI);
   if (!completa || !mini) throw new Error('La foto es demasiado pesada para guardarla. Elige otra más pequeña.');
   return { mini, completa };
 };

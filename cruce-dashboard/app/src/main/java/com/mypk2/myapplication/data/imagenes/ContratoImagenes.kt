@@ -8,7 +8,8 @@ package com.mypk2.myapplication.data.imagenes
  * El móvil NO sube fotos en esta etapa (decisión 0027, punto 5): usa esto para leer, validar la URL y borrar sin dejar huérfanos.
  */
 object ContratoImagenes {
-    const val TOPE_MINIATURA = 15_000
+    /** Decisión 0032: miniatura de 480 px, hasta 60 000 caracteres (antes 15 000). */
+    const val TOPE_MINIATURA = 60_000
     const val TOPE_COMPLETA = 300_000
     const val TOPE_URL = 500
     val PATRON_VERSION = Regex("^[0-9a-f]{16}$")

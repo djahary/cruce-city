@@ -198,11 +198,19 @@ class ComunidadAdapter(
             binding.tvTypeTag.background = tagDrawable
             binding.tvTypeTag.setPadding((10 * density).toInt(), (4 * density).toInt(), (10 * density).toInt(), (4 * density).toInt())
             
-            // Imagen de la publicación (spec 022): la miniatura con caché por versión; una URL `https://` sigue con Glide directo
-            val miniPost = com.cruceelmilagro.app.data.imagenes.Imagenes.mini("publicaciones", post.id.substringBefore("_shared_"), post.imagenesVersion)
+            // Imagen de la publicación (spec 022, decisión 0032): la tarjeta del muro ocupa todo el ancho y la publicación no tiene otro detalle con la foto,
+            // así que pinta la primera foto **completa** (con caché por versión: se baja una sola vez por teléfono); si esa no llega, la miniatura.
+            // Una URL `https://` sigue con Glide directo.
+            val idPost = post.id.substringBefore("_shared_")
+            val miniPost = com.cruceelmilagro.app.data.imagenes.Imagenes.mini("publicaciones", idPost, post.imagenesVersion)
+            val fotoPost = com.cruceelmilagro.app.data.imagenes.Imagenes.completas("publicaciones", idPost, post.imagenesVersion, 1, 1).firstOrNull()
             if (miniPost != null) {
                 binding.cvImage.visibility = View.VISIBLE
-                com.cruceelmilagro.app.ui.imagenes.ImagenesUi.mostrar(binding.ivPostImage, miniPost, alFallar = { binding.cvImage.visibility = View.GONE })
+                com.cruceelmilagro.app.ui.imagenes.ImagenesUi.mostrar(binding.ivPostImage, fotoPost ?: miniPost, alFallar = {
+                    if (fotoPost != null) {
+                        com.cruceelmilagro.app.ui.imagenes.ImagenesUi.mostrar(binding.ivPostImage, miniPost, alFallar = { binding.cvImage.visibility = View.GONE })
+                    } else binding.cvImage.visibility = View.GONE
+                })
             } else if (!post.imageUrl.isNullOrBlank() && post.imageUrl.startsWith("http")) {
                 binding.cvImage.visibility = View.VISIBLE
                 Glide.with(binding.root).load(post.imageUrl).into(binding.ivPostImage)
