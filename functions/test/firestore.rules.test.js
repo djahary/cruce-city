@@ -78,7 +78,6 @@ const SEED = {
   'reportes/rep1': { reportedBy: 'bob', reportedUser: 'carl' },
   'autoridades/a1': { cargo: 'Alcalde', nombreApellido: 'Autoridad de prueba' },
   'lideres/l1': { calle: 'Avenida Principal', nombreApellido: 'Líder de prueba', celular: '912345678' },
-  'store/metadata/promociones_popup/pp1': { titulo: 'Pop' },
   'notificaciones/g1': { titulo: 'Global' },
   'alertas_seguridad/al1': { tipo: 'panico' },
 };
@@ -175,12 +174,14 @@ const camposMovil = (funcion) => {
 };
 // Lo que enviaría el panel web (addDoc / updateDoc): valores validados y normalizados, solo los campos del contrato.
 const webAutoridad = VAL.validarAutoridad({ cargo: '  Teniente Gobernador ', nombreApellido: ' Juan Pérez Rojas ' }).valores;
+const webAutoridadConCelular = VAL.validarAutoridad({ cargo: 'Alcalde', nombreApellido: 'Juan Pérez', celular: '912 345-678' }).valores;
 const webLider = VAL.validarLider({ calle: ' Jirón Los Olivos ', nombreApellido: 'Rosa Díaz', celular: '987 654-321' }).valores;
 // Lo que enviaría el móvil (mismos campos; normalizarTexto = trim, normalizarTelefono = sin espacios ni guiones).
 const movilAutoridad = { cargo: 'Alcalde'.trim(), nombreApellido: ' Luis Torres '.trim() };
 const movilLider = { calle: 'Avenida Principal', nombreApellido: 'Ana Quispe', celular: '912 345-678'.replace(/[\s-]/g, '') };
 const T = (n) => 'x'.repeat(n);
 const AUT = { cargo: 'Regidor', nombreApellido: 'Persona Nueva' };
+const DEL_CAMPO = require('firebase/compat/app').firestore.FieldValue.delete(); // deleteField(): quitar el celular de una autoridad
 const LID = { calle: 'Jirón Sol', nombreApellido: 'Persona Nueva', celular: '987654321' };
 
 // ---------------------------------------------------------------------------
@@ -201,6 +202,7 @@ const { casos: CASOS_REGISTRO } = require('./registro.cases');
 const { casos: CASOS_DIRECCION } = require('./direccion.cases');
 const { casos: CASOS_VIAJE } = require('./viaje.cases');
 const { casos: CASOS_IMAGENES } = require('./imagenes.cases');
+const { casos: CASOS_CARTEL } = require('./cartel.cases');
 const { casos: CASOS_BAJA } = require('./baja.cases');
 const { casos: CASOS_AUDITORIA, auditoriaAuto } = require('./auditoria.cases');
 // La limpieza de vencidos (spec 031) es SOLO del paso B: contra el paso A no se carga (pasoA.cases.js comprueba que ahí no existe)
@@ -299,8 +301,6 @@ const C = [
   ['Contenido admin', 'Vecino lee publicidad', 'alice', 'get', 'publicidad/ad1', null, 'ok'],
   ['Contenido admin', 'Vendedor no crea publicidad (la crea el admin)', 'seller', 'set', 'publicidad/x', { uidVendedor: 'seller' }, 'no'],
   ['Contenido admin', 'Admin crea publicidad', 'admin', 'set', 'publicidad/x', { uidVendedor: 'seller' }, 'ok'],
-  ['Contenido admin', 'Vecino lee popup de promociones (hoy sin regla)', 'alice', 'list', 'store/metadata/promociones_popup', null, 'ok'],
-  ['Contenido admin', 'Admin crea popup', 'admin', 'set', 'store/metadata/promociones_popup/x', { titulo: 'x' }, 'ok'],
 
   // ---- Directorio real (spec 018, decisión 0012 §2). Emergencias se eliminó (0013): no hay regla ni prueba de appConfig/emergencias ----
   ['Directorio', 'Vecino lee autoridades', 'alice', 'list', 'autoridades', null, 'ok'],
@@ -339,6 +339,28 @@ const C = [
   ['Directorio forma', 'Editar autoridad agregando un campo extra', 'admin', 'update', 'autoridades/a1', { ...AUT, orden: 1 }, 'no'],
   ['Directorio forma', 'Editar líder agregando un campo extra', 'admin', 'update', 'lideres/l1', { ...LID, extra: 'x' }, 'no'],
   ['Directorio forma', 'Autoridad sin nombreApellido', 'admin', 'set', 'autoridades/x', { cargo: 'Regidor' }, 'no'],
+  // ---- Autoridad con CELULAR opcional (decisión 0033) ----
+  ['Directorio celular', 'Autoridad SIN celular vale (sigue igual)', 'admin', 'set', 'autoridades/x', AUT, 'ok'],
+  ['Directorio celular', 'Autoridad con un celular válido (9 dígitos, empieza por 9)', 'admin', 'set', 'autoridades/x', { ...AUT, celular: '912345678' }, 'ok'],
+  ['Directorio celular', 'Celular 900000000 y 999999999 (los extremos) valen', 'admin', 'set', 'autoridades/x', { ...AUT, celular: '999999999' }, 'ok'],
+  ['Directorio celular', 'Un update que AGREGA el celular a una autoridad que no lo tenía', 'admin', 'update', 'autoridades/a1', { celular: '987654321' }, 'ok'],
+  ['Directorio celular', 'Un update que QUITA el celular (deleteField)', 'admin', 'update', 'autoridades/a1', { celular: DEL_CAMPO }, 'ok', { 'autoridades/a1': { ...AUT, celular: '912345678' } }],
+  ['Directorio celular', 'Un update que CAMBIA el celular por otro válido', 'admin', 'update', 'autoridades/a1', { celular: '955555555' }, 'ok', { 'autoridades/a1': { ...AUT, celular: '912345678' } }],
+  ['Directorio celular', 'Celular de 8 dígitos NO', 'admin', 'set', 'autoridades/x', { ...AUT, celular: '91234567' }, 'no'],
+  ['Directorio celular', 'Celular de 10 dígitos NO', 'admin', 'set', 'autoridades/x', { ...AUT, celular: '9123456789' }, 'no'],
+  ['Directorio celular', 'Celular que empieza por 8 NO', 'admin', 'set', 'autoridades/x', { ...AUT, celular: '812345678' }, 'no'],
+  ['Directorio celular', 'Celular con espacios o guiones NO', 'admin', 'set', 'autoridades/x', { ...AUT, celular: '912 345 678' }, 'no'],
+  ['Directorio celular', 'Celular vacío ("") NO: sin número = sin campo', 'admin', 'set', 'autoridades/x', { ...AUT, celular: '' }, 'no'],
+  ['Directorio celular', 'Celular numérico (no texto) NO', 'admin', 'set', 'autoridades/x', { ...AUT, celular: 912345678 }, 'no'],
+  ['Directorio celular', 'Celular nulo NO', 'admin', 'set', 'autoridades/x', { ...AUT, celular: null }, 'no'],
+  ['Directorio celular', 'Un update con un celular inválido NO', 'admin', 'update', 'autoridades/a1', { celular: '12345' }, 'no'],
+  ['Directorio celular', 'Con celular, un campo extra NO', 'admin', 'set', 'autoridades/x', { ...AUT, celular: '912345678', telefono: '987654321' }, 'no'],
+  ['Directorio celular', 'Quitar el cargo sigue siendo obligatorio aunque haya celular', 'admin', 'set', 'autoridades/x', { nombreApellido: 'Persona Nueva', celular: '912345678' }, 'no'],
+  ['Directorio celular', 'Un vecino NO escribe el celular de una autoridad', 'alice', 'update', 'autoridades/a1', { celular: '987654321' }, 'no'],
+  ['Directorio celular', 'Un vecino NO crea una autoridad con celular', 'alice', 'set', 'autoridades/x', { ...AUT, celular: '912345678' }, 'no'],
+  ['Directorio celular', 'Sin sesión NO escribe el celular', 'anon', 'set', 'autoridades/x', { ...AUT, celular: '912345678' }, 'no'],
+  ['Directorio celular', 'Un vecino SÍ lee la autoridad con su celular (es público para los vecinos con sesión)', 'alice', 'get', 'autoridades/a1', null, 'ok', { 'autoridades/a1': { ...AUT, celular: '912345678' } }],
+  ['Directorio celular', 'Sin sesión NO lee la autoridad con celular', 'anon', 'get', 'autoridades/a1', null, 'no', { 'autoridades/a1': { ...AUT, celular: '912345678' } }],
   ['Directorio forma', 'Líder sin celular', 'admin', 'set', 'lideres/x', { calle: 'Jirón Sol', nombreApellido: 'Persona Nueva' }, 'no'],
   ['Directorio forma', 'Autoridad con cargo de 1 carácter', 'admin', 'set', 'autoridades/x', { ...AUT, cargo: T(1) }, 'no'],
   ['Directorio forma', 'Autoridad con cargo de 81 caracteres', 'admin', 'set', 'autoridades/x', { ...AUT, cargo: T(81) }, 'no'],
@@ -649,6 +671,7 @@ const C = [
   ...CASOS_DIRECCION,
   ...CASOS_VIAJE,
   ...CASOS_IMAGENES,
+  ...CASOS_CARTEL,
   ...CASOS_BAJA,
   ...CASOS_AUDITORIA,
   ...CASOS_LIMPIEZA,
@@ -731,15 +754,26 @@ test('Directorio: contrato de campos igual en reglas, panel web y admin móvil',
     return [...m[1].matchAll(/'(\w+)'/g)].map((x) => x[1]);
   };
   const orden = (a) => [...a].sort();
-  assert.deepStrictEqual(orden(enReglas('autoridadValida')), orden(['cargo', 'nombreApellido']));
+  // Decisión 0033: la autoridad lleva `celular` OPCIONAL (hasOnly lo admite; hasAll solo exige cargo y nombreApellido)
+  assert.deepStrictEqual(orden(enReglas('autoridadValida')), orden(['cargo', 'nombreApellido', 'celular']));
+  assert.match(reglas, /function autoridadValida\(\) \{[\s\S]*?hasAll\(\['cargo', 'nombreApellido'\]\)/, 'hasAll de la autoridad: solo cargo y nombreApellido');
   assert.deepStrictEqual(orden(enReglas('liderValido')), orden(['calle', 'nombreApellido', 'celular']));
   assert.deepStrictEqual(orden(camposWeb('autoridades')), orden(enReglas('autoridadValida')), 'repositorio.js (autoridades)');
   assert.deepStrictEqual(orden(camposWeb('lideres')), orden(enReglas('liderValido')), 'repositorio.js (lideres)');
-  assert.deepStrictEqual(orden(Object.keys(webAutoridad)), orden(enReglas('autoridadValida')), 'validarAutoridad');
+  // validarAutoridad: sin celular = sin el campo (nunca ""); con celular, lo lleva normalizado
+  assert.deepStrictEqual(orden(Object.keys(webAutoridad)), orden(['cargo', 'nombreApellido']), 'validarAutoridad sin celular');
+  assert.deepStrictEqual(orden(Object.keys(webAutoridadConCelular)), orden(enReglas('autoridadValida')), 'validarAutoridad con celular');
   assert.deepStrictEqual(orden(Object.keys(webLider)), orden(enReglas('liderValido')), 'validarLider');
-  for (const f of ['crearAutoridad', 'actualizarAutoridad']) {
-    assert.deepStrictEqual(orden(camposMovil(f)), orden(enReglas('autoridadValida')), 'DirectorioRepo.kt ' + f);
-  }
+  // Móvil (decisión 0033): los campos de la autoridad salen de DirectorioValidacion.datosAutoridad (`put("campo", …)`; el celular solo si hay número),
+  // y al editar con el celular vacío DirectorioRepo.actualizarAutoridad lo QUITA con FieldValue.delete() (nunca guarda "").
+  const ktVal = leerFuente('cruce-dashboard/app/src/main/java/com/mypk2/myapplication/data/DirectorioValidacion.kt');
+  const iniDatos = ktVal.indexOf('fun datosAutoridad');
+  const cuerpoDatos = ktVal.slice(iniDatos, ktVal.indexOf('\n    }\n', iniDatos));
+  assert.deepStrictEqual(orden([...cuerpoDatos.matchAll(/put\("(\w+)"/g)].map((x) => x[1])), orden(enReglas('autoridadValida')), 'DirectorioValidacion.datosAutoridad');
+  assert.match(cuerpoDatos, /if \(tel\.isNotEmpty\(\)\) put\("celular"/, 'el celular solo se escribe si hay número');
+  const ktRepo = leerFuente(SRC_REPO_MOVIL);
+  const cuerpoAct = ktRepo.slice(ktRepo.indexOf('suspend fun actualizarAutoridad'), ktRepo.indexOf('suspend fun eliminarAutoridad'));
+  assert.match(cuerpoAct, /"celular"\] = FieldValue\.delete\(\)/, 'actualizarAutoridad quita el celular con FieldValue.delete()');
   for (const f of ['crearLider', 'actualizarLider']) {
     assert.deepStrictEqual(orden(camposMovil(f)), orden(enReglas('liderValido')), 'DirectorioRepo.kt ' + f);
   }
@@ -801,6 +835,7 @@ const INDICES_ESPERADOS = [
   ['solicitudes_vendedor', ['estado', 'resueltoEn']],
   // Perfil de la Comunidad (PerfilComunidadFragment.listenToPosts): where uidAutor == X, orderBy fecha desc. Lo halló la auditoría del 29-11 (decisión 0030).
   ['publicaciones', ['uidAutor', 'fecha:DESCENDING']],
+  // (Cartel de Inicio, decisión 0034: SIN índice compuesto. Android consulta solo `hasta > ahora`, un campo, y filtra `activo` en el teléfono.)
 ];
 test('Índices: firestore.indexes.json trae los compuestos de las consultas de la membresía', () => {
   const j = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'firestore.indexes.json'), 'utf8'));

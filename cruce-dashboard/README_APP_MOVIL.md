@@ -257,3 +257,11 @@ de `vectores-version.json`).
 - **Publicar un anuncio** (Tienda › Publicidad) = una transacción con el principal sin base64, `imagenes/mini` (generada en el teléfono, ≈ 200 px, ≤ 15 000
   caracteres), `imagenes/1` (la de la solicitud, ≤ 300 000), `imagenesVersion` y la solicitud en `publicado`. Si la imagen está rota o pesa demasiado, se dice y no se
   escribe nada.
+
+## Cartel de Inicio (decisión 0034)
+Más › **Cartel de Inicio**: el aviso que la app de vecinos muestra a casi toda la pantalla al entrar.
+- **Lista:** miniatura, título, estado (**Se muestra hoy**, **Programado**, **Terminado**, **Apagado**), días y a dónde lleva.
+- **Crear y editar:** título (2 a 80), imagen de la galería (vertical; se reduce sola a 1280 px de lado largo, q 80 → 50, ≤ 300 000 caracteres), vista previa en un marco de teléfono con el botón de destino, **primer y último día** (atajos «Hoy, 1 día», «3 días», «7 días»; el último día se muestra entero), «Al tocar el cartel, llevar a…» (lista cerrada; por omisión «No lleva a ningún lado») y activo.
+- **Máximo 3 activos a la vez** (que se cruzan en fechas): el panel lo impide con un mensaje. **Eliminar** pide confirmación y borra también la imagen.
+- Datos: `carteles/{id}` y `carteles/{id}/imagenes/completa` (`{version, data}`, sin miniatura). Cada acción es una transacción. **No lleva entrada de auditoría** (las reglas no la piden). Código: `data/carteles/` (reglas puras con pruebas en `CartelReglas`) y `ui/screens/CartelScreen.kt`.
+

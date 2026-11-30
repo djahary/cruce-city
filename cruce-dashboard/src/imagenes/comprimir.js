@@ -8,6 +8,8 @@ export const LADOS_MINI = [480, 400, 320, 240, 160];
 export const CALIDADES_MINI = [0.75, 0.65, 0.55, 0.45];
 export const LADOS_COMPLETA = [1080, 960, 800, 640, 512, 400];
 export const CALIDADES_COMPLETA = [0.8, 0.7, 0.6, 0.5];
+// Cartel de Inicio (decisión 0034): una sola imagen vertical, lado largo 1280 px, sin miniatura.
+export const LADOS_CARTEL = [1280, 1080, 960, 800, 640];
 
 const cargarImagen = (archivo) => new Promise((ok, falla) => {
   const url = URL.createObjectURL(archivo);
@@ -52,6 +54,17 @@ export const prepararImagenes = async (archivo) => {
   const mini = hastaTope(img, TOPE_MINIATURA, LADOS_MINI, CALIDADES_MINI);
   if (!completa || !mini) throw new Error('La foto es demasiado pesada para guardarla. Elige otra más pequeña.');
   return { mini, completa };
+};
+
+/**
+ * Imagen del Cartel de Inicio (decisión 0034): lado largo de 1280 px, calidad 0,8 → 0,5, ≤ 300 000 caracteres (si no cabe baja el lado). Base64 SIN prefijo.
+ * Devuelve `{ completa, ancho, alto }`; lanza un Error en español si no cabe o no se puede leer.
+ */
+export const prepararImagenCartel = async (archivo) => {
+  const img = await cargarImagen(archivo);
+  const completa = hastaTope(img, TOPE_COMPLETA, LADOS_CARTEL, CALIDADES_COMPLETA);
+  if (!completa) throw new Error('La imagen es demasiado pesada para guardarla. Elige otra más pequeña.');
+  return { completa, ancho: img.width, alto: img.height };
 };
 
 /** Igual que `prepararImagenes` pero desde una foto ya guardada en base64 (con o sin prefijo), p. ej. la de una solicitud de publicidad. */

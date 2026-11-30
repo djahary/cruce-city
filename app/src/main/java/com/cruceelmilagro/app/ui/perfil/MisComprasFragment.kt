@@ -31,6 +31,7 @@ import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
 // Pedido del comprador (historial)
+@androidx.annotation.Keep  // Firestore lo lee/escribe por reflexión: R8 no debe quitarle el constructor sin argumentos ni los miembros (ver proguard-rules.pro y ClasesDeFirestoreTest)
 data class Pedido(
     var idPedido: String = "",
     val uidVendedor: String = "",

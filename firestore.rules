@@ -997,9 +997,10 @@ service cloud.firestore {
     }
 
     // Directorio de la app (spec 018, decisión 0012 §2). Lectura con sesión; escritura solo admin y con la FORMA del contrato:
-    //   autoridades/{id} -> cargo, nombreApellido            (texto de 2 a 80 caracteres)
+    //   autoridades/{id} -> cargo, nombreApellido            (texto de 2 a 80 caracteres) y, OPCIONAL, celular (como el de los líderes: 9 dígitos que empieza por 9;
+    //                                                          decisión 0033: no toda autoridad da su número; sin el campo = sin celular, nunca "")
     //   lideres/{id}     -> calle, nombreApellido, celular   (textos de 2 a 80; celular = 9 dígitos que empieza por 9)
-    // Ni un campo más ni uno menos. Se valida el documento RESULTANTE (request.resource.data), así que vale igual para
+    // Ni un campo más ni uno menos (en las autoridades, `celular` es el único campo que puede faltar). Se valida el documento RESULTANTE (request.resource.data), así que vale igual para
     // add/set y para update (los clientes escriben los campos completos con updateDoc / update). Los clientes (web y móvil)
     // ya recortan espacios antes de enviar; aquí solo se exige el largo.
     function dirTexto(v) {
@@ -1012,9 +1013,10 @@ service cloud.firestore {
 
     function autoridadValida() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['cargo', 'nombreApellido'])
+      return d.keys().hasOnly(['cargo', 'nombreApellido', 'celular'])
         && d.keys().hasAll(['cargo', 'nombreApellido'])
-        && dirTexto(d.cargo) && dirTexto(d.nombreApellido);
+        && dirTexto(d.cargo) && dirTexto(d.nombreApellido)
+        && (!('celular' in d) || dirCelular(d.celular));
     }
 
     function liderValido() {
@@ -1036,10 +1038,43 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Popup de promociones: store/metadata/promociones_popup/{id}
-    match /store/{docId}/{subcoleccion}/{itemId} {
+    // Cartel de Inicio (decisión 0034; reemplaza al popup viejo store/metadata/promociones_popup, cuya regla se retiró: nada más usaba
+    // store/{docId}/{subcoleccion}/{itemId}). El cartel se muestra «casi a pantalla completa» al entrar, los días que el admin elige.
+    //   carteles/{id}                    = { titulo (2–80), desde, hasta (timestamps, hasta > desde), activo (bool), imagenVersion (16 hex) }, ni un campo más ni uno menos
+    //   carteles/{id}/imagenes/completa  = { version, data } <= 300 000 caracteres, SIN miniatura; su versión es la del principal TRAS el lote (como en la 022)
+    // Lectura: cualquier vecino con sesión. Escritura: solo admin. El «máximo 3 activos a la vez» lo exige cada panel: las reglas no pueden contar documentos.
+    // Los cambios del admin sobre carteles NO llevan entrada de auditoría: son avisos que escribe la directiva, igual que noticias, obras, banners y anuncios
+    // (la auditoría de la 030 cubre lo que toca a un vecino o al dinero).
+    function cartelValido() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['titulo', 'desde', 'hasta', 'activo', 'imagenVersion'])
+        && d.keys().hasAll(['titulo', 'desde', 'hasta', 'activo', 'imagenVersion'])
+        && dirTexto(d.titulo)
+        && d.desde is timestamp && d.hasta is timestamp && d.hasta > d.desde
+        && d.activo is bool
+        && hex16(d.imagenVersion);
+    }
+
+    // La imagen «completa» debe quedar escrita en el MISMO lote con la versión que declara el principal
+    function cartelImagenConVersion(cartelId) {
+      let p = /databases/$(database)/documents/carteles/$(cartelId)/imagenes/completa;
+      return existsAfter(p) && getAfter(p).data.get('version', '') == request.resource.data.imagenVersion;
+    }
+
+    match /carteles/{cartelId} {
       allow read: if signedIn();
-      allow write: if isAdmin();
+      allow create: if isAdmin() && cartelValido() && cartelImagenConVersion(cartelId);
+      // Editar: vale dejar la imagen como está (misma versión) o cambiarla con su imagen nueva en el lote
+      allow update: if isAdmin() && cartelValido()
+        && (request.resource.data.imagenVersion == resource.data.imagenVersion || cartelImagenConVersion(cartelId));
+      allow delete: if isAdmin();
+
+      match /imagenes/{imgId} {
+        allow read: if signedIn();
+        allow create, update: if isAdmin() && imgId == 'completa' && imagenForma(300000)
+          && imagenVersionPadre('carteles', cartelId, 'imagenVersion');
+        allow delete: if isAdmin();
+      }
     }
 
     // ==========================================================================

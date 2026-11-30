@@ -169,7 +169,7 @@ function abrir(o, { lecturaDeProduccion }) {
  * Qué colecciones nombran las reglas (a cualquier profundidad). Sirve para leer cada una con UNA consulta de grupo en vez de visitar cada
  * documento para preguntarle por sus subcolecciones (decisión 0030, punto 12): así el respaldo cuesta ≈ 1 lectura por documento.
  *  - nombres: colecciones con nombre fijo (también las que están tras un comodín recursivo, p. ej. `/{path=**}/privado/{id}`).
- *  - comodines: colecciones de primer nivel cuyas subcolecciones tienen NOMBRE comodín (p. ej. `store/{docId}/{subcoleccion}/{id}`):
+ *  - comodines: colecciones de primer nivel cuyas subcolecciones tienen NOMBRE comodín (p. ej. `store/{docId}/{subcoleccion}/{id}`, que el proyecto tuvo hasta la decisión 0034):
  *    no se pueden pedir por nombre y se recorren documento por documento (ahí son pocos).
  *  - avisos: patrones que no se supieron interpretar (quien respalda debe usar --exhaustivo).
  */
@@ -217,8 +217,8 @@ async function* recorrer({ admin, db }, { fantasmas, cuenta, raices = null }) {
   }
   async function* coleccion(col) {
     if (fantasmas) {
-      // También se visitan los documentos que NO existen pero tienen subcolecciones (p. ej. `store/metadata/promociones_popup`: el
-      // documento `store/metadata` nunca se creó). Cuesta lecturas extra: solo con --fantasmas o en las colecciones con subcolección comodín.
+      // También se visitan los documentos que NO existen pero tienen subcolecciones (el popup viejo `store/metadata/promociones_popup` era el caso real: el
+      // documento `store/metadata` nunca se creó; se retiró en la 0034). Cuesta lecturas extra: solo con --fantasmas o en las colecciones con subcolección comodín.
       cuenta.consultas += 1;
       const refs = await col.listDocuments();
       cuenta.listados += refs.length;

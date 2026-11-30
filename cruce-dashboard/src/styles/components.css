@@ -495,6 +495,17 @@ tbody tr.row--error:hover { background-color: var(--cruce-error-container); }
 
 /* ---------- Tienda ---------- */
 .toolbar { display: flex; justify-content: flex-end; margin-bottom: var(--cruce-space-lg); }
+/* ---------- Cartel de Inicio (decisión 0034): lista, vista previa en un marco de teléfono ---------- */
+.thumb--cartel { width: 40px; height: 72px; object-fit: contain; background: var(--cruce-surface-variant); }
+.cartel-resumen { margin: 0 0 var(--cruce-space-md); }
+.cartel-form { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: var(--cruce-space-lg); align-items: start; }
+.cartel-atajos { display: flex; gap: var(--cruce-space-sm); flex-wrap: wrap; margin-bottom: var(--cruce-space-sm); }
+.field--check input[type="checkbox"] { width: 24px; height: 24px; }
+.cartel-vista { display: flex; justify-content: center; position: sticky; top: 0; }
+.cartel-vista__marco { width: 180px; aspect-ratio: 9 / 19; border: 6px solid #1b1b1b; border-radius: 28px; overflow: hidden; background: var(--cruce-surface-variant); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+.cartel-vista__img { width: 100%; height: 100%; object-fit: contain; border: 0; border-radius: 0; background: transparent; }
+.cartel-vista__vacio { padding: var(--cruce-space-md); text-align: center; font-size: var(--cruce-text-small); color: var(--cruce-text-secondary); }
+@media (max-width: 720px) { .cartel-form { grid-template-columns: 1fr; } .cartel-vista { position: static; } }
 .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--cruce-space-md); }
 @media (max-width: 600px) { .two-cols { grid-template-columns: 1fr; } }
 .thumb--wide { width: 80px; height: 48px; }

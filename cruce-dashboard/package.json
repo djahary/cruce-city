@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "test": "node --test src/directorio/validacion.test.js src/privado/indice.test.js src/privado/direccion.test.js src/membresia/vigencia.test.js src/membresia/validacion.test.js src/version/validacion.test.js src/version/codigo.test.js src/version/diferencias.test.js src/version/formulario.test.js src/reportes/reportes.test.js src/imagenes/imagenes.test.js src/auditoria/auditoria.test.js src/auditoria/resolucion.test.js src/limpieza/limpieza.test.js src/usuarios/baja.test.js",
+    "test": "node --test src/directorio/validacion.test.js src/carteles/cartel.test.js src/privado/indice.test.js src/privado/direccion.test.js src/membresia/vigencia.test.js src/membresia/validacion.test.js src/version/validacion.test.js src/version/codigo.test.js src/version/diferencias.test.js src/version/formulario.test.js src/reportes/reportes.test.js src/imagenes/imagenes.test.js src/auditoria/auditoria.test.js src/auditoria/resolucion.test.js src/limpieza/limpieza.test.js src/usuarios/baja.test.js",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -220,6 +220,7 @@ class NoticiaDetalleFragment : Fragment() {
     }
 }
 
+@androidx.annotation.Keep  // Firestore lo lee/escribe por reflexión: R8 no debe quitarle el constructor sin argumentos ni los miembros (ver proguard-rules.pro y ClasesDeFirestoreTest)
 data class ComentarioNews(
     val id: String = "",
     val nombreUsuario: String = "",

@@ -49,6 +49,8 @@ object Imagenes {
     fun perfil(uid: String, version: String?): ImagenRemota? = remota(ruta("users", uid, "perfil"), version)
     fun portada(uid: String, version: String?): ImagenRemota? = remota(ruta("users", uid, "portada"), version)
     fun chofer(uid: String, version: String?): ImagenRemota? = remota(ruta("users", uid, "chofer"), version)
+    /** La imagen del Cartel de Inicio (decisión 0034): `carteles/{id}/imagenes/completa`, sin miniatura; su versión es `imagenVersion` del cartel. */
+    fun cartel(id: String, version: String?): ImagenRemota? = if (id.isBlank()) null else remota(ruta("carteles", id, "completa"), version)
 
     /** La miniatura de un documento con imágenes (`productos`, `publicaciones`, `noticias`, `obras`, `promociones`, `publicidad`). */
     fun mini(coleccion: String, id: String, version: String?): ImagenRemota? = remota(ruta(coleccion, id, "mini"), version)

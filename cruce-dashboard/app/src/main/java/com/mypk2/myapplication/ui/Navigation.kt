@@ -36,6 +36,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mypk2.myapplication.ui.screens.AuditoriaScreen
+import com.mypk2.myapplication.ui.screens.CartelScreen
 import com.mypk2.myapplication.ui.screens.ComunidadScreen
 import com.mypk2.myapplication.ui.screens.ConfiguracionScreen
 import com.mypk2.myapplication.ui.screens.DashboardScreen
@@ -68,6 +69,8 @@ object Routes {
     const val REPORTES = "reportes"
     /** Spec 030: «Historial de acciones» (lo que hicieron los administradores; solo lectura). */
     const val AUDITORIA = "auditoria"
+    /** Decisión 0034: «Cartel de Inicio» (aviso a casi toda la pantalla de Inicio de la app). */
+    const val CARTEL = "cartel"
     const val CONFIGURACION = "configuracion"
 }
 
@@ -94,6 +97,7 @@ fun titleFor(route: String?): String = when (route) {
     Routes.MEMBRESIAS -> "Membresías"
     Routes.REPORTES -> "Reportes de la app"
     Routes.AUDITORIA -> "Historial de acciones"
+    Routes.CARTEL -> "Cartel de Inicio"
     Routes.CONFIGURACION -> "Configuración"
     else -> "Cruce Admin"
 }
@@ -193,6 +197,7 @@ fun CruceAdminApp(onLogout: () -> Unit, modifier: Modifier = Modifier) {
             composable(Routes.MEMBRESIAS) { MembresiasScreen() }
             composable(Routes.REPORTES) { ReportesScreen() }
             composable(Routes.AUDITORIA) { AuditoriaScreen() }
+            composable(Routes.CARTEL) { CartelScreen() }
             composable(Routes.CONFIGURACION) { ConfiguracionScreen() }
         }
     }

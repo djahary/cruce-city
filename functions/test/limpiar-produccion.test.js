@@ -127,7 +127,7 @@ test('ida y vuelta en el emulador: inventario sin datos personales, negativas qu
   await db.doc('users/ana/privado/datos').set({ dni: '11223344', telefono: '987654321', correo: 'ana.secreta@example.com' });
   await db.doc('productos/p1').set({ titulo: 'Pan' });
   await db.doc('productos/p1/imagenes/foto0/nivel3/a').set({ ok: true }); // `nivel3` no está en las reglas; `foto0` no existe
-  await db.doc('store/metadata/promociones_popup/pp1').set({ titulo: 'Pop' }); // padre inexistente
+  await db.doc('fantasma/padre/hijos/h1').set({ titulo: 'Pop' }); // padre inexistente
   for (let i = 0; i < 25; i++) await db.doc(`avisos/a${String(i).padStart(3, '0')}`).set({ i });
   await auth.createUser({ uid: 'u1', email: 'ana.secreta@example.com', displayName: 'Ana Pérez Secreta' });
   await auth.createUser({ uid: 'u2', email: 'jefe@admin-prueba.pe', password: 'unaClave-Larga-123' });
@@ -140,7 +140,7 @@ test('ida y vuelta en el emulador: inventario sin datos personales, negativas qu
   assert.match(r.stdout, new RegExp(`TOTAL\\s+${total}\\b`));
   assert.match(r.stdout, /avisos\s+25/);
   assert.match(r.stdout, /nivel3\s+1/, 've la subcolección que las reglas no nombran');
-  assert.match(r.stdout, /promociones_popup\s+1/, 've el documento bajo un padre inexistente');
+  assert.match(r.stdout, /hijos\s+1/, 've el documento bajo un padre inexistente');
   assert.match(r.stdout, /total 2 · con permiso de administrador 1/);
   assert.match(r.stdout, /example\.com 1/);
   assert.match(r.stdout, /admin-prueba\.pe 1/);
@@ -197,7 +197,7 @@ test('--respaldo-antes: respalda TODO antes de borrar; si el respaldo falla, no 
   await fetch(`http://${AUTH}/emulator/v1/projects/${proyecto}/accounts`, { method: 'DELETE' });
   await db.doc('users/ana').set({ nombre: 'Ana' });
   await db.doc('productos/p1/imagenes/foto0/nivel3/a').set({ ok: true }); // subcolección que las reglas no nombran: el respaldo previo debe traerla
-  await db.doc('store/metadata/promociones_popup/pp1').set({ titulo: 'Pop' });
+  await db.doc('fantasma/padre/hijos/h1').set({ titulo: 'Pop' });
   const destino = carpeta();
   const r = correr(['--respaldo-antes', `--destino=${destino}`, '--borrar', '--confirmo=SI', `--proyecto=${proyecto}`, '--pausa=0'], env, `${proyecto}\n`);
   assert.strictEqual(r.status, 0, salida(r));

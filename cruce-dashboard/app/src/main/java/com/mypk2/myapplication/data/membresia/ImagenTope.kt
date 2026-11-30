@@ -48,16 +48,16 @@ object ImagenTope {
     }
 
     /** Reduce el bitmap para que su lado mayor no pase de [LADO_MAX]. */
-    private fun limitado(b: Bitmap): Bitmap {
+    private fun limitado(b: Bitmap, ladoMax: Int = LADO_MAX): Bitmap {
         val lado = maxOf(b.width, b.height)
-        if (lado <= LADO_MAX) return b
-        val f = LADO_MAX.toFloat() / lado
+        if (lado <= ladoMax) return b
+        val f = ladoMax.toFloat() / lado
         return Bitmap.createScaledBitmap(b, (b.width * f).toInt().coerceAtLeast(1), (b.height * f).toInt().coerceAtLeast(1), true)
     }
 
     /** Comprime con JPEG hasta que el base64 (sin prefijo) mida ≤ `tope` caracteres, o devuelve [Resultado.NoCabe]. */
-    fun comprimirHastaTope(bitmap: Bitmap, tope: Int = TOPE_IMAGEN, calidades: IntArray = CALIDADES): Resultado {
-        val base = limitado(bitmap)
+    fun comprimirHastaTope(bitmap: Bitmap, tope: Int = TOPE_IMAGEN, calidades: IntArray = CALIDADES, ladoMax: Int = LADO_MAX): Resultado {
+        val base = limitado(bitmap, ladoMax)
         var ultimo: ByteArray? = null
         val e = elegir(tope, calidades) { escala, calidad ->
             val b = if (escala == 1f) base else Bitmap.createScaledBitmap(

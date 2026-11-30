@@ -27,7 +27,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import android.content.Context
-import com.cruceelmilagro.app.ui.home.PopupPromoDialogFragment
 import javax.inject.Inject
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
@@ -39,7 +38,7 @@ import com.cruceelmilagro.app.ui.actualizacion.ActualizacionDialogFragment
 import com.cruceelmilagro.app.ui.actualizacion.ActualizacionViewModel
 
 @AndroidEntryPoint
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), com.cruceelmilagro.app.ui.cartel.CartelNavegador {
 
     private lateinit var binding: ActivityMainBinding
     
@@ -63,9 +62,11 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Verificar sesión activa al iniciar
-        if (auth.currentUser == null) {
-            startActivity(Intent(this, LoginActivity::class.java))
+        // Verificar sesión activa al iniciar. Se lee UNA vez y se usa ese uid: la sesión puede desaparecer entre dos lecturas (token revocado, cuenta
+        // borrada, proceso restaurado) y `auth.currentUser!!` cerraba la app al abrir (registro del teléfono del dueño, 0033).
+        val uidSesion = auth.currentUser?.uid
+        if (uidSesion == null) {
+            startActivity(Intent(this, LoginActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
             finish()
             return
         }
@@ -78,14 +79,13 @@ class MainActivity : AppCompatActivity() {
         setupNavigation()
         askNotificationPermission()
         fetchAndStoreFCMToken()
-        checkAndShowPromoPopup()
         // Avisos de vencimiento de la membresía (7 y 3 días) al abrir la app; además hay una comprobación diaria en segundo plano
         lifecycleScope.launch {
             com.cruceelmilagro.app.data.membresia.MembresiaAvisos.comprobar(db, auth)
         }
         iniciarActualizacion()
-        setupGlobalCallListener(auth.currentUser!!.uid)
-        watchSuspension(auth.currentUser!!.uid)
+        setupGlobalCallListener(uidSesion)
+        watchSuspension(uidSesion)
 
         lifecycleScope.launch {
             notificationsRepository.notifications.collect { notifications ->
@@ -104,6 +104,76 @@ class MainActivity : AppCompatActivity() {
         // listo: imprescindible para arranque en frío con la app cerrada).
         routeFromNotification(intent)
         mostrarBienvenidaDeRomeoSiToca()
+        programarCartelDeInicio()
+    }
+
+    // ---- Cartel de Inicio (decisión 0034) ----------------------------------------------------------------------------------------------------
+    // Prioridad (nunca dos ventanas encima): 1) actualización obligatoria, 2) bienvenida de Romeo, 3) aviso de membresía, 4) el cartel.
+    // Si sale otra, el cartel espera a la próxima vez que se abra la app (no se marca como visto).
+    private var romeoAbierto = false
+    private var cartelProgramado = false
+
+    private fun programarCartelDeInicio() {
+        if (cartelProgramado) return
+        cartelProgramado = true
+        lifecycleScope.launch {
+            kotlinx.coroutines.delay(2500)   // deja que llegue la comprobación de versión y la bienvenida de Romeo
+            if (!puedeMostrarseElCartel()) return@launch
+            val seleccion = com.cruceelmilagro.app.data.cartel.SeleccionCarteles()
+            val vistos = com.cruceelmilagro.app.data.cartel.CartelesVistos(this@MainActivity)
+            val vigentes = com.cruceelmilagro.app.data.cartel.CartelRepository(db).vigentes(System.currentTimeMillis())
+            val elegidos = seleccion.elegir(vigentes, vistos.mapa())
+            if (elegidos.isEmpty()) return@launch
+            // Sin conexión o sin imagen: no se muestra nada (ni error ni hueco). Las imágenes se bajan antes y quedan en la caché por versión.
+            val listos = elegidos.filter { precargarImagenDeCartel(it) }
+            if (listos.isEmpty() || !puedeMostrarseElCartel()) return@launch
+            vistos.marcar(listos, seleccion.dia())
+            com.cruceelmilagro.app.ui.cartel.CartelDialogFragment.mostrar(supportFragmentManager, listos)
+        }
+    }
+
+    private suspend fun precargarImagenDeCartel(c: com.cruceelmilagro.app.data.model.Cartel): Boolean {
+        val imagen = c.imagen() ?: return false
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            kotlinx.coroutines.withTimeoutOrNull(8_000L) {
+                try { com.bumptech.glide.Glide.with(applicationContext).downloadOnly().load(imagen).submit().get(); true } catch (e: Exception) { false }
+            } ?: false
+        }
+    }
+
+    /** `true` si ahora se puede abrir el cartel: en Inicio, la actividad a la vista, sin otra ventana y sin actualización pendiente. */
+    private fun puedeMostrarseElCartel(): Boolean {
+        if (isFinishing || isDestroyed || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return false
+        val nav = (supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as? NavHostFragment)?.navController
+        if (nav?.currentDestination?.id != R.id.homeFragment) return false
+        if (romeoAbierto) return false
+        if (actualizacion.oferta.value.oferta != Oferta.NINGUNA) return false
+        if (supportFragmentManager.fragments.any { it is androidx.fragment.app.DialogFragment }) return false
+        return true
+    }
+
+    /** A dónde lleva el cartel al tocarlo (lista cerrada de la adenda de la 0034). */
+    override fun irADestinoDeCartel(destino: com.cruceelmilagro.app.data.model.CartelDestino) {
+        val nav = (supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as? NavHostFragment)?.navController ?: return
+        val raiz = nav.graph.startDestinationId
+        val comoPestana = androidx.navigation.navOptions { popUpTo(raiz) { saveState = true }; launchSingleTop = true; restoreState = true }
+        val comoPestanaConArgumentos = androidx.navigation.navOptions { popUpTo(raiz) { saveState = true }; launchSingleTop = true }
+        when (destino) {
+            com.cruceelmilagro.app.data.model.CartelDestino.NINGUNO -> Unit
+            com.cruceelmilagro.app.data.model.CartelDestino.TIENDA -> nav.navigate(R.id.tiendaFragment, null, comoPestana)
+            com.cruceelmilagro.app.data.model.CartelDestino.MURO -> {
+                // Comunidad abre en la pestaña que se guardó: se deja guardada «Muro Comunitario» (la primera) antes de entrar
+                getSharedPreferences("app_prefs", MODE_PRIVATE).edit().putInt("last_comunidad_tab", 0).apply()
+                nav.navigate(R.id.comunidadFragment, null, comoPestanaConArgumentos)
+            }
+            com.cruceelmilagro.app.data.model.CartelDestino.ITAXI -> nav.navigate(R.id.iTaxiMapFragment)
+            // Las noticias viven en el Inicio: ya se está ahí
+            com.cruceelmilagro.app.data.model.CartelDestino.NOTICIAS -> if (nav.currentDestination?.id != R.id.homeFragment) nav.navigate(R.id.homeFragment, null, comoPestana)
+            com.cruceelmilagro.app.data.model.CartelDestino.OBRAS -> nav.navigate(R.id.obrasFragment)
+            com.cruceelmilagro.app.data.model.CartelDestino.DIRECTORIO -> nav.navigate(R.id.directorioFragment)
+            com.cruceelmilagro.app.data.model.CartelDestino.RECLAMOS ->
+                nav.navigate(R.id.comunidadFragment, Bundle().apply { putString("filtro", "Reclamo") }, comoPestanaConArgumentos)
+        }
     }
 
     /** Perfil inicial recién creado: Romeo celebra en un diálogo breve, una sola vez (0031). */
@@ -114,7 +184,9 @@ class MainActivity : AppCompatActivity() {
         prefs.edit().remove("bienvenida_pendiente").apply()
         binding.root.post {
             if (!isFinishing && !isDestroyed) {
-                com.cruceelmilagro.app.ui.components.RomeoDialogo.exito(this, R.string.romeo_bienvenida_titulo, R.string.romeo_bienvenida_mensaje, R.string.romeo_bienvenida_boton)
+                romeoAbierto = true
+                com.cruceelmilagro.app.ui.components.RomeoDialogo.exito(this, R.string.romeo_bienvenida_titulo, R.string.romeo_bienvenida_mensaje, R.string.romeo_bienvenida_boton,
+                    alCerrar = { romeoAbierto = false })
             }
         }
     }
@@ -241,35 +313,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun checkAndShowPromoPopup() {
-        val prefs = getSharedPreferences("CruceCityPrefs", Context.MODE_PRIVATE)
-        val lastShownDate = prefs.getString("LAST_PROMO_DATE", "")
-        
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-        val todayDate = sdf.format(Date())
-
-        if (lastShownDate != todayDate) {
-            // Verificar si hay promos activas en Firestore (Mock por ahora o llamada real)
-            db.collection("store").document("metadata").collection("promociones_popup")
-                .whereEqualTo("activa", true)
-                .get()
-                .addOnSuccessListener { snapshot ->
-                    if (!snapshot.isEmpty) {
-                        val imageUrls = snapshot.documents.mapNotNull { it.getString("imagenUrl") }
-                        
-                        // Sin imágenes no se muestra nada (antes se usaba una de stock «de demostración»)
-                        if (imageUrls.isEmpty()) return@addOnSuccessListener
-                        val finalUrls = imageUrls
-
-                        val dialog = PopupPromoDialogFragment(finalUrls)
-                        dialog.show(supportFragmentManager, "PromoPopup")
-
-                        prefs.edit().putString("LAST_PROMO_DATE", todayDate).apply()
-                    }
-                }
-        }
-    }
-
     private fun setupNavigation() {
         val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         val navController = navHostFragment.navController
@@ -319,6 +362,7 @@ class MainActivity : AppCompatActivity() {
         actualizacion.comprobarAlAbrir()
         lifecycleScope.launch {
             actualizacion.oferta.collect { o ->
+                if (o.oferta != Oferta.NINGUNA) com.cruceelmilagro.app.ui.cartel.CartelDialogFragment.cerrarSiHay(supportFragmentManager)   // prioridad 1
                 ActualizacionDialogFragment.sincronizar(supportFragmentManager, actualizacion, o.oferta, o.info)
             }
         }

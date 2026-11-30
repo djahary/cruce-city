@@ -6,6 +6,7 @@ import Login from './pages/Login';
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Noticias = lazy(() => import('./pages/Noticias'));
 const Directorio = lazy(() => import('./pages/Directorio'));
+const Carteles = lazy(() => import('./pages/Carteles'));
 const Obras = lazy(() => import('./pages/Obras'));
 const Tienda = lazy(() => import('./pages/Tienda'));
 const ITaxi = lazy(() => import('./pages/ITaxi'));
@@ -76,6 +77,7 @@ function App() {
             <Route index element={<Dashboard />} />
             <Route path="noticias" element={<Noticias />} />
             <Route path="directorio" element={<Directorio />} />
+            <Route path="carteles" element={<Carteles />} />
             <Route path="obras" element={<Obras />} />
             <Route path="tienda" element={<Tienda />} />
             <Route path="itaxi" element={<ITaxi />} />

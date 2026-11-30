@@ -111,6 +111,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/colorSurface"
+        app:tabMode="auto"
+        app:tabGravity="fill"
         app:tabSelectedTextColor="@color/cruce_primary"
         app:tabTextColor="@color/cruce_text_secondary"
         app:tabIndicatorColor="@color/cruce_primary"

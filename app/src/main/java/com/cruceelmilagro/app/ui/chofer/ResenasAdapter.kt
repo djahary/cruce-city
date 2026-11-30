@@ -21,6 +21,7 @@ class ResenasAdapter(
 
     private var items: List<Resena> = emptyList()
 
+    @androidx.annotation.Keep  // mismo nombre que la `Resena` de Firestore (ui.tienda): se protege también; ver ClasesDeFirestoreTest
     data class Resena(
         val uidPasajero: String,
         val rating: Double,

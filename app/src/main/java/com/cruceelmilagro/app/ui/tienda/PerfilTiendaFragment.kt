@@ -51,6 +51,7 @@ import java.util.Locale
 import javax.inject.Inject
 
 // Review data class for Firestore ratings
+@androidx.annotation.Keep  // Firestore lo lee/escribe por reflexión: R8 no debe quitarle el constructor sin argumentos ni los miembros (ver proguard-rules.pro y ClasesDeFirestoreTest)
 data class Resena(
     var idResena: String = "",
     val uidVendedor: String = "",

@@ -58,6 +58,11 @@ class PerfilFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // Letra grande (0033): las filas de dos columnas y el encabezado se apilan para que nada se parta ni se corte
+        val sep = resources.getDimensionPixelSize(com.cruceelmilagro.app.R.dimen.cruce_bento_gap)
+        com.cruceelmilagro.app.ui.components.LetraGrande.apilarSiHaceFalta(binding.rowCompras, sep)
+        com.cruceelmilagro.app.ui.components.LetraGrande.apilarSiHaceFalta(binding.rowNotificaciones, sep)
+        com.cruceelmilagro.app.ui.components.LetraGrande.apilarSiHaceFalta(binding.rowEncabezado, sep)
         binding.cardMembresiaTienda.enlazar(this, membresia, RolMembresia.TIENDA)
         binding.cardMembresiaTaxi.enlazar(this, membresia, RolMembresia.TAXI)
         enlazarActualizacion()

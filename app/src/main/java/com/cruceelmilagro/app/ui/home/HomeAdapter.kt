@@ -201,6 +201,7 @@ class HomeAdapter(
             binding.rvOfertas.layoutManager =
                 LinearLayoutManager(binding.root.context, LinearLayoutManager.HORIZONTAL, false)
             binding.rvOfertas.adapter = ofertasAdapter
+            com.cruceelmilagro.app.ui.components.LetraGrande.apilarSiHaceFalta(binding.rowTaxi, binding.root.resources.getDimensionPixelSize(com.cruceelmilagro.app.R.dimen.cruce_bento_gap))
             binding.tileITaxi.setOnTileClick("Pedir un mototaxi") { onServiceClick("itaxi") }
             binding.tileDirectorio.setOnTileClick("Abrir el directorio de autoridades y líderes") { onServiceClick("directorio") }
             binding.tileReclamos.setOnTileClick("Hacer un reclamo o reportar un problema") { onServiceClick("reclamos") }

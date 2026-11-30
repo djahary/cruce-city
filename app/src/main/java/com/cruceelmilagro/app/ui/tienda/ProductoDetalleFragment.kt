@@ -32,6 +32,7 @@ import java.util.Locale
 import javax.inject.Inject
 
 // Product Review model structure
+@androidx.annotation.Keep  // Firestore lo lee/escribe por reflexión: R8 no debe quitarle el constructor sin argumentos ni los miembros (ver proguard-rules.pro y ClasesDeFirestoreTest)
 data class ResenaProducto(
     var idResena: String = "",
     val idProducto: String = "",

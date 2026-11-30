@@ -13,6 +13,7 @@
 
     <!-- Fila 1: T (iTaxi, el único destacado) · S Directorio / S Reclamos apilados -->
     <LinearLayout
+        android:id="@+id/rowTaxi"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:baselineAligned="false"
@@ -41,9 +42,8 @@
             <com.cruceelmilagro.app.ui.components.BentoTile
                 android:id="@+id/tileDirectorio"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
+                android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/cruce_bento_gap"
-                android:layout_weight="1"
                 app:tileIcon="@drawable/ic_bento_directorio"
                 app:tileSubtitle="Contactos del barrio"
                 app:tileTitle="Autoridades y líderes"
@@ -53,8 +53,7 @@
             <com.cruceelmilagro.app.ui.components.BentoTile
                 android:id="@+id/tileReclamos"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="wrap_content"
                 app:tileIcon="@drawable/ic_bento_reclamos"
                 app:tileSubtitle="Reporta un problema"
                 app:tileTitle="Reclamos"

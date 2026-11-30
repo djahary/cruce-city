@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Construction
 import androidx.compose.material.icons.rounded.ContactPhone
+import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.ManageAccounts
@@ -62,6 +63,8 @@ fun MasScreen(onNavigate: (String) -> Unit, onLogout: () -> Unit) {
         ),
         // Spec 030: octava tarjeta (la cuadrícula queda pareja). Solo lectura; no lee nada hasta que se abre.
         MasItem(Routes.AUDITORIA, "Historial de acciones", "Lo que hicieron los administradores", Icons.Rounded.History),
+        // Decisión 0034: novena tarjeta. El aviso a casi toda la pantalla de Inicio, con sus días y su imagen.
+        MasItem(Routes.CARTEL, "Cartel de Inicio", "Aviso con imagen, días y destino", Icons.Rounded.Campaign),
     )
 
     Column(

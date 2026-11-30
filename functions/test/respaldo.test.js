@@ -137,12 +137,13 @@ service cloud.firestore {
   assert.ok(R.nombresDeReglas('match /a/{x}/b/{y}/{z}/{w} { }').avisos.length === 1);
 });
 
-test('nombresDeReglas con las reglas reales: trae lo que se espera y `store` como comodín', () => {
-  for (const f of ['firestore.rules', path.join('sdd', 'specs', '026-registro-con-google', 'firestore.rules.candidata')]) {
+test('nombresDeReglas con las reglas reales: trae lo que se espera (y ya no hay subcolecciones con nombre comodín: el popup `store` se retiró en la 0034)', () => {
+  // Solo las reglas VIVAS: la candidata del paso B es histórico (conserva el popup `store` y no tiene los carteles)
+  for (const f of ['firestore.rules']) {
     const r = R.nombresDeReglas(fs.readFileSync(path.join(R.REPO, f), 'utf8'));
-    for (const n of ['users', 'privado', 'imagenes', 'messages', 'comentarios', 'documentos', 'auditoria', 'membresia_pagos']) assert.ok(r.nombres.has(n), `${f}: falta ${n}`);
+    for (const n of ['users', 'privado', 'imagenes', 'messages', 'comentarios', 'documentos', 'auditoria', 'membresia_pagos', 'carteles']) assert.ok(r.nombres.has(n), `${f}: falta ${n}`);
     assert.ok(!r.nombres.has('databases') && !r.nombres.has('documents'), 'no confunde la cabecera con una colección');
-    assert.deepStrictEqual([...r.comodines], ['store'], f);
+    assert.deepStrictEqual([...r.comodines], [], f);
     assert.deepStrictEqual(r.avisos, [], f);
   }
 });
@@ -161,12 +162,15 @@ test('ida y vuelta en el emulador: por omisión ≈ 1 lectura por documento; --e
   await db.doc('productos/p1/imagenes/foto0').set({ version: 1, data: 'x'.repeat(50000) });
   await db.doc('productos/p1/imagenes/foto0/nivel3/a').set({ ok: true }); // `nivel3` no está en las reglas
   await db.doc('chats/sinpadre/messages/m1').set({ texto: 'hola' }); // el padre `chats/sinpadre` NO existe
-  await db.doc('store/metadata/promociones_popup/pp1').set({ titulo: 'Pop' }); // `store/metadata` NO existe; subcolección comodín
+  await db.doc('fantasma/padre/hijos/h1').set({ titulo: 'Hijo' }); // `fantasma/padre` NO existe; subcolección con nombre comodín en las reglas sintéticas de abajo
   for (let i = 0; i < 650; i++) await db.doc(`avisos/a${String(i).padStart(4, '0')}`).set({ i }); // `avisos` no está en las reglas; más de una página (300)
 
   const destino = carpetaTemporal();
+  // Reglas sintéticas con las colecciones del ejemplo y una subcolección con NOMBRE comodín (las reglas reales ya no tienen ninguna)
+  const reglas = path.join(carpetaTemporal(), 'reglas-de-prueba.rules');
+  fs.writeFileSync(reglas, `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /users/{uid} { match /privado/datos { allow read: if true; } }\n    match /productos/{id} { match /imagenes/{i} { allow read: if true; } }\n    match /chats/{id} { match /messages/{m} { allow read: if true; } }\n    match /fantasma/{docId}/{subcoleccion}/{itemId} { allow read: if true; }\n  }\n}\n`);
   const hacer = (...extra) => {
-    const r = correr(['respaldar', `--destino=${destino}`, ...extra], entorno);
+    const r = correr(['respaldar', `--destino=${destino}`, `--reglas=${reglas}`, ...extra], entorno);
     assert.strictEqual(r.status, 0, r.stderr + r.stdout);
     const carpeta = r.stdout.match(/Carpeta: (.+)/)[1].trim();
     const manifiesto = JSON.parse(fs.readFileSync(path.join(carpeta, 'manifiesto.json'), 'utf8'));
@@ -179,7 +183,7 @@ test('ida y vuelta en el emulador: por omisión ≈ 1 lectura por documento; --e
   const base = hacer();
   assert.strictEqual(base.manifiesto.modo, 'conocidas');
   assert.strictEqual(base.manifiesto.colecciones.avisos.documentos, 650, 'las raíces que las reglas no nombran también se leen, y se pagina');
-  for (const ruta of ['users/ana', 'users/ana/privado/datos', 'productos/p1/imagenes/foto0', 'chats/sinpadre/messages/m1', 'store/metadata/promociones_popup/pp1']) assert.ok(base.rutas.has(ruta), `por omisión debe traer ${ruta}`);
+  for (const ruta of ['users/ana', 'users/ana/privado/datos', 'productos/p1/imagenes/foto0', 'chats/sinpadre/messages/m1', 'fantasma/padre/hijos/h1']) assert.ok(base.rutas.has(ruta), `por omisión debe traer ${ruta}`);
   assert.ok(!base.rutas.has('productos/p1/imagenes/foto0/nivel3/a'), 'una subcolección que las reglas no nombran NO se ve por omisión (por eso existe --exhaustivo)');
   const docs = base.manifiesto.documentos;
   assert.ok(base.lecturas <= docs * 1.15 + 5, `por omisión cuesta ≈ 1 lectura por documento (${base.lecturas} lecturas para ${docs} documentos)`);
@@ -190,16 +194,16 @@ test('ida y vuelta en el emulador: por omisión ≈ 1 lectura por documento; --e
   assert.ok(!exh.rutas.has('chats/sinpadre/messages/m1'), 'sin --fantasmas no se visitan los padres inexistentes');
   assert.ok(exh.lecturas > base.lecturas * 1.5, 'exhaustivo cuesta bastante más');
   const todo = hacer('--fantasmas');
-  for (const ruta of ['productos/p1/imagenes/foto0/nivel3/a', 'chats/sinpadre/messages/m1', 'store/metadata/promociones_popup/pp1']) assert.ok(todo.rutas.has(ruta), `--fantasmas debe traer ${ruta}`);
+  for (const ruta of ['productos/p1/imagenes/foto0/nivel3/a', 'chats/sinpadre/messages/m1', 'fantasma/padre/hijos/h1']) assert.ok(todo.rutas.has(ruta), `--fantasmas debe traer ${ruta}`);
 
   // Repartir en partes: --colecciones y --sin-colecciones suman exactamente el respaldo por omisión, sin repetir
-  const parte1 = hacer('--colecciones=users,privado,imagenes,store');
+  const parte1 = hacer('--colecciones=users,privado,imagenes,fantasma');
   const parte2 = hacer('--colecciones=avisos,chats,messages');
-  const parte3 = hacer('--sin-colecciones=users,privado,imagenes,store,avisos,chats,messages');
+  const parte3 = hacer('--sin-colecciones=users,privado,imagenes,fantasma,avisos,chats,messages');
   const union = [...parte1.rutas, ...parte2.rutas, ...parte3.rutas];
   assert.strictEqual(union.length, new Set(union).size, 'las partes no se repiten');
   assert.deepStrictEqual([...new Set(union)].sort(), [...base.rutas].sort(), 'las tres partes suman lo mismo que el respaldo completo');
-  assert.ok(parte1.rutas.has('store/metadata/promociones_popup/pp1') && parte1.rutas.has('users/ana/privado/datos'));
+  assert.ok(parte1.rutas.has('fantasma/padre/hijos/h1') && parte1.rutas.has('users/ana/privado/datos'));
   assert.ok(parte2.rutas.has('chats/sinpadre/messages/m1') && parte2.manifiesto.colecciones.avisos.documentos === 650);
 
   // Vaciar y restaurar el respaldo completo (--fantasmas) y comparar; y lo mismo con el de por omisión

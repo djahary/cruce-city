@@ -84,6 +84,9 @@ class ITaxiMapFragment : Fragment() {
 
     private val activeDriversMarkers = mutableMapOf<String, Marker>()
     private var activeDriversListener: com.google.firebase.firestore.ListenerRegistration? = null
+    // 0033: `startListeningActiveDrivers` se llama al crear la vista Y al reanudar; la segunda llamada pisaba la referencia de la primera escucha y esta
+    // quedaba viva (sin poder cerrarse) leyendo cada posición de chofer aun fuera del mapa. Cada llamada toma un número y solo la última sigue.
+    private var generacionEscuchaChoferes = 0
     private var locationCallback: LocationCallback? = null
     
     private lateinit var map: MapView
@@ -97,6 +100,12 @@ class ITaxiMapFragment : Fragment() {
     
     // Ubicación del usuario (por defecto Cruce el Milagro como fallback robusto)
     private var userLocation: GeoPoint = GeoPoint(-7.3986, -79.4971)
+
+    // 0033, punto 3: `userLocation` solo es el punto de partida real cuando llegó una posición FRESCA del GPS (no la guardada, que puede ser de otra casa).
+    // Mientras tanto se muestra «Buscando tu ubicación…» y no se deja pedir el viaje con la posición por omisión.
+    private var tieneUbicacionReal = false
+    private var pidiendoUbicacion = false
+    private var tokenUbicacion: com.google.android.gms.tasks.CancellationTokenSource? = null
 
     // Lanzador dinámico para solicitar permisos de ubicación en tiempo de ejecución
     private val requestPermissionLauncher = registerForActivityResult(
@@ -190,6 +199,19 @@ class ITaxiMapFragment : Fragment() {
             setupInputListeners()
             setupObservers()
             
+            // Botón «volver a mi ubicación»: vuelve a centrar el mapa (y pide una posición fresca si aún no hay)
+            binding.fabMiUbicacion.setOnClickListener {
+                if (tieneUbicacionReal) {
+                    map.controller.animateTo(userLocation)
+                    map.controller.setZoom(16.0)
+                } else if (tienePermisoDeUbicacion()) {
+                    mostrarBuscandoUbicacion(true)
+                    pedirUbicacionFresca(centrar = true)
+                } else {
+                    checkLocationPermissions()
+                }
+            }
+
             // Solicitar/Validar permisos y centrar ubicación real
             checkLocationPermissions()
 
@@ -213,16 +235,18 @@ class ITaxiMapFragment : Fragment() {
 
     private fun startListeningActiveDrivers(nivelMargen: Int = 0) {
         activeDriversListener?.remove()
+        activeDriversListener = null
+        val generacion = ++generacionEscuchaChoferes
         viewLifecycleOwner.lifecycleScope.launch {
             // Spec 023: con el cobro activo solo se listan choferes vigentes (filtro + margen de reloj, reintento escalonado)
             val limite = membresia.limiteVigente(db, nivelMargen)
-            if (!isAdded || _binding == null) return@launch
+            if (!isAdded || _binding == null || generacion != generacionEscuchaChoferes) return@launch
             var q: com.google.firebase.firestore.Query = db.collection("choferes_activos").whereEqualTo("online", true)
             if (limite != null) q = q.whereGreaterThan("venceEl", limite)
-            activeDriversListener = q.addSnapshotListener { snapshot, error ->
-                if (!isAdded || _binding == null) {
-                    activeDriversListener?.remove()
-                    activeDriversListener = null
+            var registro: com.google.firebase.firestore.ListenerRegistration? = null
+            registro = q.addSnapshotListener { snapshot, error ->
+                if (!isAdded || _binding == null || generacion != generacionEscuchaChoferes) {
+                    registro?.remove()   // se cierra ESTA escucha (antes se cerraba la que hubiera en el campo, y esta seguía viva)
                     return@addSnapshotListener
                 }
                 if (error != null) {
@@ -283,6 +307,7 @@ class ITaxiMapFragment : Fragment() {
                     }
                 }
             }
+            if (generacion == generacionEscuchaChoferes) activeDriversListener = registro else registro?.remove()
         }
     }
 
@@ -434,6 +459,7 @@ class ITaxiMapFragment : Fragment() {
             Toast.makeText(context, R.string.mapa_elige_destino, Toast.LENGTH_LONG).show()
             return
         }
+        if (esperarUbicacionAntesDePedir()) return
         val origenGeo = com.google.firebase.firestore.GeoPoint(userLocation.latitude, userLocation.longitude)
         val destinoGeo = destino?.let { com.google.firebase.firestore.GeoPoint(it.latitude, it.longitude) }
             ?: com.google.firebase.firestore.GeoPoint(-7.3986, -79.4971)
@@ -497,6 +523,7 @@ class ITaxiMapFragment : Fragment() {
     }
 
     private fun stopListeningActiveDrivers() {
+        generacionEscuchaChoferes++   // invalida cualquier escucha que todavía se esté preparando
         activeDriversListener?.remove()
         activeDriversListener = null
         for (marker in activeDriversMarkers.values) {
@@ -570,33 +597,77 @@ class ITaxiMapFragment : Fragment() {
             ) == PackageManager.PERMISSION_GRANTED
             
             if (fineGranted || coarseGranted) {
-                // Obtener última ubicación rápidamente en el arranque
+                if (!tieneUbicacionReal && !isDriverMode) mostrarBuscandoUbicacion(true)
+                // La posición guardada solo vale si es reciente (≤ 2 min) y precisa: si no, se espera la fresca (getCurrentLocation)
                 fusedLocationClient.lastLocation.addOnSuccessListener { location ->
-                    if (location != null) {
-                        val newPoint = GeoPoint(location.latitude, location.longitude)
-                        userLocation = newPoint
-                        
-                        // Centrar la cámara en la ubicación real del usuario
-                        map.controller.animateTo(newPoint)
-                        map.controller.setZoom(16.0)
-                        
-                        // Mover el marcador de partida a la ubicación real
-                        startMarker?.position = newPoint
-                        
-                        // Si ya se había seleccionado un destino, redibujar la ruta para actualizar el punto de partida
-                        destinationMarker?.let { dest ->
-                            fetchRealRoute(newPoint, dest.position, updateEta = true)
-                        }
-                        
-                        map.invalidate()
+                    if (location != null && _binding != null) {
+                        val edadNs = android.os.SystemClock.elapsedRealtimeNanos() - location.elapsedRealtimeNanos
+                        if (UbicacionFresca.esUtil(edadNs, location.accuracy)) aplicarUbicacion(location.latitude, location.longitude, centrar = !tieneUbicacionReal)
                     }
                 }
+                pedirUbicacionFresca(centrar = !tieneUbicacionReal)
                 // Iniciar actualizaciones de ubicación continuas en tiempo real
                 startLocationUpdates()
             }
         } catch (e: SecurityException) {
             e.printStackTrace()
         }
+    }
+
+    /** Una posición fresca del GPS (alta precisión): la primera vez fija el punto de partida y centra el mapa. */
+    private fun pedirUbicacionFresca(centrar: Boolean) {
+        if (pidiendoUbicacion) return
+        try {
+            pidiendoUbicacion = true
+            val token = com.google.android.gms.tasks.CancellationTokenSource()
+            tokenUbicacion = token
+            fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, token.token)
+                .addOnSuccessListener { location ->
+                    pidiendoUbicacion = false
+                    if (location != null && _binding != null) aplicarUbicacion(location.latitude, location.longitude, centrar)
+                }
+                .addOnFailureListener { pidiendoUbicacion = false }
+                .addOnCanceledListener { pidiendoUbicacion = false }
+        } catch (e: SecurityException) {
+            pidiendoUbicacion = false
+        }
+    }
+
+    /** Fija la posición del pasajero (punto de partida), mueve su marcador y, si toca, centra el mapa; redibuja la ruta si ya hay destino. */
+    private fun aplicarUbicacion(lat: Double, lng: Double, centrar: Boolean) {
+        val nuevo = GeoPoint(lat, lng)
+        userLocation = nuevo
+        tieneUbicacionReal = true
+        mostrarBuscandoUbicacion(false)
+        startMarker?.position = nuevo
+        startMarker?.setVisible(true)
+        if (centrar) {
+            map.controller.animateTo(nuevo)
+            map.controller.setZoom(16.0)
+            isFirstCameraUpdate = false
+        }
+        destinationMarker?.let { dest -> fetchRealRoute(nuevo, dest.position, updateEta = true) }
+        map.invalidate()
+    }
+
+    /** «Buscando tu ubicación…»: se ve solo mientras se espera la primera posición fresca, y el pin de partida no se muestra en un lugar que no es el real. */
+    private fun mostrarBuscandoUbicacion(buscando: Boolean) {
+        val b = _binding ?: return
+        b.cvBuscandoUbicacion.visibility = if (buscando) View.VISIBLE else View.GONE
+        if (buscando) startMarker?.setVisible(false)
+        map.invalidate()
+    }
+
+    private fun tienePermisoDeUbicacion(): Boolean =
+        ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    /** Con permiso pero sin posición fresca todavía: no se pide el viaje (saldría de la posición por omisión). `true` = hay que esperar. */
+    private fun esperarUbicacionAntesDePedir(): Boolean {
+        if (isDriverMode || tieneUbicacionReal || !tienePermisoDeUbicacion()) return false
+        Toast.makeText(context, R.string.mapa_espera_ubicacion, Toast.LENGTH_LONG).show()
+        pedirUbicacionFresca(centrar = true)
+        return true
     }
 
     private fun startLocationUpdates() {
@@ -674,10 +745,14 @@ class ITaxiMapFragment : Fragment() {
                     val lngDiff = Math.abs(userLocation.longitude - newPoint.longitude)
                     val movedSignificantly = latDiff > 0.00009 || lngDiff > 0.00009
                     
+                    val eraLaPrimera = !tieneUbicacionReal
                     userLocation = newPoint
+                    tieneUbicacionReal = true
+                    if (eraLaPrimera) mostrarBuscandoUbicacion(false)
                     startMarker?.position = newPoint
-                    
-                    if (isFirstCameraUpdate) {
+                    startMarker?.setVisible(true)
+
+                    if (isFirstCameraUpdate || eraLaPrimera) {
                         map.controller.animateTo(newPoint)
                         map.controller.setZoom(16.0)
                         isFirstCameraUpdate = false
@@ -943,6 +1018,7 @@ class ITaxiMapFragment : Fragment() {
         }
 
         binding.btnSolicitar.setOnClickListener {
+            if (esperarUbicacionAntesDePedir()) return@setOnClickListener
             val origenGeo = com.google.firebase.firestore.GeoPoint(userLocation.latitude, userLocation.longitude)
             val destinoGeo = destinationMarker?.position?.let {
                 com.google.firebase.firestore.GeoPoint(it.latitude, it.longitude)
@@ -1823,6 +1899,9 @@ class ITaxiMapFragment : Fragment() {
         fotoDePasajeroPuesta.clear()
         deslizadores.values.toList().forEach { it.cancel() }; deslizadores.clear()
         stopLocationUpdates()
+        tokenUbicacion?.cancel(); tokenUbicacion = null
+        pidiendoUbicacion = false
+        tieneUbicacionReal = false   // al volver a abrir el mapa se busca la posición otra vez: la de antes puede ser de otro lugar
         super.onDestroyView()
         _binding = null
     }

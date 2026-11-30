@@ -5,6 +5,7 @@ package com.cruceelmilagro.app.ui.chat
  * type = "message"  -> regular text bubble
  * type = "order"    -> interactive order card with status buttons
  */
+@androidx.annotation.Keep  // Firestore lo lee/escribe por reflexión: R8 no debe quitarle el constructor sin argumentos ni los miembros (ver proguard-rules.pro y ClasesDeFirestoreTest)
 data class MessageModel(
     val senderId: String = "",
     val text: String = "",

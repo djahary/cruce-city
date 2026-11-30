@@ -97,6 +97,23 @@ android {
             }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        // Variante SOLO de pruebas (no se publica): el MISMO R8 y las MISMAS reglas que el release, pero con la firma de debug, depurable y con las
+        // clases de `src/debug` (el redireccionador a los emuladores y el ingreso de pruebas). Sirve para probar en el AVD lo que hace R8 sin tocar
+        // producción: el cierre del chat de la 1.0 y la 1.0.1 solo pasaba en la release (decisión 0033).
+        //   .\gradlew.bat assemblePruebaR8   ->   app/build/outputs/apk/pruebaR8/app-pruebaR8.apk
+        create("pruebaR8") {
+            initWith(getByName("release"))
+            isDebuggable = true
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
+    }
+    sourceSets {
+        getByName("pruebaR8") {
+            java.srcDir("src/debug/java")
+            res.srcDir("src/debug/res")
+            manifest.srcFile("src/debug/AndroidManifest.xml")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

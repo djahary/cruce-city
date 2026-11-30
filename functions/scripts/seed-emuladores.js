@@ -159,7 +159,6 @@ async function main() {
   await db.doc('promociones/pr2').set({ idPromocion: 'pr2', imagen: '', tipo: 'general', titulo: 'Fiesta del pueblo', activa: true, prioridad: 2, vendedorVenceEl: LEJANO }); // no ligada a una tienda
   await db.doc('publicidad/ad1').set({ uidVendedor: 'carlos', activo: true, titulo: 'Ofertas de la semana', vendedorVenceEl: venceTiendaDe('carlos') });
   await db.doc('publicidad/ad2').set({ uidVendedor: 'elena', activo: true, titulo: 'Pan caliente', vendedorVenceEl: venceTiendaDe('elena') }); // vendedora vencida
-  await db.doc('store/metadata/promociones_popup/pp1').set({ titulo: 'Bienvenido', activo: false });
 
   // ---- Comunidad ----
   await db.doc('publicaciones/post1').set({ idPost: 'post1', uidAutor: 'beto', esAnonimo: false, tipo: 'Social', contenido: 'Buenos días, vecinos', imagenUrl: '', fecha: ts(0), likes: 0, likedBy: [], commentCount: 0, shareCount: 0, enableDirectChat: true });

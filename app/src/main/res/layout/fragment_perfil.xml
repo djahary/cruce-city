@@ -31,6 +31,7 @@
             app:cardCornerRadius="@dimen/cruce_radius_tile">
 
             <LinearLayout
+                android:id="@+id/rowEncabezado"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
@@ -104,6 +105,7 @@
 
         <!-- S + S · Mis compras (dato) · Guardados -->
         <LinearLayout
+            android:id="@+id/rowCompras"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/cruce_bento_gap"
@@ -136,6 +138,7 @@
 
         <!-- S + S · Notificaciones (badge) · Tema -->
         <LinearLayout
+            android:id="@+id/rowNotificaciones"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/cruce_bento_gap"

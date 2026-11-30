@@ -257,6 +257,10 @@
     <string name="mapa_abrir_perfil">Abrir perfil</string>
     <string name="mapa_chofer_descripcion">Mototaxista %1$s. Toca para ver sus datos</string>
     <string name="mapa_calificacion">⭐ %1$.1f (%2$d opiniones)</string>
+    <string name="cartel_cerrar">Cerrar</string>
+    <string name="mapa_buscando_ubicacion">Buscando tu ubicación…</string>
+    <string name="mapa_mi_ubicacion">Volver a mi ubicación</string>
+    <string name="mapa_espera_ubicacion">Estamos buscando tu ubicación. Espera unos segundos y vuelve a pedir el viaje.</string>
     <string name="mapa_elige_destino">Elige primero tu destino en el mapa y vuelve a tocar al chofer.</string>
     <string name="mapa_esperando_a">Esperando a %1$s (%2$d s)</string>
     <string name="mapa_buscando">Buscando mototaxi…</string>

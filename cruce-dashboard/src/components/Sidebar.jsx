@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard, Newspaper, Store, Users, Contact,
-  MessageSquare, HardHat,
+  MessageSquare, HardHat, GalleryVertical,
   Car, Settings, LogOut, ShieldAlert, Wallet, Smartphone, LifeBuoy, ScrollText, UserX, Eraser
 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -20,6 +20,7 @@ const GRUPOS = [
       { path: '/noticias', icon: Newspaper, label: 'Noticias' },
       { path: '/obras', icon: HardHat, label: 'Obras' },
       { path: '/directorio', icon: Contact, label: 'Directorio' },
+      { path: '/carteles', icon: GalleryVertical, label: 'Cartel de Inicio' },
     ],
   },
   {

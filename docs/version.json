@@ -1,9 +1,9 @@
 {
-  "versionCode": 26112902,
-  "versionName": "1.0.1",
-  "apkUrl": "https://github.com/djahary/cruce-city/releases/download/v1.0.1/cruce-26112902.apk",
-  "sha256": "2045e1cffb9d9b26f7322bce0beccb1bf248bac9a56ba9b2a937fd1b62ab9477",
-  "tamanoBytes": 7530347,
+  "versionCode": 26112903,
+  "versionName": "1.0.2",
+  "apkUrl": "https://github.com/djahary/cruce-city/releases/download/v1.0.2/cruce-26112903.apk",
+  "sha256": "71b78d0c3f9f5c7b5a340b2ab580aec1a622667a35739f61bc19b39faa7a9fe1",
+  "tamanoBytes": 7555840,
   "huellaCertificado": "52:09:D2:1A:34:1E:D7:86:B4:A0:7D:D1:AA:C4:A9:89:4C:F8:A3:D9:C1:E6:B6:93:58:A1:52:34:C8:8D:6C:90",
-  "actualizadoEn": "2026-11-30T01:04:25.866Z"
+  "actualizadoEn": "2026-11-30T04:11:33.309Z"
 }

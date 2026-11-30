@@ -767,6 +767,14 @@ class SocialChatFragment : Fragment() {
         } else {
             binding.llChatBlockBanner.backgroundTintList = android.content.res.ColorStateList.valueOf(requireContext().cruceColor(R.color.cruce_info_container))
             binding.tvBlockBannerText.text = "Te recomendamos enviar una solicitud de amistad a este vecino."
+            // Letra grande (0033): el botón pasa debajo del texto en vez de dejarlo en una columna de una letra
+            com.cruceelmilagro.app.ui.components.LetraGrande.apilarSiHaceFalta(binding.llChatBlockBanner, 0)
+            if (com.cruceelmilagro.app.ui.components.LetraGrande.activa(requireContext())) {
+                (binding.btnBlockBannerFriendAction.layoutParams as? android.widget.LinearLayout.LayoutParams)?.let {
+                    it.width = android.view.ViewGroup.LayoutParams.WRAP_CONTENT; it.gravity = android.view.Gravity.END; it.topMargin = 4
+                    binding.btnBlockBannerFriendAction.layoutParams = it
+                }
+            }
             binding.tvBlockBannerText.setTextColor(requireContext().cruceColor(R.color.cruce_text_primary))
             
             binding.etMessage.isEnabled = true
