@@ -100,7 +100,7 @@ class NoticiaDetalleFragment : Fragment() {
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_SUBJECT, noticia.titulo)
-                putExtra(Intent.EXTRA_TEXT, "Mira esta noticia en Cruce el Milagro: ${noticia.titulo} \n\n${noticia.contenido.take(150)}...\n\n¡Descarga la app municipal!")
+                putExtra(Intent.EXTRA_TEXT, "Mira esta noticia en Cruce City: ${noticia.titulo} \n\n${noticia.contenido.take(150)}...\n\n¡Descarga la app municipal!")
             }
             startActivity(Intent.createChooser(shareIntent, "Compartir noticia vía"))
         }

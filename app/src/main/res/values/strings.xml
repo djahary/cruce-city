@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CruceElMilagro</string>
+    <string name="app_name">Cruce City</string>
     <string name="bento_ver_todo">Ver todo</string>
 
     <!-- Actualización propia (spec 024). El panel web lee estas cadenas para su vista previa: no cambies los nombres. -->

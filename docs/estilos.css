@@ -106,8 +106,8 @@ h2 { font-size: 1.625rem; line-height: 1.15; margin: 0 0 .75rem; font-weight: 90
 .escena--tienda .peek img { height: 13.5rem; object-position: center top; }
 .ilu { display: block; order: -1; width: min(17rem, 82%); height: auto; aspect-ratio: 1 / 1; object-fit: contain; margin-bottom: .75rem; }
 .escena--com { height: auto; display: flex; flex-direction: column; align-items: center; padding-top: .5rem; }
-.escena--com .peek { position: relative; left: auto; bottom: auto; width: min(17.5rem, 86%); margin-bottom: -1rem; transform: rotate(-2.5deg); }
-.escena--com .peek img { height: auto; background: var(--fondo); }
+.escena--com .peek { position: relative; left: auto; bottom: auto; width: min(17.5rem, 86%); margin-bottom: .75rem; padding-bottom: 7px; border-bottom: 1px solid var(--vidrio); border-radius: 30px; transform: rotate(-2.5deg); }
+.escena--com .peek img { height: auto; background: var(--fondo); border-radius: 24px; }
 
 .tambien { background: var(--fondo); }
 .tambien .ancho { padding-top: 1.75rem; padding-bottom: .5rem; }
@@ -125,9 +125,8 @@ ol.pasos > li::before { content: counter(paso); position: absolute; left: 0; top
 ol.pasos > li::after { content: ""; position: absolute; left: 1.25rem; top: 3.1rem; bottom: .25rem; width: 4px; background: var(--acento); border-radius: 2px; }
 ol.pasos > li:last-child::after { display: none; }
 ol.pasos strong.paso { display: block; font-size: 1.1875rem; font-weight: 900; line-height: 1.25; }
-.mini { position: relative; width: 8.75rem; aspect-ratio: 9 / 17; background: var(--marco); border-radius: 18px; padding: 5px; box-shadow: var(--sombra-card); }
-.mini::before { content: ""; position: absolute; top: 8px; left: 50%; width: 22%; height: 4px; margin-left: -11%; border-radius: 2px; background: var(--muesca); }
-.mini div { height: 100%; display: grid; place-items: center; text-align: center; padding: .5rem; border-radius: 14px; background: var(--variante); color: var(--suave); font-size: .8125rem; font-weight: 800; line-height: 1.3; }
+.mini { position: relative; display: block; width: 8.75rem; background: var(--marco); border-radius: 18px; padding: 5px; box-shadow: var(--sombra-card); cursor: zoom-in; }
+.mini img { display: block; width: 100%; height: auto; border-radius: 14px; }
 .nota-play { display: flex; gap: .75rem; align-items: flex-start; margin: 1.25rem 0 0; padding: 1rem 1.1rem; background: var(--cont-acento); border-radius: 18px; border: 2px solid var(--acento); }
 .nota-play .ico { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--acento); color: var(--sobre-acento); flex: none; }
 .nota-play p { margin: 0; }
@@ -201,7 +200,7 @@ mark.pendiente { background: var(--pendiente-fondo); color: var(--pendiente-text
   .ilu { order: 0; width: 14rem; margin-bottom: 0; }
   .escena--tienda .ilu { order: 1; }
   .escena--com { flex-direction: row; align-items: flex-end; justify-content: center; gap: 1rem; }
-  .escena--com .peek { width: 15rem; margin-bottom: -1rem; }
+  .escena--com .peek { width: 15rem; margin-bottom: 3.5rem; }
   .escena--com .peek img { height: auto; }
   .guia ol.pasos > li { grid-template-columns: 1fr 9rem; }
   .mini { width: 8.75rem; justify-self: end; }

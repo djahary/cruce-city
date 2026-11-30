@@ -122,7 +122,7 @@ class SocialAdapter(
             // Bind user data
             binding.tvUserName.text = profile.nombre
             binding.tvUserSubtitle.text = profile.rol
-            binding.tvUserBio.text = if (profile.bio.isNotBlank()) profile.bio else "¡Hola! Estoy usando Cruce el Milagro."
+            binding.tvUserBio.text = if (profile.bio.isNotBlank()) profile.bio else "¡Hola! Estoy usando Cruce City."
             
             // Spec 022: miniatura con caché por versión
             com.cruceelmilagro.app.ui.imagenes.ImagenesUi.avatar(binding.ivAvatarImage, binding.tvAvatarInitials, profile.uid, profile.fotoVersion, profile.nombre)

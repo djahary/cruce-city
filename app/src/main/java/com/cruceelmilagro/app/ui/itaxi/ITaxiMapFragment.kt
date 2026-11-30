@@ -768,7 +768,7 @@ class ITaxiMapFragment : Fragment() {
                     conn.readTimeout = 6000
                     
                     // Configurar headers para cumplir con la política de OSRM y evitar bloqueo 403
-                    conn.setRequestProperty("User-Agent", "CruceElMilagroApp/1.0 (Android; com.cruceelmilagro.app)")
+                    conn.setRequestProperty("User-Agent", "CruceElMilagroApp/${com.cruceelmilagro.app.BuildConfig.VERSION_NAME} (Android; com.cruceelmilagro.app)")
                     conn.setRequestProperty("Accept", "application/json")
                     
                     val responseCode = conn.responseCode
@@ -1692,7 +1692,7 @@ class ITaxiMapFragment : Fragment() {
                     conn.connectTimeout = 6000
                     conn.readTimeout = 6000
                     
-                    conn.setRequestProperty("User-Agent", "CruceElMilagroApp/1.0 (Android; com.cruceelmilagro.app)")
+                    conn.setRequestProperty("User-Agent", "CruceElMilagroApp/${com.cruceelmilagro.app.BuildConfig.VERSION_NAME} (Android; com.cruceelmilagro.app)")
                     conn.setRequestProperty("Accept", "application/json")
                     
                     val responseCode = conn.responseCode

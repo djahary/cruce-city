@@ -833,7 +833,7 @@ class ComunidadFragment : Fragment() {
         
         val tvMessage = android.widget.TextView(context).apply {
             nunito()
-            text = "Cruce el Milagro es una comunidad respetuosa. Cada usuario es responsable de las interacciones y mensajes enviados en esta pantalla para garantizar una convivencia sana y segura."
+            text = "Cruce City es una comunidad respetuosa. Cada usuario es responsable de las interacciones y mensajes enviados en esta pantalla para garantizar una convivencia sana y segura."
             textSize = 14f
             setTextColor(requireContext().cruceColor(R.color.cruce_text_hint))
             setPadding(0, 0, 0, (16 * density).toInt())
